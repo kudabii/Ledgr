@@ -40,6 +40,11 @@ function BankingOperations({
 
   const bankingActions = [
     {
+      type: "transfer",
+      label: "Transfer",
+      icon: ArrowUpRight,
+    },
+    {
       type: "deposit",
       label: "Deposit",
       icon: Plus,
@@ -48,11 +53,6 @@ function BankingOperations({
       type: "withdraw",
       label: "Withdraw",
       icon: ArrowDownToLine,
-    },
-    {
-      type: "transfer",
-      label: "Transfer",
-      icon: ArrowUpRight,
     },
   ];
 
@@ -73,11 +73,7 @@ function BankingOperations({
     }
 
     onBeneficiaryHandled?.();
-  }, [
-    selectedBeneficiary,
-    isRestricted,
-    onBeneficiaryHandled,
-  ]);
+  }, [selectedBeneficiary, isRestricted, onBeneficiaryHandled]);
 
   // CONTROL TRANSACTION MODAL
 
@@ -151,11 +147,7 @@ function BankingOperations({
 
     // VALIDATE TRANSACTION LIMIT
 
-    const limitResult = validateTransactionLimit(
-      account,
-      operation,
-      value
-    );
+    const limitResult = validateTransactionLimit(account, operation, value);
 
     if (!limitResult.success) {
       return showError(limitResult.message);
@@ -183,11 +175,7 @@ function BankingOperations({
     } else if (operation === "withdraw") {
       result = withdraw(account.accountNumber, amount);
     } else if (operation === "transfer") {
-      result = transfer(
-        account.accountNumber,
-        recipientNumber,
-        amount
-      );
+      result = transfer(account.accountNumber, recipientNumber, amount);
     } else {
       return;
     }
@@ -221,11 +209,9 @@ function BankingOperations({
             disabled={isRestricted}
             onClick={() => selectOperation(type)}
           >
-            <Icon className="banking-action-icon" size={24} />
+            <Icon className="banking-action-icon" size={18} />
 
-            <span className="banking-action-label">
-              {label}
-            </span>
+            <span className="banking-action-label">{label}</span>
           </button>
         ))}
       </div>
@@ -253,16 +239,13 @@ function BankingOperations({
 
           {operation && isRestricted && (
             <p className="feedback-message feedback-error" role="alert">
-              Your account is {account.status}. Banking operations
-              are currently unavailable.
+              Your account is {account.status}. Banking operations are currently
+              unavailable.
             </p>
           )}
 
           {operation && !isRestricted && !showSummary && (
-            <form
-              className="banking-form"
-              onSubmit={handleSubmit}
-            >
+            <form className="banking-form" onSubmit={handleSubmit}>
               <h2 className="form-title">
                 {operation === "deposit"
                   ? "Deposit Money"
@@ -274,10 +257,7 @@ function BankingOperations({
               {operation === "transfer" && (
                 <div className="transfer-fields">
                   <div className="form-group">
-                    <label
-                      className="form-label"
-                      htmlFor="recipientBank"
-                    >
+                    <label className="form-label" htmlFor="recipientBank">
                       Recipient Bank
                     </label>
 
@@ -285,9 +265,7 @@ function BankingOperations({
                       className="form-select"
                       id="recipientBank"
                       value={recipientBank}
-                      onChange={(event) =>
-                        setRecipientBank(event.target.value)
-                      }
+                      onChange={(event) => setRecipientBank(event.target.value)}
                       required
                     >
                       <option value="" disabled>
@@ -299,10 +277,7 @@ function BankingOperations({
                   </div>
 
                   <div className="form-group">
-                    <label
-                      className="form-label"
-                      htmlFor="recipientNumber"
-                    >
+                    <label className="form-label" htmlFor="recipientNumber">
                       Recipient Account Number
                     </label>
 
@@ -323,9 +298,7 @@ function BankingOperations({
                     {recipientNumber.length === 10 && (
                       <p
                         className={`recipient-feedback ${
-                          isValidRecipient
-                            ? "text-success"
-                            : "text-error"
+                          isValidRecipient ? "text-success" : "text-error"
                         }`}
                       >
                         {!recipient
@@ -342,10 +315,7 @@ function BankingOperations({
               )}
 
               <div className="form-group">
-                <label
-                  className="form-label"
-                  htmlFor="amount"
-                >
+                <label className="form-label" htmlFor="amount">
                   Amount (₦)
                 </label>
 

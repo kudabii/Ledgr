@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  LogOut,
   Users,
   Wallet,
   ShieldCheck,
@@ -13,12 +12,12 @@ import { useAccounts } from "../context/AccountsContext";
 import { formatCurrency } from "../utils/transactionUtils";
 import { getDailyTransactionMetrics } from "../utils/adminUtils";
 import Toast from "./Toast";
+import DashboardHeader from "./DashboardHeader";
 
 function AdminDashboard() {
   const { user, logout } = useAuth();
 
-  const { accounts, updateBalance, updateAccountStatus } =
-    useAccounts();
+  const { accounts, updateBalance, updateAccountStatus } = useAccounts();
 
   const [selectedAccount, setSelectedAccount] = useState("");
   const [amount, setAmount] = useState("");
@@ -30,23 +29,23 @@ function AdminDashboard() {
   const totalCustomers = accounts.length;
 
   const activeAccounts = accounts.filter(
-    (account) => account.status === "active"
+    (account) => account.status === "active",
   ).length;
 
   const frozenAccounts = accounts.filter(
-    (account) => account.status === "frozen"
+    (account) => account.status === "frozen",
   ).length;
 
   const suspendedAccounts = accounts.filter(
-    (account) => account.status === "suspended"
+    (account) => account.status === "suspended",
   ).length;
 
   const individualAccounts = accounts.filter(
-    (account) => account.type === "individual"
+    (account) => account.type === "individual",
   ).length;
 
   const businessAccounts = accounts.filter(
-    (account) => account.type === "business"
+    (account) => account.type === "business",
   ).length;
 
   // DAILY TRANSACTION METRICS
@@ -101,25 +100,19 @@ function AdminDashboard() {
   // CALCULATE PERCENTAGE
 
   function calculatePercentage(count) {
-    return totalCustomers > 0
-      ? (count / totalCustomers) * 100
-      : 0;
+    return totalCustomers > 0 ? (count / totalCustomers) * 100 : 0;
   }
 
   // GET SELECTED CUSTOMER
 
   const selectedCustomer = accounts.find(
-    (account) => account.accountNumber === selectedAccount
+    (account) => account.accountNumber === selectedAccount,
   );
 
   // HANDLE CREDIT AND DEBIT
 
   function handleBalanceUpdate(type) {
-    const result = updateBalance(
-      selectedAccount,
-      amount,
-      type
-    );
+    const result = updateBalance(selectedAccount, amount, type);
 
     setMessage(result.message);
     setMessageType(result.success ? "success" : "error");
@@ -132,10 +125,7 @@ function AdminDashboard() {
   // HANDLE ACCOUNT STATUS
 
   function handleStatusUpdate(accountNumber, newStatus) {
-    const result = updateAccountStatus(
-      accountNumber,
-      newStatus
-    );
+    const result = updateAccountStatus(accountNumber, newStatus);
 
     setMessage(result.message);
     setMessageType(result.success ? "success" : "error");
@@ -145,46 +135,20 @@ function AdminDashboard() {
     <main className="admin-dashboard">
       {/* DASHBOARD HEADER */}
 
-      <header className="admin-dashboard-header">
-        <div className="admin-welcome">
-          <h1 className="dashboard-title">
-            Ledgr Admin Dashboard
-          </h1>
-
-          <p className="welcome-message">
-            Welcome, {user.name}. Manage customer accounts
-            and banking activities.
-          </p>
-        </div>
-
-        <button
-          className="btn btn-logout"
-          type="button"
-          onClick={logout}
-        >
-          <LogOut className="logout-icon" size={18} />
-          Logout
-        </button>
-      </header>
+      <DashboardHeader
+        title="Ledgr Admin Dashboard"
+        description="Welcome, Administrator. Manage customer accounts and banking activities."
+      />
 
       {/* DASHBOARD SUMMARY */}
 
-      <section
-        className="admin-summary"
-        aria-label="Dashboard statistics"
-      >
+      <section className="admin-summary" aria-label="Dashboard statistics">
         {summaryCards.map(({ id, label, value, icon: Icon }) => (
-          <article
-            className={`admin-summary-card summary-card-${id}`}
-            key={id}
-          >
+          <article className={`admin-summary-card summary-card-${id}`} key={id}>
             <div className="summary-card-header">
               <p className="summary-card-label">{label}</p>
 
-              <Icon
-                className="summary-card-icon"
-                size={22}
-              />
+              <Icon className="summary-card-icon" size={22} />
             </div>
 
             <h2 className="summary-card-value">{value}</h2>
@@ -199,9 +163,7 @@ function AdminDashboard() {
 
         <section className="admin-balance-management">
           <div className="admin-section-header">
-            <h2 className="section-title">
-              Account Operations
-            </h2>
+            <h2 className="section-title">Account Operations</h2>
 
             <p className="section-description">
               Credit or debit a customer account.
@@ -210,10 +172,7 @@ function AdminDashboard() {
 
           <div className="admin-balance-form">
             <div className="form-group">
-              <label
-                className="form-label"
-                htmlFor="selectedAccount"
-              >
+              <label className="form-label" htmlFor="selectedAccount">
                 Customer Account
               </label>
 
@@ -221,9 +180,7 @@ function AdminDashboard() {
                 className="form-select"
                 id="selectedAccount"
                 value={selectedAccount}
-                onChange={(event) =>
-                  setSelectedAccount(event.target.value)
-                }
+                onChange={(event) => setSelectedAccount(event.target.value)}
               >
                 <option value="">Select account</option>
 
@@ -240,9 +197,7 @@ function AdminDashboard() {
 
             {selectedCustomer && (
               <div className="selected-customer-details">
-                <span className="selected-customer-label">
-                  Current Balance
-                </span>
+                <span className="selected-customer-label">Current Balance</span>
 
                 <strong className="selected-customer-balance">
                   {formatCurrency(selectedCustomer.balance)}
@@ -251,10 +206,7 @@ function AdminDashboard() {
             )}
 
             <div className="form-group">
-              <label
-                className="form-label"
-                htmlFor="adminAmount"
-              >
+              <label className="form-label" htmlFor="adminAmount">
                 Amount (₦)
               </label>
 
@@ -266,9 +218,7 @@ function AdminDashboard() {
                 value={amount}
                 min="0.01"
                 step="0.01"
-                onChange={(event) =>
-                  setAmount(event.target.value)
-                }
+                onChange={(event) => setAmount(event.target.value)}
               />
             </div>
 
@@ -283,10 +233,7 @@ function AdminDashboard() {
                 }
                 onClick={() => handleBalanceUpdate("credit")}
               >
-                <ArrowDownLeft
-                  className="admin-action-icon"
-                  size={18}
-                />
+                <ArrowDownLeft className="admin-action-icon" size={18} />
                 Credit
               </button>
 
@@ -300,10 +247,7 @@ function AdminDashboard() {
                 }
                 onClick={() => handleBalanceUpdate("debit")}
               >
-                <ArrowUpRight
-                  className="admin-action-icon"
-                  size={18}
-                />
+                <ArrowUpRight className="admin-action-icon" size={18} />
                 Debit
               </button>
             </div>
@@ -314,9 +258,7 @@ function AdminDashboard() {
 
         <section className="admin-account-overview">
           <div className="admin-section-header">
-            <h2 className="section-title">
-              Account Overview
-            </h2>
+            <h2 className="section-title">Account Overview</h2>
 
             <p className="section-description">
               Customer account distribution.
@@ -325,18 +267,11 @@ function AdminDashboard() {
 
           <div className="account-distribution">
             {accountDistribution.map((item) => (
-              <div
-                className="distribution-item"
-                key={item.type}
-              >
+              <div className="distribution-item" key={item.type}>
                 <div className="distribution-header">
-                  <span className="distribution-label">
-                    {item.label}
-                  </span>
+                  <span className="distribution-label">{item.label}</span>
 
-                  <strong className="distribution-count">
-                    {item.count}
-                  </strong>
+                  <strong className="distribution-count">{item.count}</strong>
                 </div>
 
                 <div
@@ -356,8 +291,7 @@ function AdminDashboard() {
                 </div>
 
                 <span className="distribution-percentage">
-                  {calculatePercentage(item.count).toFixed(1)}%
-                  of all accounts
+                  {calculatePercentage(item.count).toFixed(1)}% of all accounts
                 </span>
               </div>
             ))}
@@ -365,9 +299,7 @@ function AdminDashboard() {
 
           <div className="account-status-overview">
             <div className="status-overview-row">
-              <span className="status-overview-label">
-                Active Accounts
-              </span>
+              <span className="status-overview-label">Active Accounts</span>
 
               <strong className="status-overview-value status-active">
                 {activeAccounts}
@@ -375,9 +307,7 @@ function AdminDashboard() {
             </div>
 
             <div className="status-overview-row">
-              <span className="status-overview-label">
-                Frozen Accounts
-              </span>
+              <span className="status-overview-label">Frozen Accounts</span>
 
               <strong className="status-overview-value status-frozen">
                 {frozenAccounts}
@@ -385,9 +315,7 @@ function AdminDashboard() {
             </div>
 
             <div className="status-overview-row">
-              <span className="status-overview-label">
-                Suspended Accounts
-              </span>
+              <span className="status-overview-label">Suspended Accounts</span>
 
               <strong className="status-overview-value status-suspended">
                 {suspendedAccounts}
@@ -412,27 +340,21 @@ function AdminDashboard() {
       <section className="admin-customer-management">
         <header className="admin-customer-header">
           <div className="admin-customer-heading">
-            <h2 className="section-title">
-              Customer Accounts
-            </h2>
+            <h2 className="section-title">Customer Accounts</h2>
 
             <p className="section-description">
               View and manage registered customer accounts.
             </p>
           </div>
 
-          <span className="customer-count">
-            {totalCustomers} accounts
-          </span>
+          <span className="customer-count">{totalCustomers} accounts</span>
         </header>
 
         <div className="table-wrapper">
           <table className="customer-table">
             <thead className="customer-table-header">
               <tr className="table-row">
-                <th className="table-heading">
-                  Account Number
-                </th>
+                <th className="table-heading">Account Number</th>
 
                 <th className="table-heading">Name</th>
                 <th className="table-heading">Type</th>
@@ -452,22 +374,16 @@ function AdminDashboard() {
                     {account.accountNumber}
                   </td>
 
-                  <td className="table-cell customer-name">
-                    {account.name}
-                  </td>
+                  <td className="table-cell customer-name">{account.name}</td>
 
-                  <td className="table-cell account-type">
-                    {account.type}
-                  </td>
+                  <td className="table-cell account-type">{account.type}</td>
 
                   <td className="table-cell account-balance">
                     {formatCurrency(account.balance)}
                   </td>
 
                   <td className="table-cell">
-                    <span
-                      className={`account-status status-${account.status}`}
-                    >
+                    <span className={`account-status status-${account.status}`}>
                       {account.status}
                     </span>
                   </td>
@@ -482,7 +398,7 @@ function AdminDashboard() {
                             onClick={() =>
                               handleStatusUpdate(
                                 account.accountNumber,
-                                "frozen"
+                                "frozen",
                               )
                             }
                           >
@@ -495,7 +411,7 @@ function AdminDashboard() {
                             onClick={() =>
                               handleStatusUpdate(
                                 account.accountNumber,
-                                "suspended"
+                                "suspended",
                               )
                             }
                           >
@@ -509,10 +425,7 @@ function AdminDashboard() {
                           className="btn btn-unfreeze"
                           type="button"
                           onClick={() =>
-                            handleStatusUpdate(
-                              account.accountNumber,
-                              "active"
-                            )
+                            handleStatusUpdate(account.accountNumber, "active")
                           }
                         >
                           Unfreeze
@@ -524,10 +437,7 @@ function AdminDashboard() {
                           className="btn btn-reactivate"
                           type="button"
                           onClick={() =>
-                            handleStatusUpdate(
-                              account.accountNumber,
-                              "active"
-                            )
+                            handleStatusUpdate(account.accountNumber, "active")
                           }
                         >
                           Reactivate
@@ -540,10 +450,7 @@ function AdminDashboard() {
 
               {accounts.length === 0 && (
                 <tr className="table-row">
-                  <td
-                    className="table-cell customer-empty-state"
-                    colSpan={6}
-                  >
+                  <td className="table-cell customer-empty-state" colSpan={6}>
                     No customer accounts found.
                   </td>
                 </tr>

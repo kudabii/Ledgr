@@ -4,14 +4,14 @@ import { useAccounts } from "../context/AccountsContext";
 import RecentTransactions from "./RecentTransactions";
 import BalanceCard from "./BalanceCard";
 import QuickTransfer from "./QuickTransfer";
-import { LogOut, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
+import DashboardHeader from "./DashboardHeader";
 
 function CustomerDashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { getAccount } = useAccounts();
 
-  const [selectedBeneficiary, setSelectedBeneficiary] =
-    useState(null);
+  const [selectedBeneficiary, setSelectedBeneficiary] = useState(null);
 
   const account = getAccount(user.accountNumber);
 
@@ -35,93 +35,92 @@ function CustomerDashboard() {
   const isRestricted = account.status !== "active";
   const isBusiness = account.type === "business";
 
+  const firstName = account.name.trim().split(/\s+/)[0];
+
   return (
     <main className="customer-dashboard">
-      <header className="customer-dashboard-header">
-        <div className="dashboard-welcome">
-          <h1 className="dashboard-title">
-            Welcome, {account.name}
-          </h1>
+      <DashboardHeader
+        title={isBusiness ? "Business account" : "Personal account"}
+      />
 
-          <p className="dashboard-description">
-            Manage your account and banking activities.
-          </p>
-        </div>
+      <div className="customer-dashboard-content">
+        <section className="customer-greeting">
+          <h2 className="customer-greeting-title">
+            Hello, {isBusiness ? account.name : firstName}.
+          </h2>
+        </section>
 
-        <button
-          className="btn btn-logout"
-          type="button"
-          onClick={logout}
-        >
-          <LogOut className="logout-icon" size={18} />
-          Logout
-        </button>
-      </header>
+        {isRestricted && (
+          <div className="account-restriction-warning" role="alert">
+            <ShieldAlert className="restriction-icon" size={24} />
 
-      {isRestricted && (
-        <div className="account-restriction-warning" role="alert">
-          <ShieldAlert className="restriction-icon" size={24} />
+            <div className="restriction-details">
+              <h3 className="restriction-title">
+                {isFrozen ? "Account Frozen" : "Account Restricted"}
+              </h3>
 
-          <div className="restriction-details">
-            <h3 className="restriction-title">
-              {isFrozen ? "Account Frozen" : "Account Restricted"}
-            </h3>
-
-            <p className="restriction-description">
-              {isFrozen
-                ? "Your account is frozen. Banking operations are currently unavailable."
-                : "Your account is restricted. Please contact support for assistance."}
-            </p>
+              <p className="restriction-description">
+                {isFrozen
+                  ? "Your account is frozen. Banking operations are currently unavailable."
+                  : "Your account is restricted. Please contact support for assistance."}
+              </p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <section className="dashboard-overview">
-        <BalanceCard
-          account={account}
-          selectedBeneficiary={selectedBeneficiary}
-          onBeneficiaryHandled={handleBeneficiaryHandled}
-        />
+        <section className="dashboard-overview">
+          <div className="dashboard-balance-section">
+            <BalanceCard
+              account={account}
+              selectedBeneficiary={selectedBeneficiary}
+              onBeneficiaryHandled={handleBeneficiaryHandled}
+            />
+          </div>
 
-        <QuickTransfer
-          account={account}
-          onSelectBeneficiary={handleSelectBeneficiary}
-        />
-      </section>
-
-      {isBusiness && (
-        <section className="business-operations">
-          <h2 className="section-title">Business Operations</h2>
-
-          <div className="business-actions">
-            <button
-              className="btn business-action"
-              type="button"
-              disabled={isRestricted}
-            >
-              Bulk Payments
-            </button>
-
-            <button
-              className="btn business-action"
-              type="button"
-              disabled={isRestricted}
-            >
-              Invoices
-            </button>
-
-            <button
-              className="btn business-action"
-              type="button"
-              disabled={isRestricted}
-            >
-              Cash Flow Analytics
-            </button>
+          <div className="dashboard-transfer-section">
+            <QuickTransfer
+              account={account}
+              onSelectBeneficiary={handleSelectBeneficiary}
+            />
           </div>
         </section>
-      )}
 
-      <RecentTransactions transactions={account.transactions} />
+        {isBusiness && (
+          <section className="business-operations">
+            <h2 className="section-title">Business Operations</h2>
+
+            <div className="business-actions">
+              <button
+                className="btn business-action"
+                type="button"
+                disabled={isRestricted}
+              >
+                Bulk Payments
+              </button>
+
+              <button
+                className="btn business-action"
+                type="button"
+                disabled={isRestricted}
+              >
+                Invoices
+              </button>
+
+              <button
+                className="btn business-action"
+                type="button"
+                disabled={isRestricted}
+              >
+                Cash Flow Analytics
+              </button>
+            </div>
+          </section>
+        )}
+
+        <section className="dashboard-activity-section">
+          <RecentTransactions transactions={account.transactions} />
+        </section>
+      </div>
     </main>
   );
 }

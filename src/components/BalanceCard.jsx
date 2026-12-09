@@ -41,7 +41,7 @@ function BalanceCard({
   return (
     <section className="balance-card">
       <div className="balance-card-header">
-        <p className="balance-label">Available Balance</p>
+        <p className="balance-label">Available balance</p>
 
         <button
           className="balance-toggle"
@@ -50,9 +50,9 @@ function BalanceCard({
           aria-label={showBalance ? "Hide balance" : "Show balance"}
         >
           {showBalance ? (
-            <Eye className="balance-toggle-icon" size={20} />
+            <Eye className="balance-toggle-icon" size={18} />
           ) : (
-            <EyeOff className="balance-toggle-icon" size={20} />
+            <EyeOff className="balance-toggle-icon" size={18} />
           )}
         </button>
       </div>
@@ -62,43 +62,33 @@ function BalanceCard({
       </h2>
 
       <div className="balance-card-footer">
-        <div className="balance-account-details">
-          <span className="balance-account-label">
-            Account Number
+        <div className="account-number-wrapper">
+          <span className="balance-account-number">
+            {account.accountNumber}
           </span>
 
-          <div className="account-number-wrapper">
-            <span className="balance-account-number">
-              {account.accountNumber}
-            </span>
-
-            <button
-              className="copy-account-button"
-              type="button"
-              onClick={handleCopy}
-              aria-label="Copy account number"
-            >
-              {copyStatus === "copied" ? (
-                <Check className="copy-account-icon" size={16} />
-              ) : (
-                <Copy className="copy-account-icon" size={16} />
-              )}
-            </button>
-          </div>
-
-          {copyStatus && (
-            <span className="copy-feedback" role="status">
-              {copyStatus === "copied"
-                ? "Copied!"
-                : "Unable to copy account number"}
-            </span>
-          )}
+          <button
+            className="copy-account-button"
+            type="button"
+            onClick={handleCopy}
+            aria-label="Copy account number"
+          >
+            {copyStatus === "copied" ? (
+              <Check className="copy-account-icon" size={14} />
+            ) : (
+              <Copy className="copy-account-icon" size={14} />
+            )}
+          </button>
         </div>
-
-        <span className="balance-account-type">
-          {account.type} Account
-        </span>
       </div>
+
+      {copyStatus && (
+        <span className="copy-feedback" role="status">
+          {copyStatus === "copied"
+            ? "Copied!"
+            : "Unable to copy account number"}
+        </span>
+      )}
 
       <div className="balance-card-actions">
         <BankingOperations

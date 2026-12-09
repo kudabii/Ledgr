@@ -4,6 +4,7 @@ import AdminDashboard from "./components/AdminDashboard";
 import CustomerDashboard from "./components/CustomerDashboard";
 import TransactionPage from "./components/TransactionPage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import DashboardLayout from "./components/DashboardLayout";
 import { useAuth } from "./context/AuthContext";
 
 function App() {
@@ -31,7 +32,7 @@ function App() {
         }
       />
 
-      {/* ADMIN DASHBOARD */}
+      {/* ADMIN ROUTES */}
 
       <Route
         path="/admin/dashboard"
@@ -40,12 +41,14 @@ function App() {
             allowedRoles={["admin"]}
             redirectTo="/"
           >
-            <AdminDashboard />
+            <DashboardLayout />
           </ProtectedRoute>
         }
-      />
+      >
+        <Route index element={<AdminDashboard />} />
+      </Route>
 
-      {/* CUSTOMER DASHBOARD */}
+      {/* CUSTOMER ROUTES */}
 
       <Route
         path="/dashboard"
@@ -54,24 +57,17 @@ function App() {
             allowedRoles={["individual", "business"]}
             redirectTo="/"
           >
-            <CustomerDashboard />
+            <DashboardLayout />
           </ProtectedRoute>
         }
-      />
+      >
+        <Route index element={<CustomerDashboard />} />
 
-      {/* TRANSACTION HISTORY PAGE */}
-
-      <Route
-        path="/dashboard/transactions"
-        element={
-          <ProtectedRoute
-            allowedRoles={["individual", "business"]}
-            redirectTo="/"
-          >
-            <TransactionPage />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="transactions"
+          element={<TransactionPage />}
+        />
+      </Route>
 
       {/* FALLBACK ROUTE */}
 

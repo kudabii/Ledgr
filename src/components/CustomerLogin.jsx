@@ -1,11 +1,25 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { Eye, EyeOff, ShieldAlert } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Wallet,
+  LockKeyhole,
+  ArrowRight,
+  ShieldAlert,
+} from "lucide-react";
 
 function CustomerLogin() {
-  const { loginCustomer } = useAuth();
+  const { loginCustomer, getRememberedIdentifier } = useAuth();
 
-  const [accountNumber, setAccountNumber] = useState("");
+  const [accountNumber, setAccountNumber] = useState(() =>
+    getRememberedIdentifier("customer"),
+  );
+
+  const [rememberMe, setRememberMe] = useState(() =>
+    Boolean(getRememberedIdentifier("customer")),
+  );
+
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSuspended, setIsSuspended] = useState(false);
@@ -19,10 +33,7 @@ function CustomerLogin() {
     setError("");
     setIsSuspended(false);
 
-    const result = loginCustomer(
-      accountNumber.trim(),
-      password
-    );
+    const result = loginCustomer(accountNumber.trim(), password, rememberMe);
 
     if (!result.success) {
       if (result.code === "ACCOUNT_SUSPENDED") {
@@ -37,97 +48,131 @@ function CustomerLogin() {
     <div className="customer-login">
       <form
         className="login-form customer-login-form"
+        id="customer-login-form"
+        autoComplete="off"
         onSubmit={handleSubmit}
       >
-        <h2 className="login-form-title">Customer Login</h2>
+        {/* FORM HEADER */}
+
+        <div className="login-form-header">
+          <h2 className="login-form-title">Customer Login</h2>
+
+          <p className="login-form-description">
+            Enter your credentials to access your account.
+          </p>
+        </div>
 
         {/* ACCOUNT NUMBER */}
 
         <div className="form-group">
-          <label className="form-label" htmlFor="accountNumber">
+          <label className="form-label" htmlFor="customer-account-number">
             Account Number
           </label>
 
-          <input
-            className="form-input"
-            id="accountNumber"
-            type="text"
-            placeholder="Enter account number"
-            value={accountNumber}
-            onChange={(event) =>
-              setAccountNumber(event.target.value)
-            }
-            inputMode="numeric"
-            autoComplete="username"
-            required
-          />
+          <div className="login-input-wrapper">
+            <Wallet className="login-input-icon" size={18} aria-hidden="true" />
+
+            <input
+              className="form-input login-input"
+              id="customer-account-number"
+              name="ledgr-customer-account"
+              type="text"
+              placeholder="Enter account number"
+              value={accountNumber}
+              onChange={(event) =>
+                setAccountNumber(
+                  event.target.value.replace(/\D/g, "").slice(0, 10),
+                )
+              }
+              inputMode="numeric"
+              maxLength={10}
+              pattern="[0-9]{10}"
+              autoComplete="off"
+              required
+            />
+          </div>
         </div>
 
         {/* PASSWORD */}
 
         <div className="form-group">
-          <label className="form-label" htmlFor="password">
+          <label className="form-label" htmlFor="customer-password">
             Password
           </label>
 
-          <div className="password-input-wrapper">
+          <div className="login-input-wrapper password-input-wrapper">
+            <LockKeyhole
+              className="login-input-icon"
+              size={18}
+              aria-hidden="true"
+            />
+
             <input
-              className="form-input password-input"
-              id="password"
+              className="form-input login-input password-input"
+              id="customer-password"
+              name="customer-password"
               type={showPassword ? "text" : "password"}
               placeholder="Enter password"
               value={password}
-              onChange={(event) =>
-                setPassword(event.target.value)
-              }
-              autoComplete="current-password"
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="section-customer current-password"
               required
             />
 
             <button
               className="password-toggle"
               type="button"
-              onClick={() =>
-                setShowPassword((prev) => !prev)
-              }
-              aria-label={
-                showPassword ? "Hide password" : "Show password"
-              }
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (
-                <EyeOff
-                  className="password-toggle-icon"
-                  size={20}
-                />
+                <EyeOff className="password-toggle-icon" size={18} />
               ) : (
-                <Eye
-                  className="password-toggle-icon"
-                  size={20}
-                />
+                <Eye className="password-toggle-icon" size={18} />
               )}
             </button>
           </div>
         </div>
 
-        {/* LOGIN BUTTON */}
+        {/* REMEMBER ME */}
 
-        <button
-          className="btn btn-primary login-submit"
-          type="submit"
-        >
-          Log in
-        </button>
+        <div className="login-options">
+          <label className="remember-me-label" htmlFor="customer-remember-me">
+            <input
+              className="remember-me-checkbox"
+              id="customer-remember-me"
+              name="customer-remember-me"
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(event) => setRememberMe(event.target.checked)}
+            />
+
+            <span className="remember-me-text">Remember me</span>
+          </label>
+        </div>
 
         {/* ERROR MESSAGE */}
 
         {error && (
           <p
-            className="feedback-message feedback-error"
+            className="feedback-message feedback-error login-error"
             role="alert"
           >
             {error}
           </p>
         )}
+
+        {/* LOGIN BUTTON */}
+
+        <button className="btn btn-primary login-submit" type="submit">
+          <span className="login-submit-label">Log in</span>
+
+          <ArrowRight
+            className="login-submit-icon"
+            size={18}
+            aria-hidden="true"
+          />
+        </button>
       </form>
 
       {/* ACCOUNT SUSPENSION DIALOG */}
@@ -144,22 +189,17 @@ function CustomerLogin() {
               <ShieldAlert
                 className="suspension-icon"
                 size={32}
+                aria-hidden="true"
               />
             </div>
 
-            <h2
-              className="dialog-title"
-              id="suspension-title"
-            >
+            <h2 className="dialog-title" id="suspension-title">
               Account suspended
             </h2>
 
-            <p
-              className="dialog-description"
-              id="suspension-description"
-            >
-              Your account has been suspended. You are currently
-              unable to access your Ledgr account.
+            <p className="dialog-description" id="suspension-description">
+              Your account has been suspended. You are currently unable to
+              access your Ledgr account.
             </p>
 
             <div className="suspension-support">

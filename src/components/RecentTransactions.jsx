@@ -21,13 +21,7 @@ function RecentTransactions({ transactions = [] }) {
   return (
     <section className="recent-transactions">
       <header className="recent-transactions-header">
-        <div className="recent-transactions-heading">
-          <h2 className="section-title">Recent Transactions</h2>
-
-          <p className="section-description">
-            Your latest account activity.
-          </p>
-        </div>
+        <h2 className="section-title">Recent activity</h2>
 
         <Link
           className="view-transactions-link"
@@ -40,7 +34,7 @@ function RecentTransactions({ transactions = [] }) {
 
       {recentTransactions.length === 0 ? (
         <div className="transaction-empty-state">
-          <ReceiptText className="empty-state-icon" size={36} />
+          <ReceiptText className="empty-state-icon" size={28} />
 
           <h3 className="empty-state-title">
             No transactions yet
@@ -51,90 +45,66 @@ function RecentTransactions({ transactions = [] }) {
           </p>
         </div>
       ) : (
-        <div className="table-wrapper">
-          <table className="transaction-table recent-transactions-table">
-            <thead className="transaction-table-header">
-              <tr className="table-row">
-                <th className="table-heading">Description</th>
-                <th className="table-heading">Date</th>
-                <th className="table-heading">Amount</th>
-                <th className="table-heading">Status</th>
-              </tr>
-            </thead>
+        <ul className="recent-transaction-list">
+          {recentTransactions.map((transaction) => {
+            const isCredit = transaction.type === "credit";
 
-            <tbody className="transaction-table-body">
-              {recentTransactions.map((transaction) => {
-                const isCredit = transaction.type === "credit";
+            const transactionName = transaction.recipient
+              ? `Transfer to ${transaction.recipient}`
+              : transaction.sender
+                ? `Transfer from ${transaction.sender}`
+                : transactionLabels[transaction.transactionType] ||
+                  transaction.type;
 
-                return (
-                  <tr
-                    className="table-row transaction-row"
-                    key={transaction.id}
+            return (
+              <li
+                className="recent-transaction-item"
+                key={transaction.id}
+              >
+                <div className="recent-transaction-info">
+                  <div
+                    className={`transaction-direction-icon direction-${transaction.type}`}
                   >
-                    <td className="table-cell">
-                      <div className="recent-transaction-info">
-                        <div
-                          className={`transaction-direction-icon direction-${transaction.type}`}
-                        >
-                          {isCredit ? (
-                            <ArrowDownLeft
-                              className="direction-icon"
-                              size={20}
-                            />
-                          ) : (
-                            <ArrowUpRight
-                              className="direction-icon"
-                              size={20}
-                            />
-                          )}
-                        </div>
+                    {isCredit ? (
+                      <ArrowDownLeft
+                        className="direction-icon"
+                        size={20}
+                      />
+                    ) : (
+                      <ArrowUpRight
+                        className="direction-icon"
+                        size={20}
+                      />
+                    )}
+                  </div>
 
-                        <div className="transaction-description">
-                          <span className="transaction-name">
-                            {transactionLabels[
-                              transaction.transactionType
-                            ] || transaction.type}
-                          </span>
+                  <div className="transaction-description">
+                    <span className="transaction-name">
+                      {transactionName}
+                    </span>
 
-                          {transaction.recipient && (
-                            <span className="transaction-recipient">
-                              To: {transaction.recipient}
-                            </span>
-                          )}
-
-                          {transaction.sender && (
-                            <span className="transaction-sender">
-                              From: {transaction.sender}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-
-                    <td className="table-cell transaction-date">
+                    <span className="transaction-date">
                       {formatDate(transaction.date)}
-                    </td>
+                    </span>
+                  </div>
+                </div>
 
-                    <td className="table-cell">
-                      <span
-                        className={`transaction-amount amount-${transaction.type}`}
-                      >
-                        {isCredit ? "+" : "-"}
-                        {formatCurrency(transaction.amount)}
-                      </span>
-                    </td>
+                <div className="recent-transaction-value">
+                  <span
+                    className={`transaction-amount amount-${transaction.type}`}
+                  >
+                    {isCredit ? "+" : "-"}
+                    {formatCurrency(transaction.amount)}
+                  </span>
 
-                    <td className="table-cell">
-                      <span className="transaction-status status-successful">
-                        Successful
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                  <span className="recent-transaction-status">
+                    Successful
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );

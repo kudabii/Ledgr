@@ -48,26 +48,30 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
   return (
     <section className="quick-transfer">
       <header className="quick-transfer-header">
-        <div className="quick-transfer-heading">
-          <h2 className="section-title">Quick Transfer</h2>
+        <h2 className="section-title">Quick transfer</h2>
 
-          <p className="section-description">
-            Send money to your saved beneficiaries.
-          </p>
-        </div>
+        {(beneficiaries.length > 0 || isManaging) && (
+          <button
+            className="manage-beneficiaries-button"
+            type="button"
+            onClick={toggleManagement}
+            aria-pressed={isManaging}
+          >
+            {isManaging ? "Done" : "Manage"}
+          </button>
+        )}
       </header>
 
       {beneficiaries.length === 0 ? (
         <div className="beneficiary-empty-state">
-          <Users className="beneficiary-empty-icon" size={36} />
+          <Users className="beneficiary-empty-icon" size={24} />
 
           <h3 className="empty-state-title">
-            No saved beneficiaries
+            No beneficiaries yet
           </h3>
 
           <p className="empty-state-description">
-            Save a recipient after making a transfer to send
-            money to them quickly next time.
+            Save a recipient after your next transfer.
           </p>
         </div>
       ) : (
@@ -98,9 +102,11 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
                     {beneficiary.accountNumber}
                   </span>
 
-                  <span className="beneficiary-bank">
-                    {beneficiary.bank}
-                  </span>
+                  {isManaging && (
+                    <span className="beneficiary-bank">
+                      {beneficiary.bank}
+                    </span>
+                  )}
 
                   {isRecipientRestricted && (
                     <span className="beneficiary-status text-error">
@@ -120,7 +126,7 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
                   >
                     <Trash2
                       className="beneficiary-remove-icon"
-                      size={18}
+                      size={16}
                     />
                   </button>
                 ) : (
@@ -137,7 +143,7 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
                   >
                     <ArrowUpRight
                       className="beneficiary-transfer-icon"
-                      size={20}
+                      size={18}
                     />
                   </button>
                 )}
@@ -154,25 +160,6 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
         >
           {message}
         </p>
-      )}
-
-      {(beneficiaries.length > 0 || isManaging) && (
-        <footer className="quick-transfer-footer">
-          <button
-            className="btn btn-secondary manage-beneficiaries-button"
-            type="button"
-            onClick={toggleManagement}
-          >
-            <Users
-              className="manage-beneficiaries-icon"
-              size={18}
-            />
-
-            <span className="manage-beneficiaries-label">
-              {isManaging ? "Done" : "Manage Beneficiaries"}
-            </span>
-          </button>
-        </footer>
       )}
     </section>
   );

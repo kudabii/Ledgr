@@ -4,6 +4,8 @@ import { useAccounts } from "./AccountsContext";
 const AuthContext = createContext();
 
 const SESSION_KEY = "ledgr-session";
+const CUSTOMER_REMEMBER_KEY = "ledgr-remembered-customer";
+const ADMIN_REMEMBER_KEY = "ledgr-remembered-admin";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "admin123";
@@ -12,8 +14,36 @@ const ADMIN_PASSWORD = "admin123";
 
 function getSession() {
   return JSON.parse(
-    sessionStorage.getItem(SESSION_KEY) || "null"
+    sessionStorage.getItem(SESSION_KEY) ||
+      localStorage.getItem(SESSION_KEY) ||
+      "null"
   );
+}
+
+// GET REMEMBERED IDENTIFIER
+
+function getRememberedIdentifier(type) {
+  const key =
+    type === "admin"
+      ? ADMIN_REMEMBER_KEY
+      : CUSTOMER_REMEMBER_KEY;
+
+  return localStorage.getItem(key) || "";
+}
+
+// SAVE REMEMBERED IDENTIFIER
+
+function saveRememberedIdentifier(type, identifier, rememberMe) {
+  const key =
+    type === "admin"
+      ? ADMIN_REMEMBER_KEY
+      : CUSTOMER_REMEMBER_KEY;
+
+  if (rememberMe) {
+    localStorage.setItem(key, identifier);
+  } else {
+    localStorage.removeItem(key);
+  }
 }
 
 // AUTH PROVIDER
@@ -27,8 +57,15 @@ export function AuthProvider({ children }) {
 
   // CREATE SESSION
 
-  function createSession(sessionUser) {
-    sessionStorage.setItem(
+  function createSession(sessionUser, rememberMe = false) {
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+
+    const storage = rememberMe
+      ? localStorage
+      : sessionStorage;
+
+    storage.setItem(
       SESSION_KEY,
       JSON.stringify(sessionUser)
     );
@@ -38,7 +75,7 @@ export function AuthProvider({ children }) {
 
   // ADMIN LOGIN
 
-  function loginAdmin(username, password) {
+  function loginAdmin(username, password, rememberMe = false) {
     if (
       username !== ADMIN_USERNAME ||
       password !== ADMIN_PASSWORD
@@ -55,14 +92,24 @@ export function AuthProvider({ children }) {
       role: "admin",
     };
 
-    createSession(admin);
+    saveRememberedIdentifier(
+      "admin",
+      username,
+      rememberMe
+    );
+
+    createSession(admin, rememberMe);
 
     return { success: true };
   }
 
   // CUSTOMER LOGIN
 
-  function loginCustomer(accountNumber, password) {
+  function loginCustomer(
+    accountNumber,
+    password,
+    rememberMe = false
+  ) {
     const account = getAccount(accountNumber.trim());
 
     if (!account || account.password !== password) {
@@ -86,7 +133,13 @@ export function AuthProvider({ children }) {
       role: account.type,
     };
 
-    createSession(customer);
+    saveRememberedIdentifier(
+      "customer",
+      account.accountNumber,
+      rememberMe
+    );
+
+    createSession(customer, rememberMe);
 
     return { success: true };
   }
@@ -95,6 +148,8 @@ export function AuthProvider({ children }) {
 
   function logout() {
     sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+
     setUser(null);
   }
 
@@ -105,6 +160,7 @@ export function AuthProvider({ children }) {
         isAuthenticated,
         loginAdmin,
         loginCustomer,
+        getRememberedIdentifier,
         logout,
       }}
     >

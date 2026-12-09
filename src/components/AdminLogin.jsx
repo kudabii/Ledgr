@@ -24,16 +24,30 @@ function AdminLogin() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1>Ledgr Admin</h1>
+    <form
+      className="login-form admin-login-form"
+      onSubmit={handleSubmit}
+    >
+      <h2 className="login-form-title">Ledgr Admin</h2>
 
-      <input
-        type="text"
-        placeholder="Username"
-        value={username}
-        onChange={(event) => setUsername(event.target.value)}
-        required
-      />
+      <div className="form-group">
+        <label className="form-label" htmlFor="username">
+          Username
+        </label>
+
+        <input
+          className="form-input"
+          id="username"
+          type="text"
+          placeholder="Enter username"
+          value={username}
+          onChange={(event) =>
+            setUsername(event.target.value)
+          }
+          autoComplete="username"
+          required
+        />
+      </div>
 
       <div className="form-group">
         <label className="form-label" htmlFor="password">
@@ -47,28 +61,53 @@ function AdminLogin() {
             type={showPassword ? "text" : "password"}
             placeholder="Enter password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) =>
+              setPassword(event.target.value)
+            }
+            autoComplete="current-password"
             required
           />
 
           <button
             className="password-toggle"
             type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            onClick={() =>
+              setShowPassword((prev) => !prev)
+            }
+            aria-label={
+              showPassword ? "Hide password" : "Show password"
+            }
           >
             {showPassword ? (
-              <EyeOff className="password-toggle-icon" size={20} />
+              <EyeOff
+                className="password-toggle-icon"
+                size={20}
+              />
             ) : (
-              <Eye className="password-toggle-icon" size={20} />
+              <Eye
+                className="password-toggle-icon"
+                size={20}
+              />
             )}
           </button>
         </div>
       </div>
 
-      <button type="submit">Log in</button>
+      <button
+        className="btn btn-primary login-submit"
+        type="submit"
+      >
+        Log in
+      </button>
 
-      {error && <p>{error}</p>}
+      {error && (
+        <p
+          className="feedback-message feedback-error"
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
     </form>
   );
 }

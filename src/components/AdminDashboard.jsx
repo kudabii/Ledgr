@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useAccounts } from "../context/AccountsContext";
+import Toast from "./Toast";
 
 function AdminDashboard() {
   const { user, logout } = useAuth();
@@ -112,9 +113,11 @@ function AdminDashboard() {
       </section>
 
       {message && (
-        <p className={`feedback-message feedback-${messageType}`} role="status">
-          {message}
-        </p>
+        <Toast
+          message={message}
+          type={messageType}
+          onClose={() => setMessage("")}
+        />
       )}
 
       <section className="admin-customer-management">

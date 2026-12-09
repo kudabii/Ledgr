@@ -18,7 +18,11 @@ function CustomerLogin() {
     setError("");
     setIsSuspended(false);
 
-    const result = loginCustomer(accountNumber, password, accountType);
+    const result = loginCustomer(
+      accountNumber,
+      password,
+      accountType
+    );
 
     if (!result.success) {
       if (result.code === "ACCOUNT_SUSPENDED") {
@@ -30,30 +34,60 @@ function CustomerLogin() {
   }
 
   return (
-    <div>
-      <form onSubmit={handleSubmit}>
-        <h1>Customer Login</h1>
+    <div className="customer-login">
+      <form
+        className="login-form customer-login-form"
+        onSubmit={handleSubmit}
+      >
+        <h2 className="login-form-title">Customer Login</h2>
 
-        <select
-          value={accountType}
-          onChange={(event) => setAccountType(event.target.value)}
-          required
-        >
-          <option value="" disabled>
-            Select account type
-          </option>
-          <option value="individual">Individual Account</option>
-          <option value="business">Business Account</option>
-        </select>
+        <div className="form-group">
+          <label className="form-label" htmlFor="accountType">
+            Account Type
+          </label>
 
-        <input
-          type="text"
-          placeholder="Account number"
-          value={accountNumber}
-          onChange={(event) => setAccountNumber(event.target.value)}
-          inputMode="numeric"
-          required
-        />
+          <select
+            className="form-select"
+            id="accountType"
+            value={accountType}
+            onChange={(event) =>
+              setAccountType(event.target.value)
+            }
+            required
+          >
+            <option value="" disabled>
+              Select account type
+            </option>
+
+            <option value="individual">
+              Individual Account
+            </option>
+
+            <option value="business">
+              Business Account
+            </option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label" htmlFor="accountNumber">
+            Account Number
+          </label>
+
+          <input
+            className="form-input"
+            id="accountNumber"
+            type="text"
+            placeholder="Enter account number"
+            value={accountNumber}
+            onChange={(event) =>
+              setAccountNumber(event.target.value)
+            }
+            inputMode="numeric"
+            autoComplete="username"
+            required
+          />
+        </div>
 
         <div className="form-group">
           <label className="form-label" htmlFor="password">
@@ -67,40 +101,75 @@ function CustomerLogin() {
               type={showPassword ? "text" : "password"}
               placeholder="Enter password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) =>
+                setPassword(event.target.value)
+              }
+              autoComplete="current-password"
               required
             />
 
             <button
               className="password-toggle"
               type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() =>
+                setShowPassword((prev) => !prev)
+              }
+              aria-label={
+                showPassword ? "Hide password" : "Show password"
+              }
             >
               {showPassword ? (
-                <EyeOff className="password-toggle-icon" size={20} />
+                <EyeOff
+                  className="password-toggle-icon"
+                  size={20}
+                />
               ) : (
-                <Eye className="password-toggle-icon" size={20} />
+                <Eye
+                  className="password-toggle-icon"
+                  size={20}
+                />
               )}
             </button>
           </div>
         </div>
 
-        <button type="submit">Log in</button>
+        <button
+          className="btn btn-primary login-submit"
+          type="submit"
+        >
+          Log in
+        </button>
 
-        {error && <p>{error}</p>}
+        {error && (
+          <p
+            className="feedback-message feedback-error"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
       </form>
 
       {isSuspended && (
-        <dialog open>
-          <h2>Account suspended</h2>
+        <dialog className="suspension-dialog" open>
+          <h2 className="dialog-title">
+            Account suspended
+          </h2>
 
-          <p>
-            Your account has been suspended. Please contact support for
-            assistance.
+          <p className="dialog-description">
+            Your account has been suspended. Please contact
+            support for assistance.
           </p>
 
-          <button onClick={() => setIsSuspended(false)}>Close</button>
+          <div className="dialog-actions">
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => setIsSuspended(false)}
+            >
+              Close
+            </button>
+          </div>
         </dialog>
       )}
     </div>

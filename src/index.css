@@ -1,0 +1,584 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+body {
+  font-family: "Inter", sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+
+.transaction-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.transaction-table th,
+.transaction-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid hsl(0, 0%, 87%);
+}
+
+.transaction-description {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.transaction-recipient,
+.transaction-sender {
+  font-size: 13px;
+  color: hsl(0, 0%, 40%);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.amount-credit {
+  color: hsl(120, 100%, 25%);
+}
+
+.amount-debit {
+  color: hsl(0, 100%, 40%);
+}
+
+.transaction-summary {
+  max-width: 500px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.transaction-details,
+.recipient-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.summary-value {
+  text-align: right;
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid #ddd;
+  margin-top: 16px;
+  padding-top: 16px;
+  font-weight: bold;
+}
+
+.transaction-summary-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.banking-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.customer-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.customer-table th,
+.customer-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.account-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-balance {
+  white-space: nowrap;
+}
+
+.account-status {
+  text-transform: capitalize;
+}
+
+.account-type {
+  text-transform: capitalize;
+}
+
+.status-active {
+  color: green;
+}
+
+.status-frozen {
+  color: orange;
+}
+
+.status-suspended {
+  color: red;
+}
+
+
+.admin-balance-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 450px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-input,
+.form-select {
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.form-actions .btn {
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+
+.toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  border-left: 4px solid;
+  max-width: min(400px, calc(100vw - 48px));
+  box-sizing: border-box;
+  z-index: 1000;
+  animation: toast-slide-in 0.3s ease;
+}
+
+.toast-success {
+  border-color: #16a34a;
+}
+
+.toast-error {
+  border-color: #dc2626;
+}
+
+.toast-success .toast-icon {
+  color: #16a34a;
+}
+
+.toast-error .toast-icon {
+  color: #dc2626;
+}
+
+.toast-icon {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.toast-message {
+  margin: 0;
+  font-size: 14px;
+}
+
+.toast-close {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+  color: #666;
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* LOGIN FORM */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 400px;
+  width: 100%;
+}
+
+/* PASSWORD INPUT */
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper .form-input {
+  padding-right: 45px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+/* LOGIN SWITCH BUTTONS */
+
+.login-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+
+/* =========================
+   LOGIN PAGE
+========================= */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 420px;
+}
+
+.login-title {
+  margin: 0 0 24px;
+}
+
+/* LOGIN TABS */
+
+.login-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.login-tab {
+  flex: 1;
+  padding: 10px 12px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.login-tab.active {
+  background-color: #222;
+  color: white;
+  border-color: #222;
+}
+
+/* LOGIN CONTENT */
+
+.login-content {
+  min-height: 420px;
+}
+
+/* LOGIN FORM */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: none;
+  animation: login-fade-in 0.2s ease-out;
+}
+
+.login-form-title {
+  margin: 0 0 8px;
+}
+
+.login-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-form .form-input,
+.login-form .form-select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* PASSWORD INPUT */
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper .password-input {
+  width: 100%;
+  padding-right: 45px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.password-toggle-icon {
+  color: #555;
+}
+
+/* LOGIN BUTTON */
+
+.login-submit {
+  width: 100%;
+  padding: 12px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/* LOGIN ERROR */
+
+.login-form .feedback-error {
+  color: #dc2626;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* SUSPENSION DIALOG */
+
+.suspension-dialog {
+  width: 90%;
+  max-width: 400px;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* LOGIN ANIMATION */
+
+@keyframes login-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-form {
+    animation: none;
+  }
+
+  .login-tab {
+    transition: none;
+  }
+}
+
+/* BANKING FORM */
+
+.banking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 450px;
+}
+
+.banking-form .form-title {
+  margin-bottom: 0;
+}
+
+.transfer-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.banking-form .form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.recipient-feedback {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* TRANSACTION SEARCH */
+
+.transaction-history-controls {
+  margin: 20px 0;
+}
+
+.transaction-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.transaction-search-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.btn-clear-search {
+  padding: 10px 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.transaction-results-count {
+  font-size: 13px;
+  color: #666;
+  margin: 12px 0;
+}
+
+.transaction-empty-state {
+  padding: 24px;
+  text-align: center;
+}
+
+/* TRANSACTION RECEIPT */
+
+.transaction-receipt {
+  width: 100%;
+  max-width: 500px;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.receipt-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.receipt-title {
+  margin: 0 0 12px;
+}
+
+.receipt-status {
+  color: green;
+  font-size: 14px;
+}
+
+.receipt-amount {
+  font-size: 28px;
+  margin: 16px 0;
+}
+
+.receipt-details,
+.receipt-recipient-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.receipt-label {
+  color: #666;
+  flex-shrink: 0;
+}
+
+.receipt-value {
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.receipt-total {
+  border-top: 1px solid #ddd;
+  padding-top: 16px;
+  font-weight: 600;
+}
+
+.receipt-reference {
+  font-size: 12px;
+}
+
+.receipt-actions {
+  margin-top: 24px;
+}
+
+.receipt-actions .btn {
+  width: 100%;
+  padding: 12px;
+  cursor: pointer;
+}

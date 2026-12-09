@@ -26,6 +26,15 @@ const sampleAccounts = [
     status: "frozen",
     transactions: [],
   },
+  {
+  accountNumber: "1000000004",
+  name: "David Adeyemi",
+  type: "individual",
+  password: "david123",
+  balance: 250000,
+  status: "active",
+  transactions: [],
+},
 ];
 
 export default sampleAccounts;

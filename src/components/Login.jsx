@@ -6,25 +6,39 @@ function Login() {
   const [loginType, setLoginType] = useState("customer");
 
   return (
-    <div>
-      <h1>Welcome to Ledgr</h1>
+    <main className="login-page">
+      <div className="login-container">
+        <h1 className="login-title">Welcome to Ledgr</h1>
 
-      <div>
-        <button onClick={() => setLoginType("customer")}>
-          Customer Login
-        </button>
+        <div className="login-tabs">
+          <button
+            className={`btn login-tab ${
+              loginType === "customer" ? "active" : ""
+            }`}
+            onClick={() => setLoginType("customer")}
+          >
+            Customer Login
+          </button>
 
-        <button onClick={() => setLoginType("admin")}>
-          Admin Login
-        </button>
+          <button
+            className={`btn login-tab ${
+              loginType === "admin" ? "active" : ""
+            }`}
+            onClick={() => setLoginType("admin")}
+          >
+            Admin Login
+          </button>
+        </div>
+
+        <div className="login-content">
+          {loginType === "customer" ? (
+            <CustomerLogin />
+          ) : (
+            <AdminLogin />
+          )}
+        </div>
       </div>
-
-      {loginType === "customer" ? (
-        <CustomerLogin />
-      ) : (
-        <AdminLogin />
-      )}
-    </div>
+    </main>
   );
 }
 

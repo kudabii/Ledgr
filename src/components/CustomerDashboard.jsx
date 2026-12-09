@@ -1,6 +1,7 @@
 import { useAuth } from "../context/AuthContext";
 import { useAccounts } from "../context/AccountsContext";
 import BankingOperations from "./BankingOperations";
+import TransactionHistory from "./TransactionHistory";
 
 function CustomerDashboard() {
   const { user, logout } = useAuth();
@@ -43,6 +44,8 @@ function CustomerDashboard() {
       )}
 
       <BankingOperations account={account} />
+
+      <TransactionHistory transactions={account.transactions} />
 
       {isBusiness && (
         <section>

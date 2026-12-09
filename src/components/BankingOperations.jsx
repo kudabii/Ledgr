@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAccounts } from "../context/AccountsContext";
-import { validateTransactionLimit } from "../utils/transactionLimits";
+import { validateTransactionLimit } from "../utils/TransactionLimits";
 import { calculateTransactionFee } from "../utils/transactionFees";
 import TransactionSummary from "./TransactionSummary";
 import TransactionReceipt from "./TransactionReceipt";

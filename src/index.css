@@ -89,11 +89,115 @@ textarea {
   margin-top: 20px;
 }
 
+/* BANKING QUICK ACTIONS */
+
 .banking-actions {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
+.banking-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.banking-action-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.banking-action:disabled {
+  opacity: 1;
+  background-color: #f5f5f5;
+  color: #888;
+  border: 1px solid #ddd;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.banking-action:disabled:hover,
+.banking-action:disabled:active {
+  background-color: #f5f5f5;
+  border-color: #ddd;
+  transform: none;
+}
+
+/* BANKING MODAL */
+
+.banking-modal {
+  width: calc(100% - 32px);
+  max-width: 500px;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.banking-modal::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.banking-modal-content {
+  padding: 24px;
+}
+
+.banking-modal-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.modal-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* MODAL FORM */
+
+.banking-modal .banking-form {
+  max-width: none;
+  width: 100%;
+}
+
+.banking-modal .form-title {
+  margin: 0 0 8px;
+}
+
+/* REMOVE NESTED CARD BORDERS */
+
+.banking-modal .transaction-summary,
+.banking-modal .transaction-receipt {
+  border: none;
+  padding: 0;
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.banking-modal .form-actions {
+  margin-top: 8px;
+}
+
+.banking-modal .feedback-message {
+  margin: 16px 0 0;
+}
 .customer-table {
   width: 100%;
   border-collapse: collapse;
@@ -581,4 +685,1102 @@ textarea {
   width: 100%;
   padding: 12px;
   cursor: pointer;
+}
+
+
+/* CUSTOMER DASHBOARD */
+
+.customer-dashboard {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  box-sizing: border-box;
+}
+
+.customer-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.dashboard-welcome .dashboard-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.dashboard-description {
+  margin: 0;
+  font-size: 14px;
+}
+
+.customer-dashboard .btn-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+/* DASHBOARD OVERVIEW */
+
+.dashboard-overview {
+  width: 100%;
+  max-width: 650px;
+}
+
+/* BALANCE CARD */
+
+.balance-card {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+}
+
+.balance-card-actions {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #ddd;
+}
+
+.balance-card-actions .banking-action {
+  min-width: 0;
+  padding: 16px 8px;
+}
+
+
+.balance-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.balance-label {
+  margin: 0;
+  font-size: 14px;
+}
+
+.balance-toggle,
+.copy-account-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.balance-amount {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 600;
+  margin: 24px 0 32px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-top: 1px solid #ddd;
+  padding-top: 20px;
+}
+
+.balance-account-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.balance-account-label {
+  font-size: 12px;
+}
+
+.account-number-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.balance-account-number {
+  font-weight: 500;
+}
+
+.balance-account-type {
+  text-transform: capitalize;
+  font-size: 13px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.copy-feedback {
+  font-size: 12px;
+}
+
+/* ACCOUNT RESTRICTIONS */
+
+.account-restriction-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.restriction-title {
+  margin: 0 0 8px;
+}
+
+.restriction-description {
+  margin: 0;
+}
+
+/* BUSINESS OPERATIONS */
+
+.business-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.business-action {
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 768px) {
+  .customer-dashboard {
+    padding: 20px;
+    gap: 24px;
+  }
+
+  .dashboard-overview {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .dashboard-welcome .dashboard-title {
+    font-size: 24px;
+  }
+
+  .balance-card {
+    padding: 20px;
+  }
+}
+
+/* RECENT TRANSACTIONS */
+
+.recent-transactions {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+}
+
+.recent-transactions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.recent-transactions-heading .section-title {
+  margin: 0 0 8px;
+}
+
+.recent-transactions-heading .section-description {
+  margin: 0;
+}
+
+.view-transactions-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+  text-decoration: none;
+}
+
+.view-transactions-link:hover {
+  text-decoration: underline;
+}
+
+.recent-transaction-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.transaction-direction-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.recent-transactions .table-wrapper {
+  overflow-x: auto;
+}
+
+.recent-transactions-table {
+  width: 100%;
+  min-width: 600px;
+}
+
+@media (max-width: 768px) {
+  .recent-transactions {
+    padding: 16px;
+  }
+}
+
+/* TRANSACTIONS PAGE */
+
+.transactions-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+.transactions-page-header {
+  margin-bottom: 32px;
+}
+
+.back-to-dashboard {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.back-to-dashboard:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .transactions-page {
+    padding: 20px;
+  }
+}
+
+/* SAVE BENEFICIARY */
+
+.save-beneficiary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.beneficiary-saved {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.dashboard-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+  width: 100%;
+  max-width: none;
+}
+
+/* QUICK TRANSFER */
+
+.quick-transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+}
+
+.quick-transfer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* EMPTY STATE */
+
+.beneficiary-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px 12px;
+}
+
+.beneficiary-empty-icon {
+  color: #888;
+}
+
+/* BENEFICIARY LIST */
+
+.beneficiary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.beneficiary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.beneficiary-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #eee;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.beneficiary-details {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+
+.beneficiary-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.beneficiary-account,
+.beneficiary-bank,
+.beneficiary-status {
+  font-size: 12px;
+}
+
+.beneficiary-account,
+.beneficiary-bank {
+  color: #666;
+}
+
+/* BENEFICIARY ACTIONS */
+
+.beneficiary-transfer-button,
+.beneficiary-remove-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.beneficiary-transfer-button:hover,
+.beneficiary-remove-button:hover {
+  background: #eee;
+}
+
+.beneficiary-transfer-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* QUICK TRANSFER FOOTER */
+
+.quick-transfer-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid #ddd;
+}
+
+.manage-beneficiaries-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* RESPONSIVE DASHBOARD OVERVIEW */
+
+@media (max-width: 900px) {
+  .dashboard-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .quick-transfer {
+    padding: 16px;
+  }
+}
+
+/* ==============================
+   ADMIN DASHBOARD
+================================ */
+
+.admin-dashboard {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  box-sizing: border-box;
+}
+
+/* DASHBOARD HEADER */
+
+.admin-dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-welcome {
+  min-width: 0;
+}
+
+.admin-welcome .welcome-message {
+  margin-top: 8px;
+  color: #666;
+  font-size: 14px;
+}
+
+/* SUMMARY CARDS */
+
+.admin-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+
+.summary-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summary-card-label {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+}
+
+.summary-card-icon {
+  flex-shrink: 0;
+  color: #555;
+}
+
+.summary-card-value {
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ADMIN OVERVIEW */
+
+.admin-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.admin-balance-management,
+.admin-account-overview,
+.admin-customer-management {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+}
+
+.admin-section-header {
+  margin-bottom: 24px;
+}
+
+/* ACCOUNT OPERATIONS */
+
+.admin-balance-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: none;
+}
+
+.admin-balance-form .form-group {
+  margin: 0;
+}
+
+.admin-balance-form .form-input,
+.admin-balance-form .form-select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.selected-customer-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  background: #f5f5f5;
+  border-radius: 8px;
+}
+
+.selected-customer-label {
+  font-size: 13px;
+  color: #666;
+}
+
+.selected-customer-balance {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.admin-balance-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-balance-actions .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.admin-dashboard .btn-credit {
+  background: #222;
+  color: #fff;
+  border-color: #222;
+}
+
+.admin-dashboard .btn-debit {
+  background: #fff;
+  color: #222;
+}
+
+/* ACCOUNT DISTRIBUTION */
+
+.account-distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.distribution-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.distribution-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.distribution-label {
+  font-size: 14px;
+}
+
+.distribution-count {
+  font-size: 15px;
+}
+
+.distribution-track {
+  height: 10px;
+  background: #eee;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.distribution-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.distribution-individual {
+  background: #333;
+}
+
+.distribution-business {
+  background: #999;
+}
+
+.distribution-percentage {
+  font-size: 12px;
+  color: #666;
+}
+
+/* ACCOUNT STATUS OVERVIEW */
+
+.account-status-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #ddd;
+}
+
+.status-overview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.status-overview-label {
+  font-size: 14px;
+  color: #666;
+}
+
+/* CUSTOMER MANAGEMENT */
+
+.admin-customer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.customer-count {
+  font-size: 13px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.admin-customer-management .table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.customer-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+.customer-table .table-heading,
+.customer-table .table-cell {
+  text-align: left;
+  padding: 16px 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.customer-table .table-heading {
+  background: #f7f7f7;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customer-table .table-cell {
+  font-size: 14px;
+}
+
+.customer-row:hover {
+  background: #fafafa;
+}
+
+.customer-name {
+  font-weight: 500;
+}
+
+.customer-account-number,
+.account-balance {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard .account-type {
+  text-transform: capitalize;
+}
+
+.admin-dashboard .account-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.admin-dashboard .account-status.status-active {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.admin-dashboard .account-status.status-frozen {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.admin-dashboard .account-status.status-suspended {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.account-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-status-actions .btn {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.customer-empty-state {
+  text-align: center !important;
+  color: #666;
+}
+
+/* BUTTON INTERACTION STATES */
+
+.admin-dashboard .btn {
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.admin-dashboard .btn:not(:disabled):hover {
+  border-color: #999;
+  background-color: #eee;
+}
+
+.admin-dashboard .btn-credit:not(:disabled):hover {
+  background-color: #444;
+  border-color: #444;
+}
+
+.admin-dashboard .btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.admin-dashboard .btn:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 3px;
+}
+
+.admin-dashboard .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE ADMIN DASHBOARD */
+
+@media (max-width: 1100px) {
+  .admin-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-dashboard {
+    padding: 20px;
+    gap: 24px;
+  }
+
+  .admin-dashboard-header {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-dashboard {
+    padding: 16px;
+  }
+
+  .admin-dashboard-header {
+    flex-direction: column;
+  }
+
+  .admin-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .admin-summary-card,
+  .admin-balance-management,
+  .admin-account-overview,
+  .admin-customer-management {
+    padding: 16px;
+  }
+
+  .admin-customer-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* LOGOUT BUTTON */
+
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background-color: #fff;
+  color: #222;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn-logout:hover {
+  background-color: #f3f3f3;
+  border-color: #999;
+}
+
+.btn-logout:active {
+  transform: scale(0.97);
+  background-color: #e5e5e5;
+}
+
+.btn-logout:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 3px;
+}
+
+.logout-icon {
+  flex-shrink: 0;
+}
+
+/* ACCOUNT SUSPENSION OVERLAY */
+
+.suspension-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+/* SUSPENSION DIALOG */
+
+.suspension-dialog {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  box-sizing: border-box;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  background-color: #fff;
+  color: #222;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  animation: suspension-enter 0.2s ease-out;
+}
+
+/* SUSPENSION ICON */
+
+.suspension-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  background-color: #fee2e2;
+}
+
+.suspension-icon {
+  color: #dc2626;
+}
+
+/* DIALOG CONTENT */
+
+.suspension-dialog .dialog-title {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.suspension-dialog .dialog-description {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.suspension-support {
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 8px;
+  background-color: #f5f5f5;
+}
+
+.suspension-support-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #555;
+}
+
+/* DIALOG ACTIONS */
+
+.suspension-dialog .dialog-actions {
+  display: flex;
+  margin-top: 24px;
+}
+
+.suspension-close-button {
+  width: 100%;
+  padding: 12px 20px;
+  border: 1px solid #222;
+  border-radius: 8px;
+  background-color: #222;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.suspension-close-button:hover {
+  background-color: #444;
+}
+
+.suspension-close-button:active {
+  transform: scale(0.98);
+}
+
+.suspension-close-button:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 3px;
+}
+
+/* DIALOG ANIMATION */
+
+@keyframes suspension-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+  .suspension-dialog {
+    padding: 24px;
+  }
+
+  .suspension-dialog .dialog-title {
+    font-size: 21px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .suspension-dialog {
+    animation: none;
+  }
+
+  .suspension-close-button {
+    transition: none;
+  }
 }

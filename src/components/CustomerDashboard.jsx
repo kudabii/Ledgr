@@ -1,16 +1,34 @@
+import { useState, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useAccounts } from "../context/AccountsContext";
-import BankingOperations from "./BankingOperations";
-import TransactionHistory from "./TransactionHistory";
+import RecentTransactions from "./RecentTransactions";
+import BalanceCard from "./BalanceCard";
+import QuickTransfer from "./QuickTransfer";
+import { LogOut, ShieldAlert } from "lucide-react";
 
 function CustomerDashboard() {
   const { user, logout } = useAuth();
   const { getAccount } = useAccounts();
 
+  const [selectedBeneficiary, setSelectedBeneficiary] =
+    useState(null);
+
   const account = getAccount(user.accountNumber);
 
+  // HANDLE BENEFICIARY SELECTION
+
+  function handleSelectBeneficiary(beneficiary) {
+    setSelectedBeneficiary(beneficiary);
+  }
+
+  // CLEAR BENEFICIARY SELECTION
+
+  const handleBeneficiaryHandled = useCallback(() => {
+    setSelectedBeneficiary(null);
+  }, []);
+
   if (!account) {
-    return <p>Account not found</p>;
+    return <p className="feedback-error">Account not found</p>;
   }
 
   const isFrozen = account.status === "frozen";
@@ -18,45 +36,93 @@ function CustomerDashboard() {
   const isBusiness = account.type === "business";
 
   return (
-    <div>
-      <h1>Customer Dashboard</h1>
+    <main className="customer-dashboard">
+      <header className="customer-dashboard-header">
+        <div className="dashboard-welcome">
+          <h1 className="dashboard-title">
+            Welcome, {account.name}
+          </h1>
 
-      <p>Welcome, {account.name}</p>
+          <p className="dashboard-description">
+            Manage your account and banking activities.
+          </p>
+        </div>
 
-      <button onClick={logout}>Logout</button>
+        <button
+          className="btn btn-logout"
+          type="button"
+          onClick={logout}
+        >
+          <LogOut className="logout-icon" size={18} />
+          Logout
+        </button>
+      </header>
 
-      <section>
-        <h2>Account Information</h2>
+      {isRestricted && (
+        <div className="account-restriction-warning" role="alert">
+          <ShieldAlert className="restriction-icon" size={24} />
 
-        <p>Account Number: {account.accountNumber}</p>
-        <p>Account Type: {account.type}</p>
-        <p>Account Status: {account.status}</p>
+          <div className="restriction-details">
+            <h3 className="restriction-title">
+              {isFrozen ? "Account Frozen" : "Account Restricted"}
+            </h3>
 
-        <h2>Available Balance</h2>
-        <h3>₦{account.balance.toLocaleString()}</h3>
+            <p className="restriction-description">
+              {isFrozen
+                ? "Your account is frozen. Banking operations are currently unavailable."
+                : "Your account is restricted. Please contact support for assistance."}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <section className="dashboard-overview">
+        <BalanceCard
+          account={account}
+          selectedBeneficiary={selectedBeneficiary}
+          onBeneficiaryHandled={handleBeneficiaryHandled}
+        />
+
+        <QuickTransfer
+          account={account}
+          onSelectBeneficiary={handleSelectBeneficiary}
+        />
       </section>
 
-      {isFrozen && (
-        <p>
-          Your account is frozen. Banking operations
-          are currently unavailable.
-        </p>
-      )}
-
-      <BankingOperations account={account} />
-
-      <TransactionHistory transactions={account.transactions} />
-
       {isBusiness && (
-        <section>
-          <h2>Business Operations</h2>
+        <section className="business-operations">
+          <h2 className="section-title">Business Operations</h2>
 
-          <button disabled={isRestricted}>Bulk Payments</button>
-          <button disabled={isRestricted}>Invoices</button>
-          <button disabled={isRestricted}>Cash Flow Analytics</button>
+          <div className="business-actions">
+            <button
+              className="btn business-action"
+              type="button"
+              disabled={isRestricted}
+            >
+              Bulk Payments
+            </button>
+
+            <button
+              className="btn business-action"
+              type="button"
+              disabled={isRestricted}
+            >
+              Invoices
+            </button>
+
+            <button
+              className="btn business-action"
+              type="button"
+              disabled={isRestricted}
+            >
+              Cash Flow Analytics
+            </button>
+          </div>
         </section>
       )}
-    </div>
+
+      <RecentTransactions transactions={account.transactions} />
+    </main>
   );
 }
 

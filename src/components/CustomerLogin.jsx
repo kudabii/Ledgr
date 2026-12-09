@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ShieldAlert } from "lucide-react";
 
 function CustomerLogin() {
   const { loginCustomer } = useAuth();
 
-  const [accountType, setAccountType] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSuspended, setIsSuspended] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // HANDLE CUSTOMER LOGIN
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -19,9 +20,8 @@ function CustomerLogin() {
     setIsSuspended(false);
 
     const result = loginCustomer(
-      accountNumber,
-      password,
-      accountType
+      accountNumber.trim(),
+      password
     );
 
     if (!result.success) {
@@ -41,33 +41,7 @@ function CustomerLogin() {
       >
         <h2 className="login-form-title">Customer Login</h2>
 
-        <div className="form-group">
-          <label className="form-label" htmlFor="accountType">
-            Account Type
-          </label>
-
-          <select
-            className="form-select"
-            id="accountType"
-            value={accountType}
-            onChange={(event) =>
-              setAccountType(event.target.value)
-            }
-            required
-          >
-            <option value="" disabled>
-              Select account type
-            </option>
-
-            <option value="individual">
-              Individual Account
-            </option>
-
-            <option value="business">
-              Business Account
-            </option>
-          </select>
-        </div>
+        {/* ACCOUNT NUMBER */}
 
         <div className="form-group">
           <label className="form-label" htmlFor="accountNumber">
@@ -88,6 +62,8 @@ function CustomerLogin() {
             required
           />
         </div>
+
+        {/* PASSWORD */}
 
         <div className="form-group">
           <label className="form-label" htmlFor="password">
@@ -133,12 +109,16 @@ function CustomerLogin() {
           </div>
         </div>
 
+        {/* LOGIN BUTTON */}
+
         <button
           className="btn btn-primary login-submit"
           type="submit"
         >
           Log in
         </button>
+
+        {/* ERROR MESSAGE */}
 
         {error && (
           <p
@@ -150,27 +130,55 @@ function CustomerLogin() {
         )}
       </form>
 
+      {/* ACCOUNT SUSPENSION DIALOG */}
+
       {isSuspended && (
-        <dialog className="suspension-dialog" open>
-          <h2 className="dialog-title">
-            Account suspended
-          </h2>
+        <div className="suspension-overlay">
+          <dialog
+            className="suspension-dialog"
+            aria-labelledby="suspension-title"
+            aria-describedby="suspension-description"
+            open
+          >
+            <div className="suspension-icon-wrapper">
+              <ShieldAlert
+                className="suspension-icon"
+                size={32}
+              />
+            </div>
 
-          <p className="dialog-description">
-            Your account has been suspended. Please contact
-            support for assistance.
-          </p>
-
-          <div className="dialog-actions">
-            <button
-              className="btn btn-secondary"
-              type="button"
-              onClick={() => setIsSuspended(false)}
+            <h2
+              className="dialog-title"
+              id="suspension-title"
             >
-              Close
-            </button>
-          </div>
-        </dialog>
+              Account suspended
+            </h2>
+
+            <p
+              className="dialog-description"
+              id="suspension-description"
+            >
+              Your account has been suspended. You are currently
+              unable to access your Ledgr account.
+            </p>
+
+            <div className="suspension-support">
+              <p className="suspension-support-text">
+                Please contact customer support for assistance.
+              </p>
+            </div>
+
+            <div className="dialog-actions">
+              <button
+                className="btn suspension-close-button"
+                type="button"
+                onClick={() => setIsSuspended(false)}
+              >
+                Close
+              </button>
+            </div>
+          </dialog>
+        </div>
       )}
     </div>
   );

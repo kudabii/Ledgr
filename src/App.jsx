@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./components/Login";
 import AdminDashboard from "./components/AdminDashboard";
 import CustomerDashboard from "./components/CustomerDashboard";
+import TransactionPage from "./components/TransactionPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 
@@ -10,6 +11,8 @@ function App() {
 
   return (
     <Routes>
+      {/* LOGIN ROUTE */}
+
       <Route
         path="/"
         element={
@@ -28,6 +31,8 @@ function App() {
         }
       />
 
+      {/* ADMIN DASHBOARD */}
+
       <Route
         path="/admin/dashboard"
         element={
@@ -40,6 +45,8 @@ function App() {
         }
       />
 
+      {/* CUSTOMER DASHBOARD */}
+
       <Route
         path="/dashboard"
         element={
@@ -51,6 +58,22 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* TRANSACTION HISTORY PAGE */}
+
+      <Route
+        path="/dashboard/transactions"
+        element={
+          <ProtectedRoute
+            allowedRoles={["individual", "business"]}
+            redirectTo="/"
+          >
+            <TransactionPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* FALLBACK ROUTE */}
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

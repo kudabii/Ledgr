@@ -1,68 +1,42 @@
 import { useState } from "react";
+import {
+  transactionLabels,
+  formatCurrency,
+  formatDate,
+  sortTransactions,
+} from "../utils/transactionUtils";
 
 function TransactionHistory({ transactions = [] }) {
   const [searchQuery, setSearchQuery] = useState("");
-
-  const transactionLabels = {
-    deposit: "Deposit",
-    withdraw: "Withdrawal",
-    "internal-transfer": "Internal Transfer",
-    "external-transfer": "External Transfer",
-    "admin-credit": "Admin Credit",
-    "admin-debit": "Admin Debit",
-  };
-
-  // FORMAT CURRENCY
-
-  function formatCurrency(amount) {
-    return Number(amount).toLocaleString("en-NG", {
-      style: "currency",
-      currency: "NGN",
-    });
-  }
-
-  // FORMAT TRANSACTION DATE
-
-  function formatDate(date) {
-    return new Date(date).toLocaleString("en-NG", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Africa/Lagos",
-    });
-  }
 
   // SEARCH TRANSACTIONS
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const filteredTransactions = transactions.filter(
-    (transaction) => {
-      const searchableFields = [
-        transactionLabels[transaction.transactionType],
-        transaction.transactionType,
-        transaction.type,
-        transaction.recipient,
-        transaction.recipientNumber,
-        transaction.sender,
-        transaction.senderNumber,
-        transaction.amount,
-        formatCurrency(transaction.amount),
-        transaction.id,
-      ];
+  const filteredTransactions = transactions.filter((transaction) => {
+    const searchableFields = [
+      transactionLabels[transaction.transactionType],
+      transaction.transactionType,
+      transaction.type,
+      transaction.recipient,
+      transaction.recipientNumber,
+      transaction.sender,
+      transaction.senderNumber,
+      transaction.amount,
+      formatCurrency(transaction.amount),
+      transaction.id,
+    ];
 
-      return searchableFields.some((field) =>
-        String(field ?? "")
-          .toLowerCase()
-          .includes(normalizedQuery)
-      );
-    }
-  );
+    return searchableFields.some((field) =>
+      String(field ?? "")
+        .toLowerCase()
+        .includes(normalizedQuery)
+    );
+  });
 
   // SORT TRANSACTIONS FROM NEWEST TO OLDEST
 
-  const sortedTransactions = [...filteredTransactions].sort(
-    (a, b) => new Date(b.date) - new Date(a.date)
-  );
+  const sortedTransactions = sortTransactions(filteredTransactions);
 
   return (
     <section className="transaction-history">

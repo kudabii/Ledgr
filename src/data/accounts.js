@@ -19,7 +19,7 @@ const sampleAccounts = [
   },
   {
     accountNumber: "1000000003",
-    name: "Tunde Okafor",
+    name: "Tunde Ogunleye",
     type: "individual",
     password: "tunde123",
     balance: 12000,
@@ -34,6 +34,16 @@ const sampleAccounts = [
   balance: 250000,
   status: "active",
   transactions: [],
+},
+{
+  accountNumber: "1000000005",
+  name: "Khalid Okorejior",
+  type: "individual",
+  password: "khalid123",
+  balance: 10000000,
+  status: "active",
+  transactions: [],
+  beneficiaries: [],
 },
 ];
 

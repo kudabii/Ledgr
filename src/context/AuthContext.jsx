@@ -62,20 +62,13 @@ export function AuthProvider({ children }) {
 
   // CUSTOMER LOGIN
 
-  function loginCustomer(accountNumber, password, accountType) {
+  function loginCustomer(accountNumber, password) {
     const account = getAccount(accountNumber.trim());
 
     if (!account || account.password !== password) {
       return {
         success: false,
         message: "Invalid account number or password",
-      };
-    }
-
-    if (account.type !== accountType) {
-      return {
-        success: false,
-        message: "Incorrect account type selected",
       };
     }
 

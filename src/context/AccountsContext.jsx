@@ -23,6 +23,136 @@ export function AccountsProvider({ children }) {
     );
   }
 
+  // GET BENEFICIARIES
+
+  function getBeneficiaries(accountNumber) {
+    const account = getAccount(accountNumber);
+
+    return account?.beneficiaries ?? [];
+  }
+
+  // ADD BENEFICIARY
+
+  function addBeneficiary(accountNumber, recipientNumber) {
+    const account = getAccount(accountNumber);
+    const recipient = getAccount(recipientNumber);
+
+    if (!account || !recipient) {
+      return {
+        success: false,
+        message: "Account not found",
+      };
+    }
+
+    if (account.status !== "active") {
+      return {
+        success: false,
+        message: `Your account is ${account.status}`,
+      };
+    }
+
+    if (accountNumber === recipientNumber) {
+      return {
+        success: false,
+        message: "You cannot add yourself as a beneficiary",
+      };
+    }
+
+    if (recipient.status !== "active") {
+      return {
+        success: false,
+        message: "Recipient account is restricted",
+      };
+    }
+
+    const beneficiaries = getBeneficiaries(accountNumber);
+
+    const alreadyExists = beneficiaries.some(
+      (beneficiary) =>
+        beneficiary.accountNumber === recipientNumber &&
+        beneficiary.bank === "Ledgr"
+    );
+
+    if (alreadyExists) {
+      return {
+        success: false,
+        message: "Beneficiary already exists",
+      };
+    }
+
+    const beneficiary = {
+      id: crypto.randomUUID(),
+      name: recipient.name,
+      accountNumber: recipient.accountNumber,
+      bank: "Ledgr",
+      dateAdded: new Date().toISOString(),
+    };
+
+    const updatedAccounts = accounts.map((item) =>
+      item.accountNumber === accountNumber
+        ? {
+            ...item,
+            beneficiaries: [
+              ...beneficiaries,
+              beneficiary,
+            ],
+          }
+        : item
+    );
+
+    updateAccounts(updatedAccounts);
+
+    return {
+      success: true,
+      message: `${recipient.name} added to beneficiaries`,
+      beneficiary,
+    };
+  }
+
+  // REMOVE BENEFICIARY
+
+  function removeBeneficiary(accountNumber, beneficiaryId) {
+    const account = getAccount(accountNumber);
+
+    if (!account) {
+      return {
+        success: false,
+        message: "Account not found",
+      };
+    }
+
+    const beneficiaries = getBeneficiaries(accountNumber);
+
+    const beneficiary = beneficiaries.find(
+      (item) => item.id === beneficiaryId
+    );
+
+    if (!beneficiary) {
+      return {
+        success: false,
+        message: "Beneficiary not found",
+      };
+    }
+
+    const updatedAccounts = accounts.map((item) =>
+      item.accountNumber === accountNumber
+        ? {
+            ...item,
+            beneficiaries: beneficiaries.filter(
+              (item) => item.id !== beneficiaryId
+            ),
+          }
+        : item
+    );
+
+    updateAccounts(updatedAccounts);
+
+    return {
+      success: true,
+      message: `${beneficiary.name} removed from beneficiaries`,
+    };
+  }
+
   // UPDATE BALANCE
 
   function updateBalance(
@@ -364,6 +494,9 @@ export function AccountsProvider({ children }) {
       value={{
         accounts,
         getAccount,
+        getBeneficiaries,
+        addBeneficiary,
+        removeBeneficiary,
         updateBalance,
         updateAccountStatus,
         deposit,

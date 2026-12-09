@@ -1,26 +1,51 @@
+import { useState } from "react";
+import { UserPlus, Check } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useAccounts } from "../context/AccountsContext";
+import {
+  transactionLabels,
+  formatCurrency,
+  formatDate,
+} from "../utils/transactionUtils";
+
 function TransactionReceipt({ transaction, onClose }) {
+  const { user } = useAuth();
+  const { getBeneficiaries, addBeneficiary } = useAccounts();
+
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+
   const isCredit = transaction.type === "credit";
 
-  const transactionLabels = {
-    deposit: "Deposit",
-    withdraw: "Withdrawal",
-    "internal-transfer": "Internal Transfer",
-    "external-transfer": "External Transfer",
-  };
+  // CHECK IF TRANSACTION IS AN OUTGOING TRANSFER
 
-  function formatCurrency(value) {
-    return Number(value).toLocaleString("en-NG", {
-      style: "currency",
-      currency: "NGN",
-    });
-  }
+  const isOutgoingTransfer =
+    transaction.type === "debit" &&
+    transaction.transactionType === "internal-transfer" &&
+    Boolean(transaction.recipientNumber);
 
-  function formatDate(date) {
-    return new Date(date).toLocaleString("en-NG", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Africa/Lagos",
-    });
+  // GET SAVED BENEFICIARIES
+
+  const beneficiaries = getBeneficiaries(user.accountNumber);
+
+  // CHECK IF RECIPIENT IS ALREADY SAVED
+
+  const isBeneficiarySaved = beneficiaries.some(
+    (beneficiary) =>
+      beneficiary.accountNumber === transaction.recipientNumber &&
+      beneficiary.bank === transaction.recipientBank
+  );
+
+  // SAVE BENEFICIARY
+
+  function handleSaveBeneficiary() {
+    const result = addBeneficiary(
+      user.accountNumber,
+      transaction.recipientNumber
+    );
+
+    setMessage(result.message);
+    setMessageType(result.success ? "success" : "error");
   }
 
   return (
@@ -144,7 +169,45 @@ function TransactionReceipt({ transaction, onClose }) {
         </div>
       </div>
 
+      {message && (
+        <p
+          className={`feedback-message feedback-${messageType}`}
+          role="status"
+        >
+          {message}
+        </p>
+      )}
+
       <div className="receipt-actions">
+        {isOutgoingTransfer && (
+          <button
+            className={`btn btn-secondary save-beneficiary-button ${
+              isBeneficiarySaved ? "beneficiary-saved" : ""
+            }`}
+            type="button"
+            onClick={handleSaveBeneficiary}
+            disabled={isBeneficiarySaved}
+          >
+            {isBeneficiarySaved ? (
+              <Check
+                className="beneficiary-button-icon"
+                size={18}
+              />
+            ) : (
+              <UserPlus
+                className="beneficiary-button-icon"
+                size={18}
+              />
+            )}
+
+            <span className="beneficiary-button-label">
+              {isBeneficiarySaved
+                ? "Beneficiary Saved"
+                : "Save Beneficiary"}
+            </span>
+          </button>
+        )}
+
         <button
           className="btn btn-primary"
           type="button"

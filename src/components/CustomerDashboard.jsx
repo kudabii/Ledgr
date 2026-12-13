@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useAccounts } from "../context/AccountsContext";
 import RecentTransactions from "./RecentTransactions";
@@ -7,13 +7,41 @@ import QuickTransfer from "./QuickTransfer";
 import { ShieldAlert } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
 
+// GET TIME-BASED GREETING
+
+function getGreeting() {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Lagos",
+      hour: "numeric",
+      hourCycle: "h23",
+    }).format(new Date()),
+  );
+
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+
+  return "Good evening";
+}
+
 function CustomerDashboard() {
   const { user } = useAuth();
   const { getAccount } = useAccounts();
 
   const [selectedBeneficiary, setSelectedBeneficiary] = useState(null);
+  const [greeting, setGreeting] = useState(getGreeting);
 
   const account = getAccount(user.accountNumber);
+
+  // UPDATE GREETING AUTOMATICALLY
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setGreeting(getGreeting());
+    }, 60000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   // HANDLE BENEFICIARY SELECTION
 
@@ -40,16 +68,15 @@ function CustomerDashboard() {
   return (
     <main className="customer-dashboard">
       <DashboardHeader
-        title={isBusiness ? "Business account" : "Personal account"}
+        title={`${greeting}, ${isBusiness ? account.name : firstName}.`}
+        description={
+          isBusiness
+            ? "Here's an overview of your business finances."
+            : "Here's what's happening with your account today."
+        }
       />
 
       <div className="customer-dashboard-content">
-        <section className="customer-greeting">
-          <h2 className="customer-greeting-title">
-            Hello, {isBusiness ? account.name : firstName}.
-          </h2>
-        </section>
-
         {isRestricted && (
           <div className="account-restriction-warning" role="alert">
             <ShieldAlert className="restriction-icon" size={24} />

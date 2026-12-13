@@ -3,9 +3,14 @@ import {
   ArrowLeftRight,
   UserRound,
   ShieldCheck,
+  LockKeyhole,
+  ChevronRight,
 } from "lucide-react";
 
+import { Link } from "react-router-dom";
+
 import { useAuth } from "../context/AuthContext";
+import { useAccounts } from "../context/AccountsContext";
 import { useNotifications } from "../context/NotificationsContext";
 
 import DashboardHeader from "./DashboardHeader";
@@ -59,10 +64,19 @@ function SettingsToggle({ checked, onChange, label, descriptionId }) {
 function SettingsPage() {
   const { user } = useAuth();
 
+  const { hasTransactionPin } = useAccounts();
+
   const {
     getPreferences,
     updatePreferences,
   } = useNotifications();
+
+  const isCustomer =
+    user?.role === "individual" ||
+    user?.role === "business";
+
+  const pinExists =
+    isCustomer && hasTransactionPin(user.accountNumber);
 
   const recipientId =
     user?.role === "admin"
@@ -168,8 +182,9 @@ function SettingsPage() {
               </h4>
 
               <p className="settings-option-description">
-                Important alerts about password changes
-                and account restrictions.
+                Important alerts about password changes,
+                {isCustomer && " transaction PIN changes,"}
+                {" "}and account restrictions.
               </p>
             </div>
 
@@ -183,6 +198,59 @@ function SettingsPage() {
       <p className="settings-save-notice">
         Changes are saved automatically.
       </p>
+
+      {/* CUSTOMER SECURITY SETTINGS */}
+
+      {isCustomer && (
+        <section className="settings-card settings-security-card">
+          <div className="settings-section-heading">
+            <h3 className="settings-section-title">
+              Security
+            </h3>
+
+            <p className="settings-section-description">
+              Manage your transaction authorisation settings.
+            </p>
+          </div>
+
+          <div className="settings-options">
+            <Link
+              className="settings-option settings-navigation-option"
+              to="/dashboard/transaction-pin"
+            >
+              <LockKeyhole
+                size={22}
+                className="settings-option-icon"
+                aria-hidden="true"
+              />
+
+              <div className="settings-option-content">
+                <h4 className="settings-option-title">
+                  Transaction PIN
+                </h4>
+
+                <p className="settings-option-description">
+                  {pinExists
+                    ? "Change your existing 4-digit transaction PIN."
+                    : "Create a 4-digit PIN to authorise transactions."}
+                </p>
+              </div>
+
+              <div className="settings-navigation-action">
+                <span className="settings-navigation-label">
+                  {pinExists ? "Change PIN" : "Create PIN"}
+                </span>
+
+                <ChevronRight
+                  className="settings-navigation-icon"
+                  size={18}
+                  aria-hidden="true"
+                />
+              </div>
+            </Link>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

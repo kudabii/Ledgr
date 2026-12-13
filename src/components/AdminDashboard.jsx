@@ -17,6 +17,17 @@ import AdminBalanceModal from "./AdminBalanceModal";
 import DateRangeFilter from "./DateRangeFilter";
 import Toast from "./Toast";
 
+// TIME-BASED GREETING
+
+function getGreeting() {
+  const hour = new Date().getHours();
+
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+
+  return "Good evening";
+}
+
 function AdminDashboard() {
   const { accounts, updateAccountStatus } = useAccounts();
 
@@ -182,21 +193,17 @@ function AdminDashboard() {
 
   return (
     <main className="admin-dashboard">
-      <DashboardHeader title="Admin dashboard" />
+      <DashboardHeader
+        title={`${getGreeting()}, Admin.`}
+        description="Here's what's happening across Ledgr today."
+      />
 
-      {/* ADMIN WELCOME SECTION */}
+      {/* DATE RANGE FILTER */}
 
       <div className="admin-dashboard-filters">
-        <div className="admin-period-heading">
-          <h2 className="admin-welcome-title">
-            Welcome back, Admin.
-          </h2>
-
-          <p className="admin-welcome-description">
-            Here's what's happening across Ledgr today.
-          </p>
-        </div>
-
+        <h2 className="admin-overview-title">
+          Overview
+        </h2>
         <DateRangeFilter
           period={period}
           onPeriodChange={setPeriod}

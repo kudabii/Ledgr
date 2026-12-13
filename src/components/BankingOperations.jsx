@@ -3,7 +3,6 @@ import {
   Plus,
   ArrowDownToLine,
   ArrowUpRight,
-  X,
 } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
@@ -15,6 +14,7 @@ import useDebounce from "../hooks/useDebounce";
 
 import TransactionSummary from "./TransactionSummary";
 import TransactionReceipt from "./TransactionReceipt";
+import TransactionPin from "./TransactionPin";
 import Dropdown from "./Dropdown";
 import Loader from "./Loader";
 
@@ -22,20 +22,31 @@ const BANK_OPTIONS = [
   { value: "Ledgr", label: "Ledgr" },
 ];
 
+const MAX_NARRATION_LENGTH = 100;
+
 function BankingOperations({
   account,
   selectedBeneficiary,
   onBeneficiaryHandled,
   showActions = true,
 }) {
-  const { deposit, withdraw, transfer, getAccount } = useAccounts();
+  const {
+    deposit,
+    withdraw,
+    transfer,
+    getAccount,
+    hasTransactionPin,
+    createTransactionPin,
+  } = useAccounts();
 
   const [operation, setOperation] = useState("");
   const [amount, setAmount] = useState("");
+  const [narration, setNarration] = useState("");
   const [message, setMessage] = useState("");
   const [recipientNumber, setRecipientNumber] = useState("");
   const [recipientBank, setRecipientBank] = useState("");
   const [showSummary, setShowSummary] = useState(false);
+  const [pinMode, setPinMode] = useState("");
   const [messageType, setMessageType] = useState("");
   const [completedTransaction, setCompletedTransaction] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -44,6 +55,10 @@ function BankingOperations({
   const transactionLock = useRef(false);
 
   const isRestricted = account.status !== "active";
+
+  const isValidNarration =
+    narration.trim().length > 0 &&
+    narration.trim().length <= MAX_NARRATION_LENGTH;
 
   // RECIPIENT VERIFICATION
 
@@ -104,11 +119,13 @@ function BankingOperations({
     if (!isRestricted && !transactionLock.current) {
       setOperation("transfer");
       setAmount("");
+      setNarration("");
       setMessage("");
       setMessageType("");
       setRecipientNumber(selectedBeneficiary.accountNumber);
       setRecipientBank(selectedBeneficiary.bank);
       setShowSummary(false);
+      setPinMode("");
       setCompletedTransaction(null);
     }
 
@@ -133,6 +150,13 @@ function BankingOperations({
     }
   }, [isModalOpen]);
 
+  // CLEAR FEEDBACK
+
+  function clearMessage() {
+    setMessage("");
+    setMessageType("");
+  }
+
   // SELECT OPERATION
 
   function selectOperation(type) {
@@ -140,11 +164,12 @@ function BankingOperations({
 
     setOperation(type);
     setAmount("");
-    setMessage("");
-    setMessageType("");
+    setNarration("");
+    clearMessage();
     setRecipientNumber("");
     setRecipientBank("");
     setShowSummary(false);
+    setPinMode("");
     setCompletedTransaction(null);
   }
 
@@ -154,6 +179,18 @@ function BankingOperations({
     if (transactionLock.current) return;
 
     selectOperation("");
+  }
+
+  // HANDLE BACKDROP CLICK
+
+  function handleBackdropClick(event) {
+    if (
+      event.target === event.currentTarget &&
+      completedTransaction &&
+      !transactionLock.current
+    ) {
+      handleCloseModal();
+    }
   }
 
   // DISPLAY ERROR
@@ -170,8 +207,7 @@ function BankingOperations({
 
     if (transactionLock.current) return;
 
-    setMessage("");
-    setMessageType("");
+    clearMessage();
 
     const value = Number(amount);
 
@@ -183,7 +219,7 @@ function BankingOperations({
       return showError("Enter a valid amount");
     }
 
-    // VALIDATE RECIPIENT
+    // VALIDATE TRANSFER DETAILS
 
     if (operation === "transfer") {
       if (recipientBank !== "Ledgr") {
@@ -191,11 +227,25 @@ function BankingOperations({
       }
 
       if (isVerifyingRecipient) {
-        return showError("Please wait for account verification");
+        return showError(
+          "Please wait while we verify the recipient.",
+        );
       }
 
       if (!isValidRecipient) {
         return showError("Invalid recipient account");
+      }
+
+      if (!narration.trim()) {
+        return showError(
+          "Please enter a narration for this transfer.",
+        );
+      }
+
+      if (narration.trim().length > MAX_NARRATION_LENGTH) {
+        return showError(
+          "Narration cannot exceed 100 characters.",
+        );
       }
     }
 
@@ -227,19 +277,96 @@ function BankingOperations({
     setShowSummary(true);
   }
 
-  // EXECUTE TRANSACTION
+  // OPEN TRANSACTION PIN SCREEN
 
-  async function handleConfirm() {
+  function handleConfirm() {
     if (transactionLock.current || !showSummary) return;
+
+    clearMessage();
 
     if (isRestricted) {
       return showError(`Your account is ${account.status}`);
     }
 
+    if (operation === "transfer" && !isValidNarration) {
+      setShowSummary(false);
+
+      return showError(
+        "Please enter a valid transaction narration.",
+      );
+    }
+
+    const pinExists = hasTransactionPin(
+      account.accountNumber,
+    );
+
+    setPinMode(pinExists ? "verify" : "create");
+  }
+
+  // CREATE TRANSACTION PIN
+
+  async function handleCreatePin(pin, confirmPin) {
+    if (transactionLock.current || pinMode !== "create") {
+      return;
+    }
+
     transactionLock.current = true;
     setIsProcessing(true);
-    setMessage("");
-    setMessageType("");
+    clearMessage();
+
+    try {
+      await delay(800);
+
+      const result = await createTransactionPin(
+        account.accountNumber,
+        pin,
+        confirmPin,
+      );
+
+      if (!result.success) {
+        return showError(result.message);
+      }
+
+      // REQUIRE PIN AUTHORISATION AFTER CREATION
+
+      setPinMode("verify");
+    } catch {
+      showError(
+        "Unable to create transaction PIN. Please try again.",
+      );
+    } finally {
+      transactionLock.current = false;
+      setIsProcessing(false);
+    }
+  }
+
+  // AUTHORISE AND EXECUTE TRANSACTION
+
+  async function handleAuthoriseTransaction(pin) {
+    if (
+      transactionLock.current ||
+      pinMode !== "verify" ||
+      !showSummary
+    ) {
+      return;
+    }
+
+    if (isRestricted) {
+      return showError(`Your account is ${account.status}`);
+    }
+
+    if (operation === "transfer" && !isValidNarration) {
+      setPinMode("");
+      setShowSummary(false);
+
+      return showError(
+        "Please enter a valid transaction narration.",
+      );
+    }
+
+    transactionLock.current = true;
+    setIsProcessing(true);
+    clearMessage();
 
     try {
       const processingDelay =
@@ -250,22 +377,42 @@ function BankingOperations({
       let result;
 
       if (operation === "deposit") {
-        result = deposit(account.accountNumber, amount);
+        result = await deposit(
+          account.accountNumber,
+          amount,
+          pin,
+        );
       } else if (operation === "withdraw") {
-        result = withdraw(account.accountNumber, amount);
+        result = await withdraw(
+          account.accountNumber,
+          amount,
+          pin,
+        );
       } else if (operation === "transfer") {
-        result = transfer(
+        result = await transfer(
           account.accountNumber,
           recipientNumber,
           amount,
+          narration.trim(),
+          pin,
         );
       } else {
         return;
       }
 
-      setShowSummary(false);
+      // HANDLE FAILED AUTHORISATION OR TRANSACTION
 
       if (!result.success) {
+        if (result.code === "PIN_NOT_SET") {
+          setPinMode("create");
+        } else if (
+          result.code !== "INVALID_PIN" &&
+          result.code !== "INCORRECT_PIN"
+        ) {
+          setPinMode("");
+          setShowSummary(false);
+        }
+
         return showError(result.message);
       }
 
@@ -273,15 +420,15 @@ function BankingOperations({
 
       setCompletedTransaction(result.transaction);
 
-      setMessage("");
-      setMessageType("");
+      setPinMode("");
+      setShowSummary(false);
+      clearMessage();
       setAmount("");
+      setNarration("");
       setRecipientNumber("");
       setRecipientBank("");
       setOperation("");
     } catch {
-      setShowSummary(false);
-
       showError(
         "Unable to complete transaction. Please try again.",
       );
@@ -291,12 +438,23 @@ function BankingOperations({
     }
   }
 
+  // RETURN TO TRANSACTION SUMMARY
+
+  function handleCancelPin() {
+    if (transactionLock.current) return;
+
+    setPinMode("");
+    clearMessage();
+  }
+
   // CANCEL TRANSACTION SUMMARY
 
   function handleCancelSummary() {
     if (transactionLock.current) return;
 
     setShowSummary(false);
+    setPinMode("");
+    clearMessage();
   }
 
   return (
@@ -331,193 +489,237 @@ function BankingOperations({
         ref={dialogRef}
         aria-label="Banking transaction"
         aria-busy={isProcessing}
+        onClick={handleBackdropClick}
         onCancel={(event) => {
           event.preventDefault();
           handleCloseModal();
         }}
       >
         <div className="banking-modal-content">
-          <div className="banking-modal-header">
-            <button
-              className="modal-close-button"
-              type="button"
-              onClick={handleCloseModal}
-              disabled={isProcessing}
-              aria-label="Close transaction"
-            >
-              <X
-                className="modal-close-icon"
-                size={22}
-              />
-            </button>
-          </div>
+          {/* RESTRICTED ACCOUNT */}
 
           {operation && isRestricted && (
-            <p
-              className="feedback-message feedback-error"
-              role="alert"
-            >
-              Your account is {account.status}. Banking
-              operations are currently unavailable.
-            </p>
+            <div className="banking-restriction">
+              <p
+                className="feedback-message feedback-error"
+                role="alert"
+              >
+                Your account is {account.status}. Banking
+                operations are currently unavailable.
+              </p>
+
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={handleCloseModal}
+                disabled={isProcessing}
+              >
+                Cancel
+              </button>
+            </div>
           )}
 
-          {operation && !isRestricted && !showSummary && (
-            <form
-              className="banking-form"
-              onSubmit={handleSubmit}
-            >
-              <h2 className="form-title">
-                {operation === "deposit"
-                  ? "Deposit Money"
-                  : operation === "withdraw"
-                    ? "Withdraw Money"
-                    : "Transfer Money"}
-              </h2>
+          {/* TRANSACTION FORM */}
 
-              {operation === "transfer" && (
-                <div className="transfer-fields">
-                  <div className="form-group">
-                    <span className="form-label">
-                      Recipient Bank
-                    </span>
+          {operation &&
+            !isRestricted &&
+            !showSummary &&
+            !pinMode && (
+              <form
+                className="banking-form"
+                onSubmit={handleSubmit}
+              >
+                <h2 className="form-title">
+                  {operation === "deposit"
+                    ? "Deposit Money"
+                    : operation === "withdraw"
+                      ? "Withdraw Money"
+                      : "Transfer Money"}
+                </h2>
 
-                    <Dropdown
-                      options={BANK_OPTIONS}
-                      value={recipientBank}
-                      placeholder="Select recipient bank"
-                      className="recipient-bank-dropdown"
-                      ariaLabel="Recipient bank"
-                      onChange={(value) => {
-                        setRecipientBank(value);
-                        setMessage("");
-                        setMessageType("");
-                      }}
-                    />
+                {operation === "transfer" && (
+                  <div className="transfer-fields">
+                    <div className="form-group">
+                      <span className="form-label">
+                        Recipient Bank
+                      </span>
+
+                      <Dropdown
+                        options={BANK_OPTIONS}
+                        value={recipientBank}
+                        placeholder="Select recipient bank"
+                        className="recipient-bank-dropdown"
+                        ariaLabel="Recipient bank"
+                        onChange={(value) => {
+                          setRecipientBank(value);
+                          clearMessage();
+                        }}
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label
+                        className="form-label"
+                        htmlFor="recipientNumber"
+                      >
+                        Recipient Account Number
+                      </label>
+
+                      <input
+                        className="form-input"
+                        id="recipientNumber"
+                        type="text"
+                        placeholder="Recipient account number"
+                        value={recipientNumber}
+                        onChange={(event) => {
+                          setRecipientNumber(
+                            event.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, 10),
+                          );
+
+                          clearMessage();
+                        }}
+                        inputMode="numeric"
+                        maxLength={10}
+                        pattern="[0-9]{10}"
+                        required
+                      />
+
+                      {recipientBank &&
+                        recipientNumber.length === 10 && (
+                          <div
+                            className="recipient-verification"
+                            aria-live="polite"
+                          >
+                            {isVerifyingRecipient ? (
+                              <Loader
+                                size={16}
+                                text="Verifying recipient..."
+                              />
+                            ) : !recipient ? (
+                              <p className="recipient-feedback text-error">
+                                Account not found
+                              </p>
+                            ) : recipient.accountNumber ===
+                              account.accountNumber ? (
+                              <p className="recipient-feedback text-error">
+                                You cannot transfer to your
+                                own account
+                              </p>
+                            ) : recipient.status !== "active" ? (
+                              <p className="recipient-feedback text-error">
+                                Recipient account is restricted
+                              </p>
+                            ) : (
+                              <p className="recipient-feedback text-success">
+                                {recipient.name}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                    </div>
                   </div>
+                )}
 
-                  <div className="form-group">
+                {/* TRANSACTION AMOUNT */}
+
+                <div className="form-group">
+                  <label
+                    className="form-label"
+                    htmlFor="amount"
+                  >
+                    Amount (₦)
+                  </label>
+
+                  <input
+                    className="form-input"
+                    id="amount"
+                    type="number"
+                    placeholder="Enter amount"
+                    min="0.01"
+                    step="0.01"
+                    value={amount}
+                    required
+                    onChange={(event) => {
+                      setAmount(event.target.value);
+                      clearMessage();
+                    }}
+                  />
+                </div>
+
+                {/* TRANSACTION NARRATION */}
+
+                {operation === "transfer" && (
+                  <div className="form-group narration-group">
                     <label
                       className="form-label"
-                      htmlFor="recipientNumber"
+                      htmlFor="transactionNarration"
                     >
-                      Recipient Account Number
+                      Narration
                     </label>
 
                     <input
-                      className="form-input"
-                      id="recipientNumber"
+                      className="form-input narration-input"
+                      id="transactionNarration"
                       type="text"
-                      placeholder="Recipient account number"
-                      value={recipientNumber}
+                      placeholder="What is this transfer for?"
+                      value={narration}
+                      maxLength={MAX_NARRATION_LENGTH}
+                      autoComplete="off"
+                      aria-describedby="narration-counter"
                       onChange={(event) => {
-                        setRecipientNumber(
-                          event.target.value
-                            .replace(/\D/g, "")
-                            .slice(0, 10),
-                        );
-
-                        setMessage("");
-                        setMessageType("");
+                        setNarration(event.target.value);
+                        clearMessage();
                       }}
-                      inputMode="numeric"
-                      maxLength={10}
-                      pattern="[0-9]{10}"
-                      required
                     />
 
-                    {recipientBank &&
-                      recipientNumber.length === 10 && (
-                        <div
-                          className="recipient-verification"
-                          aria-live="polite"
-                        >
-                          {isVerifyingRecipient ? (
-                            <Loader
-                              size={16}
-                              text="Verifying account..."
-                              className="recipient-verification-loader"
-                            />
-                          ) : (
-                            <p
-                              className={`recipient-feedback ${
-                                isValidRecipient
-                                  ? "text-success"
-                                  : "text-error"
-                              }`}
-                            >
-                              {!recipient
-                                ? "Account not found"
-                                : recipientNumber ===
-                                    account.accountNumber
-                                  ? "You cannot transfer to yourself"
-                                  : recipient.status !== "active"
-                                    ? "Recipient account is restricted"
-                                    : recipient.name}
-                            </p>
-                          )}
-                        </div>
-                      )}
+                    <div className="narration-meta">
+                      <span className="narration-hint">
+                        Required
+                      </span>
+
+                      <span
+                        className="narration-counter"
+                        id="narration-counter"
+                      >
+                        {narration.length}/
+                        {MAX_NARRATION_LENGTH}
+                      </span>
+                    </div>
                   </div>
+                )}
+
+                {/* FORM ACTIONS */}
+
+                <div className="form-actions">
+                  <button
+                    className="btn btn-primary"
+                    type="submit"
+                    disabled={isProcessing}
+                  >
+                    Continue
+                  </button>
+
+                  <button
+                    className="btn btn-secondary"
+                    type="button"
+                    onClick={handleCloseModal}
+                    disabled={isProcessing}
+                  >
+                    Cancel
+                  </button>
                 </div>
-              )}
+              </form>
+            )}
 
-              <div className="form-group">
-                <label
-                  className="form-label"
-                  htmlFor="amount"
-                >
-                  Amount (₦)
-                </label>
+          {/* TRANSACTION SUMMARY */}
 
-                <input
-                  className="form-input"
-                  id="amount"
-                  type="number"
-                  placeholder="Enter amount"
-                  value={amount}
-                  onChange={(event) => {
-                    setAmount(event.target.value);
-                    setMessage("");
-                    setMessageType("");
-                  }}
-                  min="0.01"
-                  step="0.01"
-                  required
-                />
-              </div>
-
-              <div className="form-actions">
-                <button
-                  className="btn btn-primary"
-                  type="submit"
-                  disabled={
-                    isProcessing ||
-                    (operation === "transfer" &&
-                      (!recipientBank ||
-                        isVerifyingRecipient ||
-                        !isValidRecipient))
-                  }
-                >
-                  Continue
-                </button>
-
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                  onClick={handleCloseModal}
-                  disabled={isProcessing}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
-
-          {showSummary && !isRestricted && (
+          {showSummary && !pinMode && !isRestricted && (
             <TransactionSummary
               transactionType={transactionType}
               amount={amount}
+              narration={narration.trim()}
               recipient={
                 operation === "transfer" && recipient
                   ? {
@@ -533,12 +735,32 @@ function BankingOperations({
             />
           )}
 
+          {/* TRANSACTION PIN */}
+
+          {pinMode && !isRestricted && (
+            <TransactionPin
+              key={pinMode}
+              mode={pinMode}
+              isProcessing={isProcessing}
+              onSubmit={
+                pinMode === "create"
+                  ? handleCreatePin
+                  : handleAuthoriseTransaction
+              }
+              onCancel={handleCancelPin}
+            />
+          )}
+
+          {/* TRANSACTION RECEIPT */}
+
           {completedTransaction && (
             <TransactionReceipt
               transaction={completedTransaction}
               onClose={handleCloseModal}
             />
           )}
+
+          {/* TRANSACTION FEEDBACK */}
 
           {message && (
             <p

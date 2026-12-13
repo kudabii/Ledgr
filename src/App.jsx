@@ -8,10 +8,12 @@ import AdminTransactions from "./components/AdminTransactions";
 import AdminAnalytics from "./components/AdminAnalytics";
 import CustomerDashboard from "./components/CustomerDashboard";
 import TransactionPage from "./components/TransactionPage";
+import StatementsPage from "./components/StatementsPage";
 import NotificationsPage from "./components/NotificationsPage";
 import ProfilePage from "./components/ProfilePage";
 import SettingsPage from "./components/SettingsPage";
 import ChangePasswordPage from "./components/ChangePasswordPage";
+import TransactionPinPage from "./components/TransactionPinPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
 import ScrollToTop from "./components/ScrollToTop";
@@ -120,6 +122,11 @@ function App() {
           />
 
           <Route
+            path="statements"
+            element={<StatementsPage />}
+          />
+
+          <Route
             path="notifications"
             element={<NotificationsPage />}
           />
@@ -137,6 +144,11 @@ function App() {
           <Route
             path="change-password"
             element={<ChangePasswordPage />}
+          />
+
+          <Route
+            path="transaction-pin"
+            element={<TransactionPinPage />}
           />
         </Route>
 

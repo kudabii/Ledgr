@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import CustomerActions from "./CustomerActions";
 import { formatCurrency } from "../utils/transactionUtils";
 
@@ -7,6 +7,12 @@ function CustomerTable({
   onBalanceUpdate,
   onStatusUpdate,
 }) {
+  const navigate = useNavigate();
+
+  function openCustomerProfile(accountNumber) {
+    navigate(`/admin/dashboard/customers/${accountNumber}`);
+  }
+
   return (
     <div className="table-wrapper">
       <table className="customer-table">
@@ -17,7 +23,9 @@ function CustomerTable({
             <th className="table-heading">Type</th>
             <th className="table-heading">Balance</th>
             <th className="table-heading">Status</th>
-            <th className="table-heading">Actions</th>
+            <th className="table-heading customer-actions-heading">
+              Actions
+            </th>
           </tr>
         </thead>
 
@@ -35,7 +43,10 @@ function CustomerTable({
             customers.map((account) => (
               <tr
                 key={account.accountNumber}
-                className="table-row customer-row"
+                className="table-row customer-row customer-row-clickable"
+                onClick={() =>
+                  openCustomerProfile(account.accountNumber)
+                }
               >
                 <td className="table-cell customer-account-number">
                   {account.accountNumber}
@@ -45,6 +56,8 @@ function CustomerTable({
                   <Link
                     to={`/admin/dashboard/customers/${account.accountNumber}`}
                     className="customer-details-link"
+                    onClick={(event) => event.stopPropagation()}
+                    aria-label={`View ${account.name}'s profile`}
                   >
                     {account.name}
                   </Link>
@@ -66,12 +79,17 @@ function CustomerTable({
                   </span>
                 </td>
 
-                <td className="table-cell customer-actions-cell">
-                  <CustomerActions
-                    account={account}
-                    onBalanceUpdate={onBalanceUpdate}
-                    onStatusUpdate={onStatusUpdate}
-                  />
+                <td
+                  className="table-cell customer-actions-cell"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <div className="customer-actions-wrapper">
+                    <CustomerActions
+                      account={account}
+                      onBalanceUpdate={onBalanceUpdate}
+                      onStatusUpdate={onStatusUpdate}
+                    />
+                  </div>
                 </td>
               </tr>
             ))

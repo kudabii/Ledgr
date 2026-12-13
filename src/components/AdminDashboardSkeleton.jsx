@@ -10,26 +10,30 @@ function AdminDashboardSkeleton() {
     >
       {/* DASHBOARD HEADER */}
 
-      <div className="skeleton-dashboard-header">
+      <div className="dashboard-header skeleton-dashboard-header">
         <div className="skeleton-header-content">
-          <Skeleton width="120px" height="14px" />
-        </div>
-
-        <div className="skeleton-header-actions">
-          <Skeleton width="36px" height="36px" radius="8px" />
-          <Skeleton width="40px" height="40px" radius="50%" />
-        </div>
-      </div>
-
-      {/* ADMIN WELCOME SECTION */}
-
-      <div className="admin-dashboard-filters">
-        <div className="admin-period-heading skeleton-section-heading admin-welcome-skeleton">
           <Skeleton width="280px" height="28px" />
           <Skeleton width="320px" height="14px" />
         </div>
 
-        <Skeleton width="180px" height="44px" radius="8px" />
+        <div className="skeleton-header-actions">
+          <Skeleton
+            width="122px"
+            height="48px"
+            radius="12px"
+          />
+        </div>
+      </div>
+
+      {/* DATE RANGE FILTER */}
+
+      <div className="admin-dashboard-filters">
+        <Skeleton width="100px" height="20px" />
+        <Skeleton
+          width="180px"
+          height="44px"
+          radius="12px"
+        />
       </div>
 
       {/* SUMMARY CARDS */}

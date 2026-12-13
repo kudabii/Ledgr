@@ -20,8 +20,6 @@ function Login() {
     >
       <div className="login-container">
 
-        {/* LEDGR BRANDING */}
-
         <header className="login-brand">
           <h1 className="login-title">
             <Logo size={36} />

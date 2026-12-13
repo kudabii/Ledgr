@@ -1,8 +1,14 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useRef } from "react";
 import { loadAccounts, saveAccounts } from "../data/storage";
 import { calculateTransactionFee } from "../utils/transactionFees";
 import { validateTransactionLimit } from "../utils/TransactionLimits";
 import { useNotifications } from "./NotificationsContext";
+
+import {
+  isValidTransactionPin,
+  hashTransactionPin,
+  verifyTransactionPin,
+} from "../utils/transactionPin";
 
 const AccountsContext = createContext();
 
@@ -17,19 +23,257 @@ function formatNotificationAmount(amount) {
 
 export function AccountsProvider({ children }) {
   const [accounts, setAccounts] = useState(loadAccounts);
+  const accountsRef = useRef(accounts);
+
   const { addNotification } = useNotifications();
 
   // UPDATE ACCOUNTS
 
   function updateAccounts(updatedAccounts) {
-    setAccounts(updatedAccounts);
     saveAccounts(updatedAccounts);
+    accountsRef.current = updatedAccounts;
+    setAccounts(updatedAccounts);
   }
 
   // GET ACCOUNT
 
   function getAccount(accountNumber) {
-    return accounts.find((account) => account.accountNumber === accountNumber);
+    return accountsRef.current.find(
+      (account) => account.accountNumber === accountNumber,
+    );
+  }
+
+  // CHECK IF TRANSACTION PIN EXISTS
+
+  function hasTransactionPin(accountNumber) {
+    const account = getAccount(accountNumber);
+
+    return Boolean(account?.transactionPinHash);
+  }
+
+  // CREATE TRANSACTION PIN
+
+  async function createTransactionPin(
+    accountNumber,
+    pin,
+    confirmPin,
+  ) {
+    const account = getAccount(accountNumber);
+
+    if (!account) {
+      return {
+        success: false,
+        message: "Account not found",
+      };
+    }
+
+    if (account.status !== "active") {
+      return {
+        success: false,
+        message: `Your account is ${account.status}`,
+      };
+    }
+
+    if (account.transactionPinHash) {
+      return {
+        success: false,
+        message: "Transaction PIN already exists",
+      };
+    }
+
+    if (!isValidTransactionPin(pin)) {
+      return {
+        success: false,
+        message: "Transaction PIN must contain exactly 4 digits",
+      };
+    }
+
+    if (pin !== confirmPin) {
+      return {
+        success: false,
+        message: "Transaction PINs do not match",
+      };
+    }
+
+    const transactionPinHash = await hashTransactionPin(pin);
+
+    const currentAccount = getAccount(accountNumber);
+
+    if (
+      !currentAccount ||
+      currentAccount.status !== "active" ||
+      currentAccount.transactionPinHash
+    ) {
+      return {
+        success: false,
+        message: "Unable to create transaction PIN. Please try again.",
+      };
+    }
+
+    const updatedAccounts = accountsRef.current.map((item) =>
+      item.accountNumber === accountNumber
+        ? { ...item, transactionPinHash }
+        : item,
+    );
+
+    updateAccounts(updatedAccounts);
+
+    addNotification({
+      recipientId: accountNumber,
+      type: "transaction-pin-created",
+      title: "Transaction PIN created",
+      message: "Your transaction PIN has been created successfully.",
+      reference: accountNumber,
+    });
+
+    return {
+      success: true,
+      message: "Transaction PIN created successfully",
+    };
+  }
+
+  // VERIFY CUSTOMER TRANSACTION PIN
+
+  async function verifyAccountPin(accountNumber, pin) {
+    const account = getAccount(accountNumber);
+
+    if (!account) {
+      return {
+        success: false,
+        message: "Account not found",
+      };
+    }
+
+    if (account.status !== "active") {
+      return {
+        success: false,
+        message: `Your account is ${account.status}`,
+      };
+    }
+
+    if (!account.transactionPinHash) {
+      return {
+        success: false,
+        code: "PIN_NOT_SET",
+        message: "Create a transaction PIN to continue",
+      };
+    }
+
+    if (!isValidTransactionPin(pin)) {
+      return {
+        success: false,
+        code: "INVALID_PIN",
+        message: "Enter your 4-digit transaction PIN",
+      };
+    }
+
+    const isCorrect = await verifyTransactionPin(
+      pin,
+      account.transactionPinHash,
+    );
+
+    if (!isCorrect) {
+      return {
+        success: false,
+        code: "INCORRECT_PIN",
+        message: "Incorrect transaction PIN",
+      };
+    }
+
+    const currentAccount = getAccount(accountNumber);
+
+    if (
+      !currentAccount ||
+      currentAccount.status !== "active" ||
+      currentAccount.transactionPinHash !== account.transactionPinHash
+    ) {
+      return {
+        success: false,
+        message: "Account information has changed. Please try again.",
+      };
+    }
+
+    return {
+      success: true,
+      message: "Transaction PIN verified",
+    };
+  }
+
+  // CHANGE TRANSACTION PIN
+
+  async function changeTransactionPin(
+    accountNumber,
+    currentPin,
+    newPin,
+    confirmPin,
+  ) {
+    const verification = await verifyAccountPin(
+      accountNumber,
+      currentPin,
+    );
+
+    if (!verification.success) {
+      return verification;
+    }
+
+    if (!isValidTransactionPin(newPin)) {
+      return {
+        success: false,
+        message: "New transaction PIN must contain exactly 4 digits",
+      };
+    }
+
+    if (newPin !== confirmPin) {
+      return {
+        success: false,
+        message: "Transaction PINs do not match",
+      };
+    }
+
+    if (currentPin === newPin) {
+      return {
+        success: false,
+        message: "New PIN must differ from your current PIN",
+      };
+    }
+
+    const account = getAccount(accountNumber);
+
+    const transactionPinHash = await hashTransactionPin(newPin);
+
+    const currentAccount = getAccount(accountNumber);
+
+    if (
+      !currentAccount ||
+      currentAccount.status !== "active" ||
+      currentAccount.transactionPinHash !== account.transactionPinHash
+    ) {
+      return {
+        success: false,
+        message: "Unable to change transaction PIN. Please try again.",
+      };
+    }
+
+    const updatedAccounts = accountsRef.current.map((item) =>
+      item.accountNumber === accountNumber
+        ? { ...item, transactionPinHash }
+        : item,
+    );
+
+    updateAccounts(updatedAccounts);
+
+    addNotification({
+      recipientId: accountNumber,
+      type: "transaction-pin-changed",
+      title: "Transaction PIN changed",
+      message: "Your transaction PIN has been changed successfully.",
+      reference: accountNumber,
+    });
+
+    return {
+      success: true,
+      message: "Transaction PIN changed successfully",
+    };
   }
 
   // UPDATE ACCOUNT PROFILE
@@ -76,7 +320,7 @@ export function AccountsProvider({ children }) {
       };
     }
 
-    const emailExists = accounts.some(
+    const emailExists = accountsRef.current.some(
       (item) =>
         item.accountNumber !== accountNumber &&
         item.email?.toLowerCase() === email,
@@ -95,7 +339,7 @@ export function AccountsProvider({ children }) {
       phone,
     };
 
-    const updatedAccounts = accounts.map((item) =>
+    const updatedAccounts = accountsRef.current.map((item) =>
       item.accountNumber === accountNumber
         ? { ...item, ...updatedProfile }
         : item,
@@ -120,7 +364,11 @@ export function AccountsProvider({ children }) {
 
   // UPDATE ACCOUNT PASSWORD
 
-  function updateAccountPassword(accountNumber, currentPassword, newPassword) {
+  function updateAccountPassword(
+    accountNumber,
+    currentPassword,
+    newPassword,
+  ) {
     const account = getAccount(accountNumber);
 
     if (!account) {
@@ -162,7 +410,7 @@ export function AccountsProvider({ children }) {
       };
     }
 
-    const updatedAccounts = accounts.map((item) =>
+    const updatedAccounts = accountsRef.current.map((item) =>
       item.accountNumber === accountNumber
         ? { ...item, password: newPassword }
         : item,
@@ -249,7 +497,7 @@ export function AccountsProvider({ children }) {
       dateAdded: new Date().toISOString(),
     };
 
-    const updatedAccounts = accounts.map((item) =>
+    const updatedAccounts = accountsRef.current.map((item) =>
       item.accountNumber === accountNumber
         ? {
             ...item,
@@ -281,7 +529,9 @@ export function AccountsProvider({ children }) {
 
     const beneficiaries = getBeneficiaries(accountNumber);
 
-    const beneficiary = beneficiaries.find((item) => item.id === beneficiaryId);
+    const beneficiary = beneficiaries.find(
+      (item) => item.id === beneficiaryId,
+    );
 
     if (!beneficiary) {
       return {
@@ -290,7 +540,7 @@ export function AccountsProvider({ children }) {
       };
     }
 
-    const updatedAccounts = accounts.map((item) =>
+    const updatedAccounts = accountsRef.current.map((item) =>
       item.accountNumber === accountNumber
         ? {
             ...item,
@@ -309,9 +559,14 @@ export function AccountsProvider({ children }) {
     };
   }
 
-  // UPDATE BALANCE
+  // APPLY BALANCE UPDATE
 
-  function updateBalance(accountNumber, amount, type, source = "admin") {
+  function applyBalanceUpdate(
+    accountNumber,
+    amount,
+    type,
+    source,
+  ) {
     const value = Number(amount);
 
     if (!accountNumber) {
@@ -398,7 +653,7 @@ export function AccountsProvider({ children }) {
       source,
     };
 
-    const updatedAccounts = accounts.map((item) => {
+    const updatedAccounts = accountsRef.current.map((item) => {
       if (item.accountNumber !== accountNumber) {
         return item;
       }
@@ -406,7 +661,9 @@ export function AccountsProvider({ children }) {
       return {
         ...item,
         balance:
-          type === "credit" ? item.balance + total : item.balance - total,
+          type === "credit"
+            ? item.balance + total
+            : item.balance - total,
         transactions: [...item.transactions, transaction],
       };
     });
@@ -460,27 +717,114 @@ export function AccountsProvider({ children }) {
     };
   }
 
+  // ADMIN BALANCE UPDATE
+
+  function updateBalance(
+    accountNumber,
+    amount,
+    type,
+    source = "admin",
+  ) {
+    if (source !== "admin") {
+      return {
+        success: false,
+        message: "Customer transactions require PIN authorisation",
+      };
+    }
+
+    return applyBalanceUpdate(
+      accountNumber,
+      amount,
+      type,
+      "admin",
+    );
+  }
+
   // DEPOSIT
 
-  function deposit(accountNumber, amount) {
-    return updateBalance(accountNumber, amount, "credit", "customer");
+  async function deposit(accountNumber, amount, pin) {
+    const verification = await verifyAccountPin(
+      accountNumber,
+      pin,
+    );
+
+    if (!verification.success) {
+      return verification;
+    }
+
+    return applyBalanceUpdate(
+      accountNumber,
+      amount,
+      "credit",
+      "customer",
+    );
   }
 
   // WITHDRAW
 
-  function withdraw(accountNumber, amount) {
-    return updateBalance(accountNumber, amount, "debit", "customer");
+  async function withdraw(accountNumber, amount, pin) {
+    const verification = await verifyAccountPin(
+      accountNumber,
+      pin,
+    );
+
+    if (!verification.success) {
+      return verification;
+    }
+
+    return applyBalanceUpdate(
+      accountNumber,
+      amount,
+      "debit",
+      "customer",
+    );
   }
 
   // TRANSFER
 
-  function transfer(senderNumber, recipientNumber, amount) {
+  async function transfer(
+    senderNumber,
+    recipientNumber,
+    amount,
+    narration = "",
+    pin,
+  ) {
+    // VERIFY TRANSACTION PIN
+
+    const verification = await verifyAccountPin(
+      senderNumber,
+      pin,
+    );
+
+    if (!verification.success) {
+      return verification;
+    }
+
     const value = Number(amount);
+
+    const cleanNarration =
+      typeof narration === "string" ? narration.trim() : "";
 
     if (!Number.isFinite(value) || value <= 0) {
       return {
         success: false,
         message: "Enter a valid amount",
+      };
+    }
+
+    // VALIDATE NARRATION
+
+    if (!cleanNarration) {
+      return {
+        success: false,
+        message: "Enter a transaction narration",
+      };
+    }
+
+    if (cleanNarration.length > 100) {
+      return {
+        success: false,
+        message: "Narration cannot exceed 100 characters",
       };
     }
 
@@ -517,7 +861,11 @@ export function AccountsProvider({ children }) {
 
     // CHECK TRANSFER LIMIT
 
-    const limitResult = validateTransactionLimit(sender, "transfer", value);
+    const limitResult = validateTransactionLimit(
+      sender,
+      "transfer",
+      value,
+    );
 
     if (!limitResult.success) {
       return limitResult;
@@ -525,7 +873,10 @@ export function AccountsProvider({ children }) {
 
     // CALCULATE TRANSACTION FEE
 
-    const fee = calculateTransactionFee("internal-transfer", value);
+    const fee = calculateTransactionFee(
+      "internal-transfer",
+      value,
+    );
 
     const total = value + fee;
 
@@ -550,6 +901,7 @@ export function AccountsProvider({ children }) {
       total,
       date,
       source: "transfer",
+      narration: cleanNarration,
       recipient: recipient.name,
       recipientNumber,
       recipientBank: "Ledgr",
@@ -564,17 +916,21 @@ export function AccountsProvider({ children }) {
       total: value,
       date,
       source: "transfer",
+      narration: cleanNarration,
       sender: sender.name,
       senderNumber,
       senderBank: "Ledgr",
     };
 
-    const updatedAccounts = accounts.map((account) => {
+    const updatedAccounts = accountsRef.current.map((account) => {
       if (account.accountNumber === senderNumber) {
         return {
           ...account,
           balance: account.balance - total,
-          transactions: [...account.transactions, senderTransaction],
+          transactions: [
+            ...account.transactions,
+            senderTransaction,
+          ],
         };
       }
 
@@ -582,7 +938,10 @@ export function AccountsProvider({ children }) {
         return {
           ...account,
           balance: account.balance + value,
-          transactions: [...account.transactions, recipientTransaction],
+          transactions: [
+            ...account.transactions,
+            recipientTransaction,
+          ],
         };
       }
 
@@ -635,7 +994,11 @@ export function AccountsProvider({ children }) {
   // UPDATE ACCOUNT STATUS
 
   function updateAccountStatus(accountNumber, newStatus) {
-    const validStatuses = ["active", "frozen", "suspended"];
+    const validStatuses = [
+      "active",
+      "frozen",
+      "suspended",
+    ];
 
     if (!validStatuses.includes(newStatus)) {
       return {
@@ -660,14 +1023,17 @@ export function AccountsProvider({ children }) {
       };
     }
 
-    if (account.status !== "active" && newStatus !== "active") {
+    if (
+      account.status !== "active" &&
+      newStatus !== "active"
+    ) {
       return {
         success: false,
         message: "Restore the account to active first",
       };
     }
 
-    const updatedAccounts = accounts.map((item) =>
+    const updatedAccounts = accountsRef.current.map((item) =>
       item.accountNumber === accountNumber
         ? { ...item, status: newStatus }
         : item,
@@ -741,6 +1107,10 @@ export function AccountsProvider({ children }) {
         updateAccountStatus,
         updateAccountProfile,
         updateAccountPassword,
+        hasTransactionPin,
+        createTransactionPin,
+        verifyAccountPin,
+        changeTransactionPin,
         deposit,
         withdraw,
         transfer,

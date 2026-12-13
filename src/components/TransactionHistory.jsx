@@ -1,8 +1,15 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
+import {
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  SearchX,
+} from "lucide-react";
 
 import useDebounce from "../hooks/useDebounce";
 import Loader from "./Loader";
+import Dropdown from "./Dropdown";
+import TransactionReceiptModal from "./TransactionReceiptModal";
 
 import {
   transactionLabels,
@@ -11,8 +18,37 @@ import {
   sortTransactions,
 } from "../utils/transactionUtils";
 
+const TRANSACTIONS_PER_PAGE = 10;
+
+const TRANSACTION_TYPES = [
+  { label: "All transactions", value: "all" },
+  { label: "Credits", value: "credit" },
+  { label: "Debits", value: "debit" },
+  { label: "Deposits", value: "deposit" },
+  { label: "Withdrawals", value: "withdraw" },
+  { label: "Internal transfers", value: "internal-transfer" },
+  { label: "External transfers", value: "external-transfer" },
+  { label: "Admin credits", value: "admin-credit" },
+  { label: "Admin debits", value: "admin-debit" },
+];
+
+// GET LOCAL DATE
+
+function getLocalDate(date) {
+  return new Date(date).toLocaleDateString("en-CA", {
+    timeZone: "Africa/Lagos",
+  });
+}
+
 function TransactionHistory({ transactions = [] }) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [transactionType, setTransactionType] = useState("all");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const [selectedTransaction, setSelectedTransaction] =
+    useState(null);
 
   // DEBOUNCED SEARCH
 
@@ -21,6 +57,17 @@ function TransactionHistory({ transactions = [] }) {
   const isSearching = searchQuery !== debouncedSearch;
 
   const normalizedQuery = debouncedSearch.trim().toLowerCase();
+
+  const today = getLocalDate(new Date());
+
+  const isInvalidDateRange =
+    startDate && endDate && startDate > endDate;
+
+  const hasActiveFilters =
+    searchQuery !== "" ||
+    transactionType !== "all" ||
+    startDate !== "" ||
+    endDate !== "";
 
   // FILTER TRANSACTIONS
 
@@ -40,16 +87,115 @@ function TransactionHistory({ transactions = [] }) {
       transaction.id,
     ];
 
-    return searchableFields.some((field) =>
+    const matchesSearch = searchableFields.some((field) =>
       String(field ?? "")
         .toLowerCase()
         .includes(normalizedQuery),
+    );
+
+    const matchesType =
+      transactionType === "all" ||
+      transaction.type === transactionType ||
+      transaction.transactionType === transactionType;
+
+    const transactionDate = getLocalDate(transaction.date);
+
+    const matchesStartDate =
+      !startDate || transactionDate >= startDate;
+
+    const matchesEndDate =
+      !endDate || transactionDate <= endDate;
+
+    return (
+      matchesSearch &&
+      matchesType &&
+      matchesStartDate &&
+      matchesEndDate &&
+      !isInvalidDateRange
     );
   });
 
   // SORT TRANSACTIONS
 
   const sortedTransactions = sortTransactions(filteredTransactions);
+
+  // PAGINATION
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedTransactions.length / TRANSACTIONS_PER_PAGE),
+  );
+
+  const activePage = Math.min(currentPage, totalPages);
+
+  const startIndex =
+    (activePage - 1) * TRANSACTIONS_PER_PAGE;
+
+  const endIndex =
+    startIndex + TRANSACTIONS_PER_PAGE;
+
+  const paginatedTransactions = sortedTransactions.slice(
+    startIndex,
+    endIndex,
+  );
+
+  // UPDATE SEARCH
+
+  function handleSearchChange(event) {
+    setSearchQuery(event.target.value);
+    setCurrentPage(1);
+  }
+
+  // UPDATE TRANSACTION TYPE
+
+  function handleTypeChange(value) {
+    setTransactionType(value);
+    setCurrentPage(1);
+  }
+
+  // UPDATE DATE FILTERS
+
+  function handleStartDateChange(event) {
+    setStartDate(event.target.value);
+    setCurrentPage(1);
+  }
+
+  function handleEndDateChange(event) {
+    setEndDate(event.target.value);
+    setCurrentPage(1);
+  }
+
+  // RESET FILTERS
+
+  function handleResetFilters() {
+    setSearchQuery("");
+    setTransactionType("all");
+    setStartDate("");
+    setEndDate("");
+    setCurrentPage(1);
+  }
+
+  // CHANGE PAGE
+
+  function handlePageChange(page) {
+    if (page < 1 || page > totalPages || isSearching) {
+      return;
+    }
+
+    setCurrentPage(page);
+  }
+
+  // OPEN TRANSACTION RECEIPT
+
+  function handleViewReceipt(transaction) {
+    setSelectedTransaction(transaction);
+  }
+
+  // CLOSE TRANSACTION RECEIPT
+
+  function handleCloseReceipt() {
+    setSelectedTransaction(null);
+  }
 
   return (
     <section className="transaction-history">
@@ -63,56 +209,116 @@ function TransactionHistory({ transactions = [] }) {
         </p>
       </div>
 
-      {/* SEARCH CONTROLS */}
+      {/* SEARCH AND FILTER CONTROLS */}
 
       {transactions.length > 0 && (
         <div className="transaction-history-controls">
-          <div className="transaction-search">
-            <div className="transaction-search-wrapper">
-              {isSearching ? (
-                <Loader
-                  size={18}
-                  className="transaction-search-icon search-loader"
-                />
-              ) : (
-                <Search
-                  size={18}
-                  className="transaction-search-icon"
-                  aria-hidden="true"
-                />
-              )}
+          <div className="transaction-history-filters">
+            <div className="transaction-search">
+              <div className="transaction-search-wrapper">
+                {isSearching ? (
+                  <Loader
+                    size={18}
+                    className="transaction-search-icon search-loader"
+                  />
+                ) : (
+                  <Search
+                    size={18}
+                    className="transaction-search-icon"
+                    aria-hidden="true"
+                  />
+                )}
 
-              <input
-                className="form-input transaction-search-input"
-                type="search"
-                placeholder="Search transactions..."
-                aria-label="Search transactions"
-                value={searchQuery}
-                onChange={(event) =>
-                  setSearchQuery(event.target.value)
-                }
+                <input
+                  className="form-input transaction-search-input"
+                  type="search"
+                  placeholder="Search transactions..."
+                  aria-label="Search transactions"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                />
+              </div>
+            </div>
+
+            <div className="transaction-type-filter">
+              <Dropdown
+                options={TRANSACTION_TYPES}
+                value={transactionType}
+                onChange={handleTypeChange}
+                ariaLabel="Filter by transaction type"
+                className="transaction-type-dropdown"
               />
             </div>
 
-            {searchQuery && (
+            <div className="transaction-date-filters">
+              <div className="transaction-date-filter-group">
+                <label
+                  className="form-label transaction-date-filter-label"
+                  htmlFor="history-start-date"
+                >
+                  From
+                </label>
+
+                <input
+                  className="form-input transaction-date-filter-input"
+                  id="history-start-date"
+                  type="date"
+                  value={startDate}
+                  max={endDate || today}
+                  onChange={handleStartDateChange}
+                />
+              </div>
+
+              <div className="transaction-date-filter-group">
+                <label
+                  className="form-label transaction-date-filter-label"
+                  htmlFor="history-end-date"
+                >
+                  To
+                </label>
+
+                <input
+                  className="form-input transaction-date-filter-input"
+                  id="history-end-date"
+                  type="date"
+                  value={endDate}
+                  min={startDate || undefined}
+                  max={today}
+                  onChange={handleEndDateChange}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="transaction-filter-summary">
+            <p
+              className="transaction-results-count"
+              aria-live="polite"
+            >
+              {isSearching
+                ? "Searching..."
+                : `${sortedTransactions.length} of ${transactions.length} transactions`}
+            </p>
+
+            {hasActiveFilters && (
               <button
-                className="btn btn-clear-search"
+                className="btn btn-secondary transaction-reset-filters"
                 type="button"
-                onClick={() => setSearchQuery("")}
+                onClick={handleResetFilters}
               >
-                Clear
+                Reset filters
               </button>
             )}
           </div>
 
-          <p
-            className="transaction-results-count"
-            aria-live="polite"
-          >
-            {isSearching
-              ? "Searching..."
-              : `Showing ${sortedTransactions.length} of ${transactions.length} transactions`}
-          </p>
+          {isInvalidDateRange && (
+            <p
+              className="transaction-filter-error text-error"
+              role="alert"
+            >
+              The start date cannot be after the end date.
+            </p>
+          )}
         </div>
       )}
 
@@ -138,109 +344,195 @@ function TransactionHistory({ transactions = [] }) {
           </div>
         ) : sortedTransactions.length === 0 ? (
           <div className="transaction-empty-state">
+            <SearchX
+              className="empty-state-icon"
+              size={32}
+            />
+
             <h3 className="empty-state-title">
               No matching transactions
             </h3>
 
             <p className="empty-state-description">
-              Try searching with a different keyword.
+              Try adjusting your search or filters.
             </p>
 
             <button
               className="btn btn-secondary"
               type="button"
-              onClick={() => setSearchQuery("")}
+              onClick={handleResetFilters}
             >
-              Clear search
+              Reset filters
             </button>
           </div>
         ) : (
-          <div className="table-wrapper">
-            <table className="transaction-table">
-              <thead className="transaction-table-header">
-                <tr className="table-row">
-                  <th className="table-heading">Date</th>
-                  <th className="table-heading">Description</th>
-                  <th className="table-heading">Type</th>
-                  <th className="table-heading">Amount</th>
-                  <th className="table-heading">Fee</th>
-                  <th className="table-heading">Status</th>
-                </tr>
-              </thead>
-
-              <tbody className="transaction-table-body">
-                {sortedTransactions.map((transaction) => (
-                  <tr
-                    className="table-row transaction-row"
-                    key={transaction.id}
-                  >
-                    <td className="table-cell transaction-date">
-                      {formatDate(transaction.date)}
-                    </td>
-
-                    <td className="table-cell">
-                      <div className="transaction-description">
-                        <span className="transaction-name">
-                          {transactionLabels[
-                            transaction.transactionType
-                          ] || transaction.type}
-                        </span>
-
-                        {(transaction.recipientName ||
-                          transaction.recipient) && (
-                          <span className="transaction-recipient">
-                            To:{" "}
-                            {transaction.recipientName ||
-                              transaction.recipient}
-                          </span>
-                        )}
-
-                        {(transaction.senderName ||
-                          transaction.sender) && (
-                          <span className="transaction-sender">
-                            From:{" "}
-                            {transaction.senderName ||
-                              transaction.sender}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td className="table-cell">
-                      <span
-                        className={`transaction-type type-${transaction.type}`}
-                      >
-                        {transaction.type}
-                      </span>
-                    </td>
-
-                    <td className="table-cell">
-                      <span
-                        className={`transaction-amount amount-${transaction.type}`}
-                      >
-                        {transaction.type === "credit"
-                          ? "+"
-                          : "-"}
-                        {formatCurrency(transaction.amount)}
-                      </span>
-                    </td>
-
-                    <td className="table-cell transaction-fee">
-                      {formatCurrency(transaction.fee ?? 0)}
-                    </td>
-
-                    <td className="table-cell">
-                      <span className="transaction-status status-successful">
-                        Successful
-                      </span>
-                    </td>
+          <>
+            <div className="table-wrapper">
+              <table className="transaction-table">
+                <thead className="transaction-table-header">
+                  <tr className="table-row">
+                    <th className="table-heading">Date</th>
+                    <th className="table-heading">Description</th>
+                    <th className="table-heading">Type</th>
+                    <th className="table-heading">Amount</th>
+                    <th className="table-heading">Fee</th>
+                    <th className="table-heading">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+
+                <tbody className="transaction-table-body">
+                  {paginatedTransactions.map((transaction) => (
+                    <tr
+                      className="table-row transaction-row transaction-row-clickable"
+                      key={transaction.id}
+                      onClick={() => handleViewReceipt(transaction)}
+                    >
+                      <td className="table-cell transaction-date">
+                        {formatDate(transaction.date)}
+                      </td>
+
+                      <td className="table-cell">
+                        <button
+                          className="transaction-receipt-trigger"
+                          type="button"
+                          aria-haspopup="dialog"
+                          aria-label={`View receipt for ${
+                            transactionLabels[
+                              transaction.transactionType
+                            ] || transaction.type
+                          }, ${formatCurrency(transaction.amount)}, ${formatDate(transaction.date)}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            handleViewReceipt(transaction);
+                          }}
+                        >
+                          <span className="transaction-description">
+                            <span className="transaction-name">
+                              {transactionLabels[
+                                transaction.transactionType
+                              ] || transaction.type}
+                            </span>
+
+                            {(transaction.recipientName ||
+                              transaction.recipient) && (
+                              <span className="transaction-recipient">
+                                To:{" "}
+                                {transaction.recipientName ||
+                                  transaction.recipient}
+                              </span>
+                            )}
+
+                            {(transaction.senderName ||
+                              transaction.sender) && (
+                              <span className="transaction-sender">
+                                From:{" "}
+                                {transaction.senderName ||
+                                  transaction.sender}
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      </td>
+
+                      <td className="table-cell">
+                        <span
+                          className={`transaction-type type-${transaction.type}`}
+                        >
+                          {transaction.type}
+                        </span>
+                      </td>
+
+                      <td className="table-cell">
+                        <span
+                          className={`transaction-amount amount-${transaction.type}`}
+                        >
+                          {transaction.type === "credit"
+                            ? "+"
+                            : "-"}
+                          {formatCurrency(transaction.amount)}
+                        </span>
+                      </td>
+
+                      <td className="table-cell transaction-fee">
+                        {formatCurrency(transaction.fee ?? 0)}
+                      </td>
+
+                      <td className="table-cell">
+                        <span className="transaction-status status-successful">
+                          Successful
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* PAGINATION */}
+
+            <div className="transaction-history-pagination">
+              <p className="transaction-pagination-summary">
+                Showing {startIndex + 1}–
+                {Math.min(endIndex, sortedTransactions.length)}{" "}
+                of {sortedTransactions.length} transactions
+              </p>
+
+              {totalPages > 1 && (
+                <nav
+                  className="transaction-pagination-controls"
+                  aria-label="Transaction history pagination"
+                >
+                  <button
+                    className="pagination-button transaction-pagination-button"
+                    type="button"
+                    aria-label="Previous page"
+                    disabled={activePage === 1}
+                    onClick={() =>
+                      handlePageChange(activePage - 1)
+                    }
+                  >
+                    <ChevronLeft
+                      className="pagination-icon"
+                      size={18}
+                    />
+                  </button>
+
+                  <span
+                    className="transaction-pagination-page"
+                    aria-live="polite"
+                  >
+                    Page {activePage} of {totalPages}
+                  </span>
+
+                  <button
+                    className="pagination-button transaction-pagination-button"
+                    type="button"
+                    aria-label="Next page"
+                    disabled={activePage === totalPages}
+                    onClick={() =>
+                      handlePageChange(activePage + 1)
+                    }
+                  >
+                    <ChevronRight
+                      className="pagination-icon"
+                      size={18}
+                    />
+                  </button>
+                </nav>
+              )}
+            </div>
+          </>
         )}
       </div>
+
+      {/* TRANSACTION RECEIPT MODAL */}
+
+      {selectedTransaction && (
+        <TransactionReceiptModal
+          transaction={selectedTransaction}
+          onClose={handleCloseReceipt}
+        />
+      )}
     </section>
   );
 }

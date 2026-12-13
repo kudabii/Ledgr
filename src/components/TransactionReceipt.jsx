@@ -1,173 +1,296 @@
-import { useState } from "react";
-import { UserPlus, Check } from "lucide-react";
+import { useState, useRef } from "react";
+import {
+  UserPlus,
+  Check,
+  Download,
+  Share2,
+  X,
+} from "lucide-react";
+
 import { useAuth } from "../context/AuthContext";
 import { useAccounts } from "../context/AccountsContext";
+
 import {
   transactionLabels,
   formatCurrency,
   formatDate,
 } from "../utils/transactionUtils";
 
-function TransactionReceipt({ transaction, onClose }) {
+import {
+  downloadReceiptPdf,
+  shareReceiptPdf,
+} from "../utils/receiptPdf";
+
+import Loader from "./Loader";
+
+// RECEIPT DETAIL ROW
+
+function ReceiptRow({ label, value, className = "" }) {
+  return (
+    <div className={`receipt-row ${className}`}>
+      <span className="receipt-label">{label}</span>
+      <span className="receipt-value">{value}</span>
+    </div>
+  );
+}
+
+function TransactionReceipt({
+  transaction,
+  onClose,
+  isHistorical = false,
+}) {
   const { user } = useAuth();
-  const { getBeneficiaries, addBeneficiary } = useAccounts();
+
+  const {
+    getAccount,
+    getBeneficiaries,
+    addBeneficiary,
+  } = useAccounts();
 
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
+  const [activeAction, setActiveAction] = useState(null);
+
+  const actionLock = useRef(false);
+
+  const account = getAccount(user.accountNumber);
 
   const isCredit = transaction.type === "credit";
 
-  // CHECK IF TRANSACTION IS AN OUTGOING TRANSFER
+  const narration = transaction.narration?.trim() || "";
+
+  const recipientName =
+    transaction.recipientName || transaction.recipient;
+
+  const senderName =
+    transaction.senderName || transaction.sender;
+
+  const partyName = isCredit ? senderName : recipientName;
+
+  const partyNumber = isCredit
+    ? transaction.senderNumber
+    : transaction.recipientNumber;
+
+  const partyBank = isCredit
+    ? transaction.senderBank
+    : transaction.recipientBank;
+
+  const fee = transaction.fee ?? 0;
+
+  const total =
+    transaction.total ??
+    (isCredit
+      ? transaction.amount - fee
+      : transaction.amount + fee);
+
+  const transactionLabel =
+    transactionLabels[transaction.transactionType] ||
+    transaction.transactionType;
+
+  const isProcessing = activeAction !== null;
+
+  // BENEFICIARY INFORMATION
 
   const isOutgoingTransfer =
-    transaction.type === "debit" &&
+    !isCredit &&
     transaction.transactionType === "internal-transfer" &&
     Boolean(transaction.recipientNumber);
 
-  // GET SAVED BENEFICIARIES
-
   const beneficiaries = getBeneficiaries(user.accountNumber);
-
-  // CHECK IF RECIPIENT IS ALREADY SAVED
 
   const isBeneficiarySaved = beneficiaries.some(
     (beneficiary) =>
       beneficiary.accountNumber === transaction.recipientNumber &&
-      beneficiary.bank === transaction.recipientBank
+      beneficiary.bank === (transaction.recipientBank || "Ledgr"),
   );
+
+  const canSaveBeneficiary =
+    !isHistorical &&
+    isOutgoingTransfer &&
+    account?.status === "active";
+
+  // DISPLAY FEEDBACK
+
+  function showMessage(text, type) {
+    setMessage(text);
+    setMessageType(type);
+  }
 
   // SAVE BENEFICIARY
 
   function handleSaveBeneficiary() {
+    if (
+      !canSaveBeneficiary ||
+      isBeneficiarySaved ||
+      actionLock.current
+    ) {
+      return;
+    }
+
     const result = addBeneficiary(
       user.accountNumber,
-      transaction.recipientNumber
+      transaction.recipientNumber,
     );
 
-    setMessage(result.message);
-    setMessageType(result.success ? "success" : "error");
+    showMessage(
+      result.message,
+      result.success ? "success" : "error",
+    );
+  }
+
+  // DOWNLOAD RECEIPT
+
+  async function handleDownloadReceipt() {
+    if (actionLock.current) return;
+
+    actionLock.current = true;
+    setActiveAction("download");
+    setMessage("");
+
+    try {
+      await downloadReceiptPdf(transaction);
+
+      showMessage(
+        "Receipt download started.",
+        "success",
+      );
+    } catch {
+      showMessage(
+        "Unable to download receipt. Please try again.",
+        "error",
+      );
+    } finally {
+      actionLock.current = false;
+      setActiveAction(null);
+    }
+  }
+
+  // SHARE RECEIPT
+
+  async function handleShareReceipt() {
+    if (actionLock.current) return;
+
+    actionLock.current = true;
+    setActiveAction("share");
+    setMessage("");
+
+    try {
+      const result = await shareReceiptPdf(transaction);
+
+      if (result === "shared") {
+        showMessage(
+          "Receipt sent to your sharing application.",
+          "success",
+        );
+      } else {
+        showMessage(
+          "Direct sharing is unavailable. Receipt downloaded instead.",
+          "success",
+        );
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        showMessage(
+          "Unable to share receipt. Please try again.",
+          "error",
+        );
+      }
+    } finally {
+      actionLock.current = false;
+      setActiveAction(null);
+    }
   }
 
   return (
-    <section className="transaction-receipt">
-      <div className="receipt-header">
-        <h2 className="receipt-title">
-          Transaction Successful
+    <section className="transaction-receipt receipt-compact">
+      {/* RECEIPT HEADER */}
+
+      <header className="receipt-header">
+        <div className="receipt-success-indicator">
+          <Check
+            className="receipt-success-icon"
+            size={24}
+            strokeWidth={2.5}
+            aria-hidden="true"
+          />
+
+          <span className="receipt-status">
+            Successful
+          </span>
+        </div>
+
+        <h2 className="receipt-amount">
+          {formatCurrency(transaction.amount)}
         </h2>
 
-        <p className="receipt-status text-success">
-          Successful
+        <p className="receipt-transaction-description">
+          {transactionLabel}
+          {" · "}
+          {isCredit ? "Credit" : "Debit"}
         </p>
+      </header>
 
-        <h3 className="receipt-amount">
-          {formatCurrency(transaction.amount)}
-        </h3>
-      </div>
+      {/* SENDER OR RECIPIENT */}
+
+      {partyName && (
+        <section className="receipt-party-card">
+          <span className="receipt-party-label">
+            {isCredit ? "Received from" : "Transferred to"}
+          </span>
+
+          <h3 className="receipt-party-name">
+            {partyName}
+          </h3>
+
+          <p className="receipt-party-account">
+            {partyNumber}
+            {partyNumber && partyBank ? " · " : ""}
+            {partyBank}
+          </p>
+        </section>
+      )}
+
+      {/* TRANSACTION DETAILS */}
 
       <div className="receipt-details">
-        <div className="receipt-row">
-          <span className="receipt-label">
-            Transaction Type
-          </span>
+        <ReceiptRow
+          label="Transaction fee"
+          value={formatCurrency(fee)}
+        />
 
-          <span className="receipt-value">
-            {transactionLabels[transaction.transactionType] ||
-              transaction.transactionType}
-          </span>
-        </div>
+        <ReceiptRow
+          label={isCredit ? "Total credited" : "Total deducted"}
+          value={formatCurrency(total)}
+          className="receipt-total"
+        />
 
-        {transaction.recipient && (
-          <div className="receipt-recipient-details">
-            <div className="receipt-row">
-              <span className="receipt-label">
-                Recipient Name
-              </span>
+        <ReceiptRow
+          label="Date and time"
+          value={formatDate(transaction.date)}
+        />
 
-              <span className="receipt-value">
-                {transaction.recipient}
-              </span>
-            </div>
-
-            <div className="receipt-row">
-              <span className="receipt-label">
-                Account Number
-              </span>
-
-              <span className="receipt-value">
-                {transaction.recipientNumber}
-              </span>
-            </div>
-
-            <div className="receipt-row">
-              <span className="receipt-label">
-                Recipient Bank
-              </span>
-
-              <span className="receipt-value">
-                {transaction.recipientBank}
-              </span>
-            </div>
-          </div>
+        {narration && (
+          <ReceiptRow
+            label="Narration"
+            value={narration}
+            className="receipt-narration-row"
+          />
         )}
-
-        <div className="receipt-row">
-          <span className="receipt-label">Amount</span>
-
-          <span className="receipt-value">
-            {formatCurrency(transaction.amount)}
-          </span>
-        </div>
-
-        <div className="receipt-row">
-          <span className="receipt-label">
-            Transaction Fee
-          </span>
-
-          <span className="receipt-value">
-            {formatCurrency(transaction.fee)}
-          </span>
-        </div>
-
-        <div className="receipt-row">
-          <span className="receipt-label">
-            Additional Charges
-          </span>
-
-          <span className="receipt-value">
-            {formatCurrency(0)}
-          </span>
-        </div>
-
-        <div className="receipt-row receipt-total">
-          <span className="receipt-label">
-            {isCredit ? "Total Credited" : "Total Deducted"}
-          </span>
-
-          <span className="receipt-value">
-            {formatCurrency(transaction.total)}
-          </span>
-        </div>
-
-        <div className="receipt-row">
-          <span className="receipt-label">
-            Transaction Date
-          </span>
-
-          <span className="receipt-value">
-            {formatDate(transaction.date)}
-          </span>
-        </div>
-
-        <div className="receipt-row">
-          <span className="receipt-label">
-            Transaction Reference
-          </span>
-
-          <span className="receipt-value receipt-reference">
-            {transaction.id}
-          </span>
-        </div>
       </div>
+
+      {/* TRANSACTION REFERENCE */}
+
+      <div className="receipt-reference-section">
+        <span className="receipt-reference-label">
+          Transaction reference
+        </span>
+
+        <span className="receipt-reference-number">
+          {transaction.id}
+        </span>
+      </div>
+
+      {/* RECEIPT FEEDBACK */}
 
       {message && (
         <p
@@ -178,15 +301,67 @@ function TransactionReceipt({ transaction, onClose }) {
         </p>
       )}
 
+      {/* DOWNLOAD AND SHARE */}
+
+      <div className="receipt-export-actions">
+        <button
+          className="btn btn-secondary receipt-download-button"
+          type="button"
+          onClick={handleDownloadReceipt}
+          disabled={isProcessing}
+          aria-busy={activeAction === "download"}
+        >
+          {activeAction === "download" ? (
+            <Loader size={17} />
+          ) : (
+            <Download
+              className="receipt-export-icon"
+              size={17}
+            />
+          )}
+
+          <span className="receipt-export-label">
+            {activeAction === "download"
+              ? "Downloading..."
+              : "Download PDF"}
+          </span>
+        </button>
+
+        <button
+          className="btn btn-secondary receipt-share-button"
+          type="button"
+          onClick={handleShareReceipt}
+          disabled={isProcessing}
+          aria-busy={activeAction === "share"}
+        >
+          {activeAction === "share" ? (
+            <Loader size={17} />
+          ) : (
+            <Share2
+              className="receipt-export-icon"
+              size={17}
+            />
+          )}
+
+          <span className="receipt-export-label">
+            {activeAction === "share"
+              ? "Sharing..."
+              : "Share receipt"}
+          </span>
+        </button>
+      </div>
+
+      {/* RECEIPT ACTIONS */}
+
       <div className="receipt-actions">
-        {isOutgoingTransfer && (
+        {canSaveBeneficiary && (
           <button
             className={`btn btn-secondary save-beneficiary-button ${
               isBeneficiarySaved ? "beneficiary-saved" : ""
             }`}
             type="button"
             onClick={handleSaveBeneficiary}
-            disabled={isBeneficiarySaved}
+            disabled={isBeneficiarySaved || isProcessing}
           >
             {isBeneficiarySaved ? (
               <Check
@@ -202,18 +377,20 @@ function TransactionReceipt({ transaction, onClose }) {
 
             <span className="beneficiary-button-label">
               {isBeneficiarySaved
-                ? "Beneficiary Saved"
-                : "Save Beneficiary"}
+                ? "Beneficiary saved"
+                : "Save beneficiary"}
             </span>
           </button>
         )}
 
         <button
-          className="btn btn-primary"
+          className="receipt-close-button"
           type="button"
           onClick={onClose}
+          disabled={isProcessing}
+          aria-label="Close receipt"
         >
-          Done
+          <X className="receipt-close-icon" size={20} />
         </button>
       </div>
     </section>

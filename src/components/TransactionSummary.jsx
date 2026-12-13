@@ -11,6 +11,7 @@ function TransactionSummary({
   transactionType,
   amount,
   recipient,
+  narration = "",
   isProcessing = false,
   onConfirm,
   onCancel,
@@ -116,6 +117,18 @@ function TransactionSummary({
             {formatCurrency(0)}
           </span>
         </div>
+
+        {isTransfer && narration.trim() && (
+          <div className="summary-row summary-narration-row">
+            <span className="summary-label">
+              Narration
+            </span>
+
+            <span className="summary-value summary-narration-value">
+              {narration.trim()}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="summary-total">

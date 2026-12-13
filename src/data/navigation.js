@@ -50,11 +50,6 @@ const customerNavigation = [
     path: "/dashboard/transactions",
     icon: ArrowLeftRight,
   },
-  {
-    label: "Beneficiaries",
-    path: "/dashboard/beneficiaries",
-    icon: UsersRound,
-  },
 ];
 
 // BUSINESS-ONLY NAVIGATION

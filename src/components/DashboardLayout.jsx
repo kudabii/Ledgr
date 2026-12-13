@@ -1,23 +1,33 @@
 import { useState, useEffect } from "react";
-import { Outlet, useLocation, matchPath } from "react-router-dom";
+import {
+  Outlet,
+  useLocation,
+  matchPath,
+} from "react-router-dom";
 import { Menu } from "lucide-react";
+
 import { useAuth } from "../context/AuthContext";
+
 import Sidebar from "./Sidebar";
 import Logo from "./Logo";
 import Loader from "./Loader";
 import DashboardHeader from "./DashboardHeader";
+
 import TableSkeleton from "./TableSkeleton";
 import AdminDashboardSkeleton from "./AdminDashboardSkeleton";
+import AdminCustomersSkeleton from "./AdminCustomersSkeleton";
 import CustomerDashboardSkeleton from "./CustomerDashboardSkeleton";
 import AdminCustomerDetailsSkeleton from "./AdminCustomerDetailsSkeleton";
 import NotificationsPageSkeleton from "./NotificationsPageSkeleton";
 import ProfilePageSkeleton from "./ProfilePageSkeleton";
 import SettingsPageSkeleton from "./SettingsPageSkeleton";
 import ChangePasswordPageSkeleton from "./ChangePasswordPageSkeleton";
+import StatementsPageSkeleton from "./StatementsPageSkeleton";
+import TransactionPinPageSkeleton from "./TransactionPinPageSkeleton";
 
 const SIDEBAR_KEY = "ledgr-sidebar-collapsed";
 
-// PAGE LOADING
+// DASHBOARD PAGE LOADING
 
 function DashboardPageContent({ pathname, role }) {
   const [isLoading, setIsLoading] = useState(true);
@@ -30,22 +40,22 @@ function DashboardPageContent({ pathname, role }) {
     return () => clearTimeout(timer);
   }, []);
 
-  const isAdminOverview = pathname === "/admin/dashboard";
+  const isAdminDashboard =
+    pathname === "/admin/dashboard";
 
-  const isCustomerOverview = pathname === "/dashboard";
+  const isCustomerDashboard =
+    pathname === "/dashboard";
 
   const isAdminCustomers =
     pathname === "/admin/dashboard/customers";
 
   const isAdminCustomerDetails = matchPath(
     "/admin/dashboard/customers/:accountNumber",
-    pathname
+    pathname,
   );
 
-  const isAdminTransactions =
-    pathname === "/admin/dashboard/transactions";
-
-  const isCustomerTransactions =
+  const isTransactionsPage =
+    pathname === "/admin/dashboard/transactions" ||
     pathname === "/dashboard/transactions";
 
   const isNotificationsPage =
@@ -64,58 +74,36 @@ function DashboardPageContent({ pathname, role }) {
     pathname === "/admin/dashboard/change-password" ||
     pathname === "/dashboard/change-password";
 
+  const isStatementsPage =
+    pathname === "/dashboard/statements";
+
+  const isTransactionPinPage =
+    pathname === "/dashboard/transaction-pin";
+
+  // PAGE SKELETONS
+
   if (isLoading) {
-    if (isAdminOverview) {
+    if (isAdminDashboard) {
       return <AdminDashboardSkeleton />;
     }
 
-    if (isCustomerOverview) {
-      return (
-        <CustomerDashboardSkeleton
-          isBusiness={role === "business"}
-        />
-      );
+    if (isCustomerDashboard) {
+      return <CustomerDashboardSkeleton />;
     }
 
     if (isAdminCustomers) {
-      return (
-        <main className="admin-customers-page table-loading-page">
-          <DashboardHeader
-            title="Customers"
-            description="View and manage Ledgr customer accounts."
-          />
-
-          <TableSkeleton columns={6} rows={10} />
-        </main>
-      );
+      return <AdminCustomersSkeleton />;
     }
 
     if (isAdminCustomerDetails) {
       return <AdminCustomerDetailsSkeleton />;
     }
 
-    if (isAdminTransactions) {
+    if (isTransactionsPage) {
       return (
-        <main className="admin-transactions-page table-loading-page">
-          <DashboardHeader
-            title="Transactions"
-            description="Monitor and manage banking transactions."
-          />
-
-          <TableSkeleton columns={8} rows={10} />
-        </main>
-      );
-    }
-
-    if (isCustomerTransactions) {
-      return (
-        <main className="customer-dashboard table-loading-page">
-          <DashboardHeader
-            title="Transactions"
-            description="View your transaction history."
-          />
-
-          <TableSkeleton columns={6} rows={8} />
+        <main className="transactions-page">
+          <DashboardHeader title="Transactions" />
+          <TableSkeleton />
         </main>
       );
     }
@@ -125,9 +113,7 @@ function DashboardPageContent({ pathname, role }) {
     }
 
     if (isProfilePage) {
-      return (
-        <ProfilePageSkeleton isAdmin={role === "admin"} />
-      );
+      return <ProfilePageSkeleton />;
     }
 
     if (isSettingsPage) {
@@ -136,6 +122,14 @@ function DashboardPageContent({ pathname, role }) {
 
     if (isChangePasswordPage) {
       return <ChangePasswordPageSkeleton />;
+    }
+
+    if (isStatementsPage) {
+      return <StatementsPageSkeleton />;
+    }
+
+    if (isTransactionPinPage) {
+      return <TransactionPinPageSkeleton />;
     }
 
     return (
@@ -156,77 +150,80 @@ function DashboardLayout() {
   const { user } = useAuth();
   const location = useLocation();
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] =
+    useState(false);
 
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
-    () => localStorage.getItem(SIDEBAR_KEY) === "true"
-  );
+  const [isSidebarCollapsed, setIsSidebarCollapsed] =
+    useState(
+      () => localStorage.getItem(SIDEBAR_KEY) === "true",
+    );
 
-  function openSidebar() {
+  // OPEN MOBILE SIDEBAR
+
+  function handleOpenSidebar() {
     setIsSidebarOpen(true);
   }
 
-  function closeSidebar() {
+  // CLOSE MOBILE SIDEBAR
+
+  function handleCloseSidebar() {
     setIsSidebarOpen(false);
   }
 
-  function toggleSidebar() {
-    const nextState = !isSidebarCollapsed;
+  // TOGGLE DESKTOP SIDEBAR
 
-    setIsSidebarCollapsed(nextState);
-    localStorage.setItem(SIDEBAR_KEY, String(nextState));
+  function handleToggleSidebar() {
+    const nextValue = !isSidebarCollapsed;
+
+    setIsSidebarCollapsed(nextValue);
+
+    localStorage.setItem(
+      SIDEBAR_KEY,
+      String(nextValue),
+    );
   }
 
   return (
     <div
       className={`dashboard-layout ${
-        isSidebarCollapsed ? "dashboard-layout-collapsed" : ""
+        isSidebarCollapsed
+          ? "dashboard-layout-collapsed"
+          : ""
       }`}
     >
-      {/* SIDEBAR */}
-
       <Sidebar
         isOpen={isSidebarOpen}
         isCollapsed={isSidebarCollapsed}
-        onClose={closeSidebar}
-        onToggle={toggleSidebar}
+        onClose={handleCloseSidebar}
+        onToggle={handleToggleSidebar}
       />
-
-      {/* MOBILE OVERLAY */}
 
       {isSidebarOpen && (
         <button
           className="sidebar-overlay"
           type="button"
-          onClick={closeSidebar}
+          onClick={handleCloseSidebar}
           aria-label="Close navigation menu"
         />
       )}
 
-      {/* MAIN CONTENT */}
-
       <div className="dashboard-main">
-        {/* MOBILE HEADER */}
-
         <header className="dashboard-mobile-header">
           <Logo size={32} />
 
           <button
             className="sidebar-menu-button"
             type="button"
-            onClick={openSidebar}
+            onClick={handleOpenSidebar}
             aria-label="Open navigation menu"
             aria-expanded={isSidebarOpen}
           >
             <Menu
               className="sidebar-menu-icon"
               size={24}
-              aria-hidden="true"
             />
           </button>
         </header>
-
-        {/* PAGE CONTENT */}
 
         <div className="dashboard-content">
           <DashboardPageContent

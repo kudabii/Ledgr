@@ -58,7 +58,7 @@ function ProfileDropdown() {
       label: "Change password",
       icon: LockKeyhole,
       path: `${basePath}/change-password`,
-      disabled: true,
+      disabled: false,
     },
   ];
 

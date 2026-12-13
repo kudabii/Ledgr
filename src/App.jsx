@@ -11,6 +11,7 @@ import TransactionPage from "./components/TransactionPage";
 import NotificationsPage from "./components/NotificationsPage";
 import ProfilePage from "./components/ProfilePage";
 import SettingsPage from "./components/SettingsPage";
+import ChangePasswordPage from "./components/ChangePasswordPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
 import ScrollToTop from "./components/ScrollToTop";
@@ -91,6 +92,11 @@ function App() {
             path="settings"
             element={<SettingsPage />}
           />
+
+          <Route
+            path="change-password"
+            element={<ChangePasswordPage />}
+          />
         </Route>
 
         {/* CUSTOMER ROUTES */}
@@ -126,6 +132,11 @@ function App() {
           <Route
             path="settings"
             element={<SettingsPage />}
+          />
+
+          <Route
+            path="change-password"
+            element={<ChangePasswordPage />}
           />
         </Route>
 

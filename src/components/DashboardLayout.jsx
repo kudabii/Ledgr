@@ -12,8 +12,8 @@ import CustomerDashboardSkeleton from "./CustomerDashboardSkeleton";
 import AdminCustomerDetailsSkeleton from "./AdminCustomerDetailsSkeleton";
 import NotificationsPageSkeleton from "./NotificationsPageSkeleton";
 import ProfilePageSkeleton from "./ProfilePageSkeleton";
-
-
+import SettingsPageSkeleton from "./SettingsPageSkeleton";
+import ChangePasswordPageSkeleton from "./ChangePasswordPageSkeleton";
 
 const SIDEBAR_KEY = "ledgr-sidebar-collapsed";
 
@@ -53,8 +53,16 @@ function DashboardPageContent({ pathname, role }) {
     pathname === "/dashboard/notifications";
 
   const isProfilePage =
-  pathname === "/admin/dashboard/profile" ||
-  pathname === "/dashboard/profile";
+    pathname === "/admin/dashboard/profile" ||
+    pathname === "/dashboard/profile";
+
+  const isSettingsPage =
+    pathname === "/admin/dashboard/settings" ||
+    pathname === "/dashboard/settings";
+
+  const isChangePasswordPage =
+    pathname === "/admin/dashboard/change-password" ||
+    pathname === "/dashboard/change-password";
 
   if (isLoading) {
     if (isAdminOverview) {
@@ -120,6 +128,14 @@ function DashboardPageContent({ pathname, role }) {
       return (
         <ProfilePageSkeleton isAdmin={role === "admin"} />
       );
+    }
+
+    if (isSettingsPage) {
+      return <SettingsPageSkeleton />;
+    }
+
+    if (isChangePasswordPage) {
+      return <ChangePasswordPageSkeleton />;
     }
 
     return (

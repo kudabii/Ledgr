@@ -237,7 +237,7 @@ export function getDailyTransactionActivity(
 
 // GET ACCOUNT TYPE ACTIVITY
 
-export function getAccountTypeActivity(transactions, accounts) {
+export function getAccountTypeActivity(transactions) {
   const activity = {
     individual: {
       type: "individual",
@@ -256,14 +256,9 @@ export function getAccountTypeActivity(transactions, accounts) {
   };
 
   transactions.forEach((transaction) => {
-    const account = accounts.find(
-      (account) =>
-        account.accountNumber === transaction.accountNumber,
-    );
+    const group = activity[transaction.customerType];
 
-    if (!account || !activity[account.type]) return;
-
-    const group = activity[account.type];
+    if (!group) return;
 
     group.count += 1;
     group.volume += Number(transaction.amount);

@@ -8938,3 +8938,407 @@ body {
     height: 24px !important;
   }
 }
+
+/* ========================================
+   CHANGE PASSWORD PAGE
+======================================== */
+
+.change-password-page {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.password-page-heading {
+  margin: 28px 0 24px;
+}
+
+.password-page-title {
+  font-size: clamp(22px, 2.5cqw, 28px);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.password-page-description {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+/* PAGE GRID */
+
+.password-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* CARDS */
+
+.password-card,
+.password-security-card {
+  min-width: 0;
+  padding: 24px;
+  background: var(--glass-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(40, 52, 70, 0.06);
+}
+
+.password-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.password-card-icon {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  stroke-width: 1.7;
+  margin-top: 2px;
+}
+
+.password-card-heading-content {
+  min-width: 0;
+}
+
+.password-card-title,
+.password-security-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.password-card-description,
+.password-security-description {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+/* PASSWORD FORM */
+
+.change-password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.password-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.password-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.password-form-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.password-field-wrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.password-form-input {
+  width: 100%;
+  min-height: 46px;
+  padding-right: 52px;
+  box-sizing: border-box;
+}
+
+.password-form-input:focus {
+  outline: none;
+  border-color: var(--color-border);
+  box-shadow: none;
+  background: var(--glass-field-hover);
+}
+
+.password-form-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* PASSWORD VISIBILITY */
+
+.password-visibility-button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.password-visibility-button:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--glass-field-hover);
+}
+
+.password-visibility-button:active:not(:disabled) {
+  background: var(--glass-field-pressed);
+}
+
+.password-visibility-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.password-visibility-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* FORM ACTIONS */
+
+.password-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-border);
+}
+
+.password-reset-button,
+.password-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.password-reset-button {
+  background: var(--glass-field);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.password-reset-button:hover:not(:disabled) {
+  background: var(--glass-field-hover);
+}
+
+.password-save-button {
+  background: var(--color-primary);
+  color: var(--color-white);
+  border: 1px solid transparent;
+}
+
+.password-save-button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.password-reset-button:active:not(:disabled),
+.password-save-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.password-reset-button:disabled,
+.password-save-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.password-reset-button:focus-visible,
+.password-save-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* SECURITY INFORMATION */
+
+.password-security-icon {
+  color: var(--color-text-secondary);
+  stroke-width: 1.6;
+  margin-bottom: 16px;
+}
+
+.password-security-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-left: 18px;
+  margin: 24px 0;
+}
+
+.password-security-item {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.password-security-item::marker {
+  color: var(--color-text-muted);
+}
+
+.password-security-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--glass-field);
+}
+
+.password-security-notice > svg {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.password-security-notice-text {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* RESPONSIVENESS */
+
+@container (max-width: 760px) {
+  .password-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@container (max-width: 480px) {
+  .change-password-page {
+    padding: 16px;
+  }
+
+  .password-page-heading {
+    margin: 22px 0 20px;
+  }
+
+  .password-card,
+  .password-security-card {
+    padding: 18px;
+  }
+
+  .password-card-heading {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .password-card-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .password-form-fields {
+    gap: 20px;
+  }
+
+  .password-form-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    gap: 10px;
+  }
+
+  .password-reset-button,
+  .password-save-button {
+    width: 100%;
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+
+  .password-security-notice {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .password-visibility-button,
+  .password-reset-button,
+  .password-save-button {
+    transition: none;
+  }
+}
+
+/* ========================================
+   CHANGE PASSWORD PAGE SKELETON
+======================================== */
+
+.password-skeleton-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.password-page-skeleton .skeleton {
+  max-width: 100%;
+}
+
+.password-page-skeleton .password-card-heading-content {
+  flex: 1;
+}
+
+.password-skeleton-list {
+  padding-left: 0;
+  gap: 18px;
+}
+
+.password-skeleton-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.password-skeleton-list-item > .skeleton:first-child,
+.password-security-notice > .skeleton {
+  flex-shrink: 0;
+}
+
+.password-skeleton-notice {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+@container (max-width: 480px) {
+  .password-page-skeleton .password-form-actions .skeleton {
+    width: 100% !important;
+  }
+}

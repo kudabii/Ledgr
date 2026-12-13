@@ -26,6 +26,7 @@ function BankingOperations({
   account,
   selectedBeneficiary,
   onBeneficiaryHandled,
+  showActions = true,
 }) {
   const { deposit, withdraw, transfer, getAccount } = useAccounts();
 
@@ -300,26 +301,28 @@ function BankingOperations({
 
   return (
     <section className="banking-operations">
-      <div className="banking-actions">
-        {bankingActions.map(({ type, label, icon: Icon }) => (
-          <button
-            key={type}
-            className={`btn banking-action banking-action-${type}`}
-            type="button"
-            disabled={isRestricted || isProcessing}
-            onClick={() => selectOperation(type)}
-          >
-            <Icon
-              className="banking-action-icon"
-              size={18}
-            />
+      {showActions && (
+        <div className="banking-actions">
+          {bankingActions.map(({ type, label, icon: Icon }) => (
+            <button
+              key={type}
+              className={`btn banking-action banking-action-${type}`}
+              type="button"
+              disabled={isRestricted || isProcessing}
+              onClick={() => selectOperation(type)}
+            >
+              <Icon
+                className="banking-action-icon"
+                size={18}
+              />
 
-            <span className="banking-action-label">
-              {label}
-            </span>
-          </button>
-        ))}
-      </div>
+              <span className="banking-action-label">
+                {label}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <dialog
         className={`banking-modal ${

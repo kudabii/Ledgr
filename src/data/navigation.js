@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard,
+  House,
   Users,
   ArrowLeftRight,
   ChartNoAxesCombined,
@@ -16,7 +16,7 @@ const adminNavigation = [
   {
     label: "Overview",
     path: "/admin/dashboard",
-    icon: LayoutDashboard,
+    icon: House,
     end: true,
   },
   {
@@ -42,7 +42,7 @@ const customerNavigation = [
   {
     label: "Overview",
     path: "/dashboard",
-    icon: LayoutDashboard,
+    icon: House,
     end: true,
   },
   {

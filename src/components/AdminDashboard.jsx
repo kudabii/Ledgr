@@ -1,30 +1,38 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Users,
   Wallet,
   ShieldCheck,
   ArrowLeftRight,
-  ArrowDownLeft,
-  ArrowUpRight,
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+
 import { useAccounts } from "../context/AccountsContext";
 import { formatCurrency } from "../utils/transactionUtils";
-import { getDailyTransactionMetrics } from "../utils/adminUtils";
-import Toast from "./Toast";
+import { getTransactionMetrics } from "../utils/adminUtils";
+
 import DashboardHeader from "./DashboardHeader";
+import CustomerTable from "./CustomerTable";
+import AdminBalanceModal from "./AdminBalanceModal";
+import DateRangeFilter from "./DateRangeFilter";
+import Toast from "./Toast";
 
 function AdminDashboard() {
-  const { user, logout } = useAuth();
-
-  const { accounts, updateBalance, updateAccountStatus } = useAccounts();
+  const { accounts, updateAccountStatus } = useAccounts();
 
   const [selectedAccount, setSelectedAccount] = useState("");
-  const [amount, setAmount] = useState("");
+  const [operation, setOperation] = useState("");
+
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
 
-  // CALCULATE DASHBOARD STATISTICS
+  // DATE RANGE STATES
+
+  const [period, setPeriod] = useState("today");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+  // ACCOUNT STATISTICS
 
   const totalCustomers = accounts.length;
 
@@ -48,10 +56,19 @@ function AdminDashboard() {
     (account) => account.type === "business",
   ).length;
 
-  // DAILY TRANSACTION METRICS
+  // TRANSACTION STATISTICS
 
   const { transactionCount, transactionVolume } =
-    getDailyTransactionMetrics(accounts);
+    getTransactionMetrics(
+      accounts,
+      period,
+      startDate,
+      endDate,
+    );
+
+  const isIncompleteRange =
+    period === "custom" &&
+    (!startDate || !endDate || startDate > endDate);
 
   // SUMMARY CARDS
 
@@ -70,14 +87,22 @@ function AdminDashboard() {
     },
     {
       id: "daily-transactions",
-      label: "Daily Transactions",
-      value: transactionCount,
+      label:
+        period === "today"
+          ? "Daily Transactions"
+          : "Total Transactions",
+      value: isIncompleteRange ? "—" : transactionCount,
       icon: ArrowLeftRight,
     },
     {
       id: "daily-volume",
-      label: "Daily Transaction Volume",
-      value: formatCurrency(transactionVolume),
+      label:
+        period === "today"
+          ? "Daily Transaction Volume"
+          : "Transaction Volume",
+      value: isIncompleteRange
+        ? "—"
+        : formatCurrency(transactionVolume),
       icon: Wallet,
     },
   ];
@@ -97,35 +122,59 @@ function AdminDashboard() {
     },
   ];
 
-  // CALCULATE PERCENTAGE
+  // ACCOUNT STATUSES
 
-  function calculatePercentage(count) {
-    return totalCustomers > 0 ? (count / totalCustomers) * 100 : 0;
-  }
+  const accountStatuses = [
+    {
+      status: "active",
+      label: "Active",
+      count: activeAccounts,
+    },
+    {
+      status: "frozen",
+      label: "Frozen",
+      count: frozenAccounts,
+    },
+    {
+      status: "suspended",
+      label: "Suspended",
+      count: suspendedAccounts,
+    },
+  ];
 
-  // GET SELECTED CUSTOMER
+  // CUSTOMER PREVIEW
+
+  const previewCustomers = accounts.slice(0, 5);
 
   const selectedCustomer = accounts.find(
     (account) => account.accountNumber === selectedAccount,
   );
 
-  // HANDLE CREDIT AND DEBIT
+  // OPEN BALANCE MODAL
 
-  function handleBalanceUpdate(type) {
-    const result = updateBalance(selectedAccount, amount, type);
-
-    setMessage(result.message);
-    setMessageType(result.success ? "success" : "error");
-
-    if (result.success) {
-      setAmount("");
-    }
+  function openBalanceModal(accountNumber, type) {
+    setSelectedAccount(accountNumber);
+    setOperation(type);
   }
 
-  // HANDLE ACCOUNT STATUS
+  // CLOSE BALANCE MODAL
 
-  function handleStatusUpdate(accountNumber, newStatus) {
-    const result = updateAccountStatus(accountNumber, newStatus);
+  function closeBalanceModal() {
+    setSelectedAccount("");
+    setOperation("");
+  }
+
+  // SUCCESSFUL BALANCE UPDATE
+
+  function handleBalanceSuccess(successMessage) {
+    setMessage(successMessage);
+    setMessageType("success");
+  }
+
+  // UPDATE ACCOUNT STATUS
+
+  function handleStatusUpdate(accountNumber, status) {
+    const result = updateAccountStatus(accountNumber, status);
 
     setMessage(result.message);
     setMessageType(result.success ? "success" : "error");
@@ -133,197 +182,200 @@ function AdminDashboard() {
 
   return (
     <main className="admin-dashboard">
-      {/* DASHBOARD HEADER */}
+      <DashboardHeader title="Admin dashboard" />
 
-      <DashboardHeader
-        title="Ledgr Admin Dashboard"
-        description="Welcome, Administrator. Manage customer accounts and banking activities."
-      />
+      {/* ADMIN WELCOME SECTION */}
 
-      {/* DASHBOARD SUMMARY */}
+      <div className="admin-dashboard-filters">
+        <div className="admin-period-heading">
+          <h2 className="admin-welcome-title">
+            Welcome back, Admin.
+          </h2>
 
-      <section className="admin-summary" aria-label="Dashboard statistics">
-        {summaryCards.map(({ id, label, value, icon: Icon }) => (
-          <article className={`admin-summary-card summary-card-${id}`} key={id}>
-            <div className="summary-card-header">
-              <p className="summary-card-label">{label}</p>
+          <p className="admin-welcome-description">
+            Here's what's happening across Ledgr today.
+          </p>
+        </div>
 
-              <Icon className="summary-card-icon" size={22} />
-            </div>
+        <DateRangeFilter
+          period={period}
+          onPeriodChange={setPeriod}
+          startDate={startDate}
+          endDate={endDate}
+          onStartDateChange={setStartDate}
+          onEndDateChange={setEndDate}
+        />
+      </div>
 
-            <h2 className="summary-card-value">{value}</h2>
-          </article>
-        ))}
+      {/* SUMMARY CARDS */}
+
+      <section
+        className="admin-summary"
+        aria-label="Banking statistics"
+      >
+        {summaryCards.map(
+          ({ id, label, value, icon: Icon }) => (
+            <article
+              key={id}
+              className={`admin-summary-card summary-card-${id}`}
+            >
+              <div className="summary-card-header">
+                <span className="summary-card-label">
+                  {label}
+                </span>
+
+                <Icon
+                  size={20}
+                  className="summary-card-icon"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <h2 className="summary-card-value">
+                {value}
+              </h2>
+            </article>
+          ),
+        )}
       </section>
 
-      {/* ADMIN OPERATIONS AND OVERVIEW */}
+      {/* ACCOUNT OVERVIEW */}
 
-      <section className="admin-overview">
-        {/* ACCOUNT OPERATIONS */}
-
-        <section className="admin-balance-management">
-          <div className="admin-section-header">
-            <h2 className="section-title">Account Operations</h2>
-
-            <p className="section-description">
-              Credit or debit a customer account.
-            </p>
-          </div>
-
-          <div className="admin-balance-form">
-            <div className="form-group">
-              <label className="form-label" htmlFor="selectedAccount">
-                Customer Account
-              </label>
-
-              <select
-                className="form-select"
-                id="selectedAccount"
-                value={selectedAccount}
-                onChange={(event) => setSelectedAccount(event.target.value)}
-              >
-                <option value="">Select account</option>
-
-                {accounts.map((account) => (
-                  <option
-                    key={account.accountNumber}
-                    value={account.accountNumber}
-                  >
-                    {account.name} ({account.accountNumber})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {selectedCustomer && (
-              <div className="selected-customer-details">
-                <span className="selected-customer-label">Current Balance</span>
-
-                <strong className="selected-customer-balance">
-                  {formatCurrency(selectedCustomer.balance)}
-                </strong>
-              </div>
-            )}
-
-            <div className="form-group">
-              <label className="form-label" htmlFor="adminAmount">
-                Amount (₦)
-              </label>
-
-              <input
-                className="form-input"
-                id="adminAmount"
-                type="number"
-                placeholder="Enter amount"
-                value={amount}
-                min="0.01"
-                step="0.01"
-                onChange={(event) => setAmount(event.target.value)}
-              />
-            </div>
-
-            <div className="form-actions admin-balance-actions">
-              <button
-                className="btn btn-credit"
-                type="button"
-                disabled={
-                  !selectedAccount ||
-                  !Number.isFinite(Number(amount)) ||
-                  Number(amount) <= 0
-                }
-                onClick={() => handleBalanceUpdate("credit")}
-              >
-                <ArrowDownLeft className="admin-action-icon" size={18} />
-                Credit
-              </button>
-
-              <button
-                className="btn btn-debit"
-                type="button"
-                disabled={
-                  !selectedAccount ||
-                  !Number.isFinite(Number(amount)) ||
-                  Number(amount) <= 0
-                }
-                onClick={() => handleBalanceUpdate("debit")}
-              >
-                <ArrowUpRight className="admin-action-icon" size={18} />
-                Debit
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* ACCOUNT DISTRIBUTION */}
-
+      <div className="admin-overview">
         <section className="admin-account-overview">
           <div className="admin-section-header">
-            <h2 className="section-title">Account Overview</h2>
+            <h2 className="section-title">
+              Account Distribution
+            </h2>
 
             <p className="section-description">
-              Customer account distribution.
+              Breakdown of individual and business accounts.
             </p>
           </div>
 
           <div className="account-distribution">
-            {accountDistribution.map((item) => (
-              <div className="distribution-item" key={item.type}>
-                <div className="distribution-header">
-                  <span className="distribution-label">{item.label}</span>
+            {accountDistribution.map(
+              ({ type, label, count }) => {
+                const percentage = totalCustomers
+                  ? (count / totalCustomers) * 100
+                  : 0;
 
-                  <strong className="distribution-count">{item.count}</strong>
-                </div>
-
-                <div
-                  className="distribution-track"
-                  role="progressbar"
-                  aria-label={item.label}
-                  aria-valuenow={calculatePercentage(item.count)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
+                return (
                   <div
-                    className={`distribution-fill distribution-${item.type}`}
-                    style={{
-                      width: `${calculatePercentage(item.count)}%`,
-                    }}
-                  />
-                </div>
+                    key={type}
+                    className="distribution-item"
+                  >
+                    <div className="distribution-header">
+                      <span className="distribution-label">
+                        {label}
+                      </span>
 
-                <span className="distribution-percentage">
-                  {calculatePercentage(item.count).toFixed(1)}% of all accounts
-                </span>
-              </div>
-            ))}
-          </div>
+                      <span className="distribution-count">
+                        {count} ({percentage.toFixed(1)}%)
+                      </span>
+                    </div>
 
-          <div className="account-status-overview">
-            <div className="status-overview-row">
-              <span className="status-overview-label">Active Accounts</span>
-
-              <strong className="status-overview-value status-active">
-                {activeAccounts}
-              </strong>
-            </div>
-
-            <div className="status-overview-row">
-              <span className="status-overview-label">Frozen Accounts</span>
-
-              <strong className="status-overview-value status-frozen">
-                {frozenAccounts}
-              </strong>
-            </div>
-
-            <div className="status-overview-row">
-              <span className="status-overview-label">Suspended Accounts</span>
-
-              <strong className="status-overview-value status-suspended">
-                {suspendedAccounts}
-              </strong>
-            </div>
+                    <div
+                      className="distribution-track"
+                      role="progressbar"
+                      aria-label={label}
+                      aria-valuenow={percentage}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className={`distribution-fill distribution-${type}`}
+                        style={{
+                          width: `${percentage}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              },
+            )}
           </div>
         </section>
+
+        {/* ACCOUNT STATUS */}
+
+        <section className="admin-status-overview">
+          <div className="admin-section-header">
+            <h2 className="section-title">
+              Account Status
+            </h2>
+
+            <p className="section-description">
+              Current status of all customer accounts.
+            </p>
+          </div>
+
+          <div className="account-status-summary">
+            {accountStatuses.map(
+              ({ status, label, count }) => (
+                <div
+                  key={status}
+                  className="status-summary-item"
+                >
+                  <div className="status-summary-label">
+                    <span
+                      className={`status-indicator indicator-${status}`}
+                    />
+
+                    <span className="status-summary-name">
+                      {label}
+                    </span>
+                  </div>
+
+                  <span className="status-summary-count">
+                    {count}
+                  </span>
+                </div>
+              ),
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* CUSTOMER ACCOUNTS PREVIEW */}
+
+      <section className="admin-customer-preview">
+        <div className="admin-customer-preview-header">
+          <div className="admin-customer-preview-heading">
+            <h2 className="section-title">
+              Customer Accounts
+            </h2>
+
+            <p className="section-description">
+              View and manage customer accounts.
+            </p>
+          </div>
+
+          <Link
+            to="/admin/dashboard/customers"
+            className="admin-view-customers"
+          >
+            View all customers
+          </Link>
+        </div>
+
+        <CustomerTable
+          customers={previewCustomers}
+          onBalanceUpdate={openBalanceModal}
+          onStatusUpdate={handleStatusUpdate}
+        />
       </section>
+
+      {/* BALANCE MODAL */}
+
+      {selectedCustomer && operation && (
+        <AdminBalanceModal
+          account={selectedCustomer}
+          operation={operation}
+          onClose={closeBalanceModal}
+          onSuccess={handleBalanceSuccess}
+        />
+      )}
 
       {/* TOAST NOTIFICATION */}
 
@@ -334,131 +386,6 @@ function AdminDashboard() {
           onClose={() => setMessage("")}
         />
       )}
-
-      {/* CUSTOMER ACCOUNTS */}
-
-      <section className="admin-customer-management">
-        <header className="admin-customer-header">
-          <div className="admin-customer-heading">
-            <h2 className="section-title">Customer Accounts</h2>
-
-            <p className="section-description">
-              View and manage registered customer accounts.
-            </p>
-          </div>
-
-          <span className="customer-count">{totalCustomers} accounts</span>
-        </header>
-
-        <div className="table-wrapper">
-          <table className="customer-table">
-            <thead className="customer-table-header">
-              <tr className="table-row">
-                <th className="table-heading">Account Number</th>
-
-                <th className="table-heading">Name</th>
-                <th className="table-heading">Type</th>
-                <th className="table-heading">Balance</th>
-                <th className="table-heading">Status</th>
-                <th className="table-heading">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody className="customer-table-body">
-              {accounts.map((account) => (
-                <tr
-                  className="table-row customer-row"
-                  key={account.accountNumber}
-                >
-                  <td className="table-cell customer-account-number">
-                    {account.accountNumber}
-                  </td>
-
-                  <td className="table-cell customer-name">{account.name}</td>
-
-                  <td className="table-cell account-type">{account.type}</td>
-
-                  <td className="table-cell account-balance">
-                    {formatCurrency(account.balance)}
-                  </td>
-
-                  <td className="table-cell">
-                    <span className={`account-status status-${account.status}`}>
-                      {account.status}
-                    </span>
-                  </td>
-
-                  <td className="table-cell">
-                    <div className="account-status-actions">
-                      {account.status === "active" && (
-                        <>
-                          <button
-                            className="btn btn-freeze"
-                            type="button"
-                            onClick={() =>
-                              handleStatusUpdate(
-                                account.accountNumber,
-                                "frozen",
-                              )
-                            }
-                          >
-                            Freeze
-                          </button>
-
-                          <button
-                            className="btn btn-suspend"
-                            type="button"
-                            onClick={() =>
-                              handleStatusUpdate(
-                                account.accountNumber,
-                                "suspended",
-                              )
-                            }
-                          >
-                            Suspend
-                          </button>
-                        </>
-                      )}
-
-                      {account.status === "frozen" && (
-                        <button
-                          className="btn btn-unfreeze"
-                          type="button"
-                          onClick={() =>
-                            handleStatusUpdate(account.accountNumber, "active")
-                          }
-                        >
-                          Unfreeze
-                        </button>
-                      )}
-
-                      {account.status === "suspended" && (
-                        <button
-                          className="btn btn-reactivate"
-                          type="button"
-                          onClick={() =>
-                            handleStatusUpdate(account.accountNumber, "active")
-                          }
-                        >
-                          Reactivate
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-
-              {accounts.length === 0 && (
-                <tr className="table-row">
-                  <td className="table-cell customer-empty-state" colSpan={6}>
-                    No customer accounts found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </main>
   );
 }

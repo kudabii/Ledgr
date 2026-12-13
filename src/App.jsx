@@ -1,78 +1,142 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+
 import Login from "./components/Login";
 import AdminDashboard from "./components/AdminDashboard";
+import AdminCustomers from "./components/AdminCustomers";
+import AdminCustomerDetails from "./components/AdminCustomerDetails";
+import AdminTransactions from "./components/AdminTransactions";
+import AdminAnalytics from "./components/AdminAnalytics";
 import CustomerDashboard from "./components/CustomerDashboard";
 import TransactionPage from "./components/TransactionPage";
+import NotificationsPage from "./components/NotificationsPage";
+import ProfilePage from "./components/ProfilePage";
+import SettingsPage from "./components/SettingsPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
+import ScrollToTop from "./components/ScrollToTop";
 import { useAuth } from "./context/AuthContext";
 
 function App() {
   const { user } = useAuth();
 
   return (
-    <Routes>
-      {/* LOGIN ROUTE */}
+    <>
+      <ScrollToTop />
 
-      <Route
-        path="/"
-        element={
-          user ? (
-            <Navigate
-              to={
-                user.role === "admin"
-                  ? "/admin/dashboard"
-                  : "/dashboard"
-              }
-              replace
-            />
-          ) : (
-            <Login />
-          )
-        }
-      />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            user ? (
+              <Navigate
+                to={
+                  user.role === "admin"
+                    ? "/admin/dashboard"
+                    : "/dashboard"
+                }
+                replace
+              />
+            ) : (
+              <Login />
+            )
+          }
+        />
 
-      {/* ADMIN ROUTES */}
-
-      <Route
-        path="/admin/dashboard"
-        element={
-          <ProtectedRoute
-            allowedRoles={["admin"]}
-            redirectTo="/"
-          >
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<AdminDashboard />} />
-      </Route>
-
-      {/* CUSTOMER ROUTES */}
-
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute
-            allowedRoles={["individual", "business"]}
-            redirectTo="/"
-          >
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<CustomerDashboard />} />
+        {/* ADMIN ROUTES */}
 
         <Route
-          path="transactions"
-          element={<TransactionPage />}
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute
+              allowedRoles={["admin"]}
+              redirectTo="/"
+            >
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AdminDashboard />} />
+
+          <Route
+            path="customers"
+            element={<AdminCustomers />}
+          />
+
+          <Route
+            path="customers/:accountNumber"
+            element={<AdminCustomerDetails />}
+          />
+
+          <Route
+            path="transactions"
+            element={<AdminTransactions />}
+          />
+
+          <Route
+            path="analytics"
+            element={<AdminAnalytics />}
+          />
+
+          <Route
+            path="notifications"
+            element={<NotificationsPage />}
+          />
+
+          <Route
+            path="profile"
+            element={<ProfilePage />}
+          />
+
+          <Route
+            path="settings"
+            element={<SettingsPage />}
+          />
+        </Route>
+
+        {/* CUSTOMER ROUTES */}
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute
+              allowedRoles={["individual", "business"]}
+              redirectTo="/"
+            >
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<CustomerDashboard />} />
+
+          <Route
+            path="transactions"
+            element={<TransactionPage />}
+          />
+
+          <Route
+            path="notifications"
+            element={<NotificationsPage />}
+          />
+
+          <Route
+            path="profile"
+            element={<ProfilePage />}
+          />
+
+          <Route
+            path="settings"
+            element={<SettingsPage />}
+          />
+        </Route>
+
+        {/* FALLBACK ROUTE */}
+
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
         />
-      </Route>
-
-      {/* FALLBACK ROUTE */}
-
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </>
   );
 }
 

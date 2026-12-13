@@ -1,0 +1,310 @@
+import { useState } from "react";
+import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+
+import { useAccounts } from "../context/AccountsContext";
+import useDebounce from "../hooks/useDebounce";
+
+import DashboardHeader from "./DashboardHeader";
+import CustomerTable from "./CustomerTable";
+import AdminBalanceModal from "./AdminBalanceModal";
+import Toast from "./Toast";
+import Dropdown from "./Dropdown";
+import Loader from "./Loader";
+
+const CUSTOMERS_PER_PAGE = 10;
+
+const ACCOUNT_TYPE_OPTIONS = [
+  { value: "all", label: "All account types" },
+  { value: "individual", label: "Individual" },
+  { value: "business", label: "Business" },
+];
+
+const ACCOUNT_STATUS_OPTIONS = [
+  { value: "all", label: "All statuses" },
+  { value: "active", label: "Active" },
+  { value: "frozen", label: "Frozen" },
+  { value: "suspended", label: "Suspended" },
+];
+
+function AdminCustomers() {
+  const { accounts, updateAccountStatus } = useAccounts();
+
+  const [search, setSearch] = useState("");
+  const [accountType, setAccountType] = useState("all");
+  const [accountStatus, setAccountStatus] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const [selectedAccount, setSelectedAccount] = useState("");
+  const [operation, setOperation] = useState("");
+
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+
+  // DEBOUNCED SEARCH
+
+  const debouncedSearch = useDebounce(search, 300);
+
+  const isSearching = search !== debouncedSearch;
+
+  const searchTerm = debouncedSearch.trim().toLowerCase();
+
+  // FILTER CUSTOMERS
+
+  const filteredCustomers = accounts.filter((account) => {
+    const matchesSearch =
+      account.name.toLowerCase().includes(searchTerm) ||
+      account.accountNumber.includes(searchTerm);
+
+    const matchesType =
+      accountType === "all" || account.type === accountType;
+
+    const matchesStatus =
+      accountStatus === "all" ||
+      account.status === accountStatus;
+
+    return matchesSearch && matchesType && matchesStatus;
+  });
+
+  // PAGINATION
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredCustomers.length / CUSTOMERS_PER_PAGE),
+  );
+
+  const activePage = Math.min(currentPage, totalPages);
+
+  const startIndex = (activePage - 1) * CUSTOMERS_PER_PAGE;
+
+  const paginatedCustomers = filteredCustomers.slice(
+    startIndex,
+    startIndex + CUSTOMERS_PER_PAGE,
+  );
+
+  const selectedCustomer = accounts.find(
+    (account) => account.accountNumber === selectedAccount,
+  );
+
+  const hasFilters =
+    search !== "" ||
+    accountType !== "all" ||
+    accountStatus !== "all";
+
+  // RESET FILTERS
+
+  function resetFilters() {
+    setSearch("");
+    setAccountType("all");
+    setAccountStatus("all");
+    setCurrentPage(1);
+  }
+
+  // OPEN BALANCE MODAL
+
+  function openBalanceModal(accountNumber, type) {
+    setSelectedAccount(accountNumber);
+    setOperation(type);
+  }
+
+  // CLOSE BALANCE MODAL
+
+  function closeBalanceModal() {
+    setSelectedAccount("");
+    setOperation("");
+  }
+
+  // SUCCESSFUL BALANCE UPDATE
+
+  function handleBalanceSuccess(successMessage) {
+    setMessage(successMessage);
+    setMessageType("success");
+  }
+
+  // UPDATE ACCOUNT STATUS
+
+  function handleStatusUpdate(accountNumber, status) {
+    const result = updateAccountStatus(accountNumber, status);
+
+    setMessage(result.message);
+    setMessageType(result.success ? "success" : "error");
+  }
+
+  return (
+    <main className="admin-customers-page">
+      <DashboardHeader
+        title="Customers"
+        description="View and manage Ledgr customer accounts."
+      />
+
+      <section className="admin-customer-management">
+        <div className="admin-customer-header">
+          <div className="admin-customer-heading">
+            <h2 className="section-title">
+              Customer Accounts
+            </h2>
+
+            <p className="section-description">
+              Manage balances and account restrictions.
+            </p>
+          </div>
+
+          <span className="customer-count">
+            {accounts.length} customers
+          </span>
+        </div>
+
+        {/* CUSTOMER FILTERS */}
+
+        <div className="customer-filters">
+          <div className="customer-search-wrapper">
+            {isSearching ? (
+              <Loader
+                size={18}
+                className="customer-search-icon search-loader"
+              />
+            ) : (
+              <Search
+                size={18}
+                className="customer-search-icon"
+                aria-hidden="true"
+              />
+            )}
+
+            <input
+              type="search"
+              className="form-input customer-search-input"
+              placeholder="Search name or account number"
+              aria-label="Search customers"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+
+          <Dropdown
+            options={ACCOUNT_TYPE_OPTIONS}
+            value={accountType}
+            className="customer-type-filter"
+            ariaLabel="Filter by account type"
+            onChange={(value) => {
+              setAccountType(value);
+              setCurrentPage(1);
+            }}
+          />
+
+          <Dropdown
+            options={ACCOUNT_STATUS_OPTIONS}
+            value={accountStatus}
+            className="customer-status-filter"
+            ariaLabel="Filter by account status"
+            onChange={(value) => {
+              setAccountStatus(value);
+              setCurrentPage(1);
+            }}
+          />
+
+          <button
+            type="button"
+            className="btn customer-reset-filters"
+            onClick={resetFilters}
+            disabled={!hasFilters}
+          >
+            Reset
+          </button>
+        </div>
+
+        {/* CUSTOMER TABLE */}
+
+        <div
+          className={`customer-results ${
+            isSearching ? "results-loading" : ""
+          }`}
+          aria-busy={isSearching}
+          inert={isSearching}
+        >
+          <CustomerTable
+            customers={paginatedCustomers}
+            onBalanceUpdate={openBalanceModal}
+            onStatusUpdate={handleStatusUpdate}
+          />
+        </div>
+
+        {/* PAGINATION */}
+
+        <div className="customer-pagination">
+          <p className="customer-pagination-info">
+            Showing{" "}
+            {filteredCustomers.length === 0
+              ? 0
+              : startIndex + 1}
+            {"–"}
+            {Math.min(
+              startIndex + CUSTOMERS_PER_PAGE,
+              filteredCustomers.length,
+            )}{" "}
+            of {filteredCustomers.length} accounts
+          </p>
+
+          <div className="customer-pagination-controls">
+            <button
+              type="button"
+              className="btn pagination-button"
+              disabled={activePage === 1 || isSearching}
+              onClick={() => setCurrentPage(activePage - 1)}
+            >
+              <ChevronLeft
+                size={16}
+                className="pagination-icon"
+              />
+              Previous
+            </button>
+
+            <span className="customer-page-number">
+              Page {activePage} of {totalPages}
+            </span>
+
+            <button
+              type="button"
+              className="btn pagination-button"
+              disabled={
+                activePage === totalPages || isSearching
+              }
+              onClick={() => setCurrentPage(activePage + 1)}
+            >
+              Next
+              <ChevronRight
+                size={16}
+                className="pagination-icon"
+              />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* BALANCE MODAL */}
+
+      {selectedCustomer && operation && (
+        <AdminBalanceModal
+          account={selectedCustomer}
+          operation={operation}
+          onClose={closeBalanceModal}
+          onSuccess={handleBalanceSuccess}
+        />
+      )}
+
+      {/* TOAST NOTIFICATION */}
+
+      {message && (
+        <Toast
+          message={message}
+          type={messageType}
+          onClose={() => setMessage("")}
+        />
+      )}
+    </main>
+  );
+}
+
+export default AdminCustomers;

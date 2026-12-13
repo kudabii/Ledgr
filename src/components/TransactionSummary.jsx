@@ -1,9 +1,17 @@
 import { calculateTransactionFee } from "../utils/transactionFees";
 
+import {
+  formatCurrency,
+  transactionLabels,
+} from "../utils/transactionUtils";
+
+import Loader from "./Loader";
+
 function TransactionSummary({
   transactionType,
   amount,
   recipient,
+  isProcessing = false,
   onConfirm,
   onCancel,
 }) {
@@ -18,32 +26,42 @@ function TransactionSummary({
 
   const total = isDeposit ? value - fee : value + fee;
 
-  function formatCurrency(value) {
-    return value.toLocaleString("en-NG", {
-      style: "currency",
-      currency: "NGN",
-    });
-  }
-
   return (
-    <section className="transaction-summary">
+    <section
+      className={`transaction-summary ${
+        isProcessing ? "transaction-summary-processing" : ""
+      }`}
+      aria-busy={isProcessing}
+    >
       <div className="transaction-summary-header">
-        <h2 className="section-title">Confirm Transaction</h2>
+        <h2 className="section-title">
+          Confirm Transaction
+        </h2>
 
         <p className="section-description">
-          Review your transaction details before proceeding.
+          {isProcessing
+            ? "Please wait while we process your transaction."
+            : "Review your transaction details before proceeding."}
         </p>
       </div>
 
       {isTransfer && recipient && (
         <div className="recipient-details">
           <div className="summary-row">
-            <span className="summary-label">Recipient Name</span>
-            <span className="summary-value">{recipient.name}</span>
+            <span className="summary-label">
+              Recipient Name
+            </span>
+
+            <span className="summary-value">
+              {recipient.name}
+            </span>
           </div>
 
           <div className="summary-row">
-            <span className="summary-label">Account Number</span>
+            <span className="summary-label">
+              Account Number
+            </span>
+
             <span className="summary-value">
               {recipient.accountNumber}
             </span>
@@ -51,33 +69,49 @@ function TransactionSummary({
 
           <div className="summary-row">
             <span className="summary-label">Bank</span>
-            <span className="summary-value">{recipient.bank}</span>
+
+            <span className="summary-value">
+              {recipient.bank}
+            </span>
           </div>
         </div>
       )}
 
       <div className="transaction-details">
         <div className="summary-row">
-          <span className="summary-label">Transaction Type</span>
-          <span className="summary-value">{transactionType}</span>
+          <span className="summary-label">
+            Transaction Type
+          </span>
+
+          <span className="summary-value">
+            {transactionLabels[transactionType] ||
+              transactionType}
+          </span>
         </div>
 
         <div className="summary-row">
           <span className="summary-label">Amount</span>
+
           <span className="summary-value">
             {formatCurrency(value)}
           </span>
         </div>
 
         <div className="summary-row">
-          <span className="summary-label">Transaction Fee</span>
+          <span className="summary-label">
+            Transaction Fee
+          </span>
+
           <span className="summary-value">
             {formatCurrency(fee)}
           </span>
         </div>
 
         <div className="summary-row">
-          <span className="summary-label">Additional Charges</span>
+          <span className="summary-label">
+            Additional Charges
+          </span>
+
           <span className="summary-value">
             {formatCurrency(0)}
           </span>
@@ -96,17 +130,31 @@ function TransactionSummary({
 
       <div className="transaction-summary-actions">
         <button
-          className="btn btn-primary"
+          className={`btn btn-primary transaction-confirm-button ${
+            isProcessing ? "btn-loading" : ""
+          }`}
           type="button"
           onClick={onConfirm}
+          disabled={isProcessing}
         >
-          Confirm Transaction
+          {isProcessing ? (
+            <Loader
+              size={18}
+              text="Processing..."
+              className="transaction-confirm-loader"
+            />
+          ) : (
+            <span className="transaction-confirm-label">
+              Confirm Transaction
+            </span>
+          )}
         </button>
 
         <button
-          className="btn btn-secondary"
+          className="btn btn-secondary transaction-cancel-button"
           type="button"
           onClick={onCancel}
+          disabled={isProcessing}
         >
           Cancel
         </button>

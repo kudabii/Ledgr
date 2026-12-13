@@ -9,8 +9,14 @@ import {
   ShieldAlert,
 } from "lucide-react";
 
+import Loader from "./Loader";
+
 function CustomerLogin() {
-  const { loginCustomer, getRememberedIdentifier } = useAuth();
+  const {
+    loginCustomer,
+    getRememberedIdentifier,
+    isAuthenticating,
+  } = useAuth();
 
   const [accountNumber, setAccountNumber] = useState(() =>
     getRememberedIdentifier("customer"),
@@ -27,13 +33,19 @@ function CustomerLogin() {
 
   // HANDLE CUSTOMER LOGIN
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    if (isAuthenticating) return;
 
     setError("");
     setIsSuspended(false);
 
-    const result = loginCustomer(accountNumber.trim(), password, rememberMe);
+    const result = await loginCustomer(
+      accountNumber.trim(),
+      password,
+      rememberMe,
+    );
 
     if (!result.success) {
       if (result.code === "ACCOUNT_SUSPENDED") {
@@ -51,11 +63,14 @@ function CustomerLogin() {
         id="customer-login-form"
         autoComplete="off"
         onSubmit={handleSubmit}
+        aria-busy={isAuthenticating}
       >
         {/* FORM HEADER */}
 
         <div className="login-form-header">
-          <h2 className="login-form-title">Customer Login</h2>
+          <h2 className="login-form-title">
+            Customer Login
+          </h2>
 
           <p className="login-form-description">
             Enter your credentials to access your account.
@@ -65,12 +80,19 @@ function CustomerLogin() {
         {/* ACCOUNT NUMBER */}
 
         <div className="form-group">
-          <label className="form-label" htmlFor="customer-account-number">
+          <label
+            className="form-label"
+            htmlFor="customer-account-number"
+          >
             Account Number
           </label>
 
           <div className="login-input-wrapper">
-            <Wallet className="login-input-icon" size={18} aria-hidden="true" />
+            <Wallet
+              className="login-input-icon"
+              size={18}
+              aria-hidden="true"
+            />
 
             <input
               className="form-input login-input"
@@ -81,13 +103,16 @@ function CustomerLogin() {
               value={accountNumber}
               onChange={(event) =>
                 setAccountNumber(
-                  event.target.value.replace(/\D/g, "").slice(0, 10),
+                  event.target.value
+                    .replace(/\D/g, "")
+                    .slice(0, 10),
                 )
               }
               inputMode="numeric"
               maxLength={10}
               pattern="[0-9]{10}"
               autoComplete="off"
+              disabled={isAuthenticating}
               required
             />
           </div>
@@ -96,7 +121,10 @@ function CustomerLogin() {
         {/* PASSWORD */}
 
         <div className="form-group">
-          <label className="form-label" htmlFor="customer-password">
+          <label
+            className="form-label"
+            htmlFor="customer-password"
+          >
             Password
           </label>
 
@@ -114,21 +142,37 @@ function CustomerLogin() {
               type={showPassword ? "text" : "password"}
               placeholder="Enter password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) =>
+                setPassword(event.target.value)
+              }
               autoComplete="section-customer current-password"
+              disabled={isAuthenticating}
               required
             />
 
             <button
               className="password-toggle"
               type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              disabled={isAuthenticating}
+              onClick={() =>
+                setShowPassword((prev) => !prev)
+              }
+              aria-label={
+                showPassword
+                  ? "Hide password"
+                  : "Show password"
+              }
             >
               {showPassword ? (
-                <EyeOff className="password-toggle-icon" size={18} />
+                <EyeOff
+                  className="password-toggle-icon"
+                  size={18}
+                />
               ) : (
-                <Eye className="password-toggle-icon" size={18} />
+                <Eye
+                  className="password-toggle-icon"
+                  size={18}
+                />
               )}
             </button>
           </div>
@@ -137,17 +181,25 @@ function CustomerLogin() {
         {/* REMEMBER ME */}
 
         <div className="login-options">
-          <label className="remember-me-label" htmlFor="customer-remember-me">
+          <label
+            className="remember-me-label"
+            htmlFor="customer-remember-me"
+          >
             <input
               className="remember-me-checkbox"
               id="customer-remember-me"
               name="customer-remember-me"
               type="checkbox"
               checked={rememberMe}
-              onChange={(event) => setRememberMe(event.target.checked)}
+              disabled={isAuthenticating}
+              onChange={(event) =>
+                setRememberMe(event.target.checked)
+              }
             />
 
-            <span className="remember-me-text">Remember me</span>
+            <span className="remember-me-text">
+              Remember me
+            </span>
           </label>
         </div>
 
@@ -164,14 +216,32 @@ function CustomerLogin() {
 
         {/* LOGIN BUTTON */}
 
-        <button className="btn btn-primary login-submit" type="submit">
-          <span className="login-submit-label">Log in</span>
+        <button
+          className={`btn btn-primary login-submit ${
+            isAuthenticating ? "btn-loading" : ""
+          }`}
+          type="submit"
+          disabled={isAuthenticating}
+        >
+          {isAuthenticating ? (
+            <Loader
+              size={18}
+              text="Logging in..."
+              className="login-button-loader"
+            />
+          ) : (
+            <>
+              <span className="login-submit-label">
+                Log in
+              </span>
 
-          <ArrowRight
-            className="login-submit-icon"
-            size={18}
-            aria-hidden="true"
-          />
+              <ArrowRight
+                className="login-submit-icon"
+                size={18}
+                aria-hidden="true"
+              />
+            </>
+          )}
         </button>
       </form>
 
@@ -193,13 +263,19 @@ function CustomerLogin() {
               />
             </div>
 
-            <h2 className="dialog-title" id="suspension-title">
+            <h2
+              className="dialog-title"
+              id="suspension-title"
+            >
               Account suspended
             </h2>
 
-            <p className="dialog-description" id="suspension-description">
-              Your account has been suspended. You are currently unable to
-              access your Ledgr account.
+            <p
+              className="dialog-description"
+              id="suspension-description"
+            >
+              Your account has been suspended. You are
+              currently unable to access your Ledgr account.
             </p>
 
             <div className="suspension-support">

@@ -2,11 +2,22 @@ import { createContext, useContext, useState } from "react";
 import { loadAccounts, saveAccounts } from "../data/storage";
 import { calculateTransactionFee } from "../utils/transactionFees";
 import { validateTransactionLimit } from "../utils/TransactionLimits";
+import { useNotifications } from "./NotificationsContext";
 
 const AccountsContext = createContext();
 
+// FORMAT NOTIFICATION AMOUNT
+
+function formatNotificationAmount(amount) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+  }).format(amount);
+}
+
 export function AccountsProvider({ children }) {
   const [accounts, setAccounts] = useState(loadAccounts);
+  const { addNotification } = useNotifications();
 
   // UPDATE ACCOUNTS
 
@@ -18,9 +29,159 @@ export function AccountsProvider({ children }) {
   // GET ACCOUNT
 
   function getAccount(accountNumber) {
-    return accounts.find(
-      (account) => account.accountNumber === accountNumber
+    return accounts.find((account) => account.accountNumber === accountNumber);
+  }
+
+  // UPDATE ACCOUNT PROFILE
+
+  function updateAccountProfile(accountNumber, profile) {
+    const account = getAccount(accountNumber);
+
+    if (!account) {
+      return {
+        success: false,
+        message: "Account not found",
+      };
+    }
+
+    if (account.status === "suspended") {
+      return {
+        success: false,
+        message: "Account is suspended",
+      };
+    }
+
+    const name = profile.name?.trim() || "";
+    const email = profile.email?.trim().toLowerCase() || "";
+    const phone = profile.phone?.trim() || "";
+
+    if (name.length < 2) {
+      return {
+        success: false,
+        message: "Enter a valid name",
+      };
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return {
+        success: false,
+        message: "Enter a valid email address",
+      };
+    }
+
+    if (!/^\+?\d{10,15}$/.test(phone)) {
+      return {
+        success: false,
+        message: "Enter a valid phone number",
+      };
+    }
+
+    const emailExists = accounts.some(
+      (item) =>
+        item.accountNumber !== accountNumber &&
+        item.email?.toLowerCase() === email,
     );
+
+    if (emailExists) {
+      return {
+        success: false,
+        message: "Email address is already in use",
+      };
+    }
+
+    const updatedProfile = {
+      name,
+      email,
+      phone,
+    };
+
+    const updatedAccounts = accounts.map((item) =>
+      item.accountNumber === accountNumber
+        ? { ...item, ...updatedProfile }
+        : item,
+    );
+
+    updateAccounts(updatedAccounts);
+
+    addNotification({
+      recipientId: accountNumber,
+      type: "profile-updated",
+      title: "Profile updated",
+      message: "Your profile information has been updated successfully.",
+      reference: accountNumber,
+    });
+
+    return {
+      success: true,
+      message: "Profile updated successfully",
+      profile: updatedProfile,
+    };
+  }
+
+  // UPDATE ACCOUNT PASSWORD
+
+  function updateAccountPassword(accountNumber, currentPassword, newPassword) {
+    const account = getAccount(accountNumber);
+
+    if (!account) {
+      return {
+        success: false,
+        message: "Account not found",
+      };
+    }
+
+    if (account.status === "suspended") {
+      return {
+        success: false,
+        message: "Account is suspended",
+      };
+    }
+
+    if (account.password !== currentPassword) {
+      return {
+        success: false,
+        message: "Current password is incorrect",
+      };
+    }
+
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < 8 ||
+      !newPassword.trim()
+    ) {
+      return {
+        success: false,
+        message: "Password must contain at least 8 characters",
+      };
+    }
+
+    if (currentPassword === newPassword) {
+      return {
+        success: false,
+        message: "New password must differ from your current password",
+      };
+    }
+
+    const updatedAccounts = accounts.map((item) =>
+      item.accountNumber === accountNumber
+        ? { ...item, password: newPassword }
+        : item,
+    );
+
+    updateAccounts(updatedAccounts);
+
+    addNotification({
+      recipientId: accountNumber,
+      type: "password-changed",
+      title: "Password changed",
+      message: "Your account password has been changed successfully.",
+      reference: accountNumber,
+    });
+
+    return {
+      success: true,
+      message: "Password changed successfully",
+    };
   }
 
   // GET BENEFICIARIES
@@ -70,7 +231,7 @@ export function AccountsProvider({ children }) {
     const alreadyExists = beneficiaries.some(
       (beneficiary) =>
         beneficiary.accountNumber === recipientNumber &&
-        beneficiary.bank === "Ledgr"
+        beneficiary.bank === "Ledgr",
     );
 
     if (alreadyExists) {
@@ -92,12 +253,9 @@ export function AccountsProvider({ children }) {
       item.accountNumber === accountNumber
         ? {
             ...item,
-            beneficiaries: [
-              ...beneficiaries,
-              beneficiary,
-            ],
+            beneficiaries: [...beneficiaries, beneficiary],
           }
-        : item
+        : item,
     );
 
     updateAccounts(updatedAccounts);
@@ -123,9 +281,7 @@ export function AccountsProvider({ children }) {
 
     const beneficiaries = getBeneficiaries(accountNumber);
 
-    const beneficiary = beneficiaries.find(
-      (item) => item.id === beneficiaryId
-    );
+    const beneficiary = beneficiaries.find((item) => item.id === beneficiaryId);
 
     if (!beneficiary) {
       return {
@@ -139,10 +295,10 @@ export function AccountsProvider({ children }) {
         ? {
             ...item,
             beneficiaries: beneficiaries.filter(
-              (item) => item.id !== beneficiaryId
+              (item) => item.id !== beneficiaryId,
             ),
           }
-        : item
+        : item,
     );
 
     updateAccounts(updatedAccounts);
@@ -155,12 +311,7 @@ export function AccountsProvider({ children }) {
 
   // UPDATE BALANCE
 
-  function updateBalance(
-    accountNumber,
-    amount,
-    type,
-    source = "admin"
-  ) {
+  function updateBalance(accountNumber, amount, type, source = "admin") {
     const value = Number(amount);
 
     if (!accountNumber) {
@@ -213,7 +364,7 @@ export function AccountsProvider({ children }) {
       const limitResult = validateTransactionLimit(
         account,
         transactionType,
-        value
+        value,
       );
 
       if (!limitResult.success) {
@@ -225,8 +376,7 @@ export function AccountsProvider({ children }) {
 
     const fee = calculateTransactionFee(transactionType, value);
 
-    const total =
-      type === "credit" ? value - fee : value + fee;
+    const total = type === "credit" ? value - fee : value + fee;
 
     if (type === "debit" && total > account.balance) {
       return {
@@ -256,14 +406,52 @@ export function AccountsProvider({ children }) {
       return {
         ...item,
         balance:
-          type === "credit"
-            ? item.balance + total
-            : item.balance - total,
+          type === "credit" ? item.balance + total : item.balance - total,
         transactions: [...item.transactions, transaction],
       };
     });
 
     updateAccounts(updatedAccounts);
+
+    // GENERATE BALANCE NOTIFICATIONS
+
+    const formattedAmount = formatNotificationAmount(value);
+
+    const notificationTitles = {
+      "admin-credit": "Account credited",
+      "admin-debit": "Account debited",
+      deposit: "Deposit successful",
+      withdraw: "Withdrawal successful",
+    };
+
+    const notificationMessages = {
+      "admin-credit": `Your account has been credited with ${formattedAmount} by Ledgr.`,
+      "admin-debit": `Your account has been debited by ${formattedAmount} by Ledgr.`,
+      deposit: `Your deposit of ${formattedAmount} was successful.`,
+      withdraw: `Your withdrawal of ${formattedAmount} was successful.`,
+    };
+
+    // CUSTOMER NOTIFICATION
+
+    addNotification({
+      recipientId: accountNumber,
+      type: transactionType,
+      title: notificationTitles[transactionType],
+      message: notificationMessages[transactionType],
+      reference: transaction.id,
+    });
+
+    // ADMIN NOTIFICATION
+
+    addNotification({
+      recipientId: "admin",
+      type: transactionType,
+      title: notificationTitles[transactionType],
+      message: `${account.name}'s account was ${
+        type === "credit" ? "credited" : "debited"
+      } with ${formattedAmount}.`,
+      reference: transaction.id,
+    });
 
     return {
       success: true,
@@ -275,23 +463,13 @@ export function AccountsProvider({ children }) {
   // DEPOSIT
 
   function deposit(accountNumber, amount) {
-    return updateBalance(
-      accountNumber,
-      amount,
-      "credit",
-      "customer"
-    );
+    return updateBalance(accountNumber, amount, "credit", "customer");
   }
 
   // WITHDRAW
 
   function withdraw(accountNumber, amount) {
-    return updateBalance(
-      accountNumber,
-      amount,
-      "debit",
-      "customer"
-    );
+    return updateBalance(accountNumber, amount, "debit", "customer");
   }
 
   // TRANSFER
@@ -339,11 +517,7 @@ export function AccountsProvider({ children }) {
 
     // CHECK TRANSFER LIMIT
 
-    const limitResult = validateTransactionLimit(
-      sender,
-      "transfer",
-      value
-    );
+    const limitResult = validateTransactionLimit(sender, "transfer", value);
 
     if (!limitResult.success) {
       return limitResult;
@@ -351,10 +525,7 @@ export function AccountsProvider({ children }) {
 
     // CALCULATE TRANSACTION FEE
 
-    const fee = calculateTransactionFee(
-      "internal-transfer",
-      value
-    );
+    const fee = calculateTransactionFee("internal-transfer", value);
 
     const total = value + fee;
 
@@ -403,10 +574,7 @@ export function AccountsProvider({ children }) {
         return {
           ...account,
           balance: account.balance - total,
-          transactions: [
-            ...account.transactions,
-            senderTransaction,
-          ],
+          transactions: [...account.transactions, senderTransaction],
         };
       }
 
@@ -414,10 +582,7 @@ export function AccountsProvider({ children }) {
         return {
           ...account,
           balance: account.balance + value,
-          transactions: [
-            ...account.transactions,
-            recipientTransaction,
-          ],
+          transactions: [...account.transactions, recipientTransaction],
         };
       }
 
@@ -425,6 +590,40 @@ export function AccountsProvider({ children }) {
     });
 
     updateAccounts(updatedAccounts);
+
+    // GENERATE TRANSFER NOTIFICATIONS
+
+    const formattedAmount = formatNotificationAmount(value);
+
+    // SENDER NOTIFICATION
+
+    addNotification({
+      recipientId: senderNumber,
+      type: "transfer-sent",
+      title: "Transfer successful",
+      message: `You successfully transferred ${formattedAmount} to ${recipient.name}.`,
+      reference: transactionId,
+    });
+
+    // RECIPIENT NOTIFICATION
+
+    addNotification({
+      recipientId: recipientNumber,
+      type: "transfer-received",
+      title: "Money received",
+      message: `You received ${formattedAmount} from ${sender.name}.`,
+      reference: transactionId,
+    });
+
+    // ADMIN NOTIFICATION
+
+    addNotification({
+      recipientId: "admin",
+      type: "internal-transfer",
+      title: "Internal transfer completed",
+      message: `${sender.name} transferred ${formattedAmount} to ${recipient.name}.`,
+      reference: transactionId,
+    });
 
     return {
       success: true,
@@ -436,11 +635,7 @@ export function AccountsProvider({ children }) {
   // UPDATE ACCOUNT STATUS
 
   function updateAccountStatus(accountNumber, newStatus) {
-    const validStatuses = [
-      "active",
-      "frozen",
-      "suspended",
-    ];
+    const validStatuses = ["active", "frozen", "suspended"];
 
     if (!validStatuses.includes(newStatus)) {
       return {
@@ -465,10 +660,7 @@ export function AccountsProvider({ children }) {
       };
     }
 
-    if (
-      account.status !== "active" &&
-      newStatus !== "active"
-    ) {
+    if (account.status !== "active" && newStatus !== "active") {
       return {
         success: false,
         message: "Restore the account to active first",
@@ -478,10 +670,58 @@ export function AccountsProvider({ children }) {
     const updatedAccounts = accounts.map((item) =>
       item.accountNumber === accountNumber
         ? { ...item, status: newStatus }
-        : item
+        : item,
     );
 
     updateAccounts(updatedAccounts);
+
+    // GENERATE ACCOUNT STATUS NOTIFICATIONS
+
+    const statusNotifications = {
+      frozen: {
+        title: "Account frozen",
+        message:
+          "Your account has been frozen. You can log in but cannot perform transactions.",
+      },
+
+      suspended: {
+        title: "Account suspended",
+        message:
+          "Your account has been suspended. Contact Ledgr support for assistance.",
+      },
+
+      active: {
+        title:
+          account.status === "frozen"
+            ? "Account unfrozen"
+            : "Account reactivated",
+
+        message:
+          "Your account has been restored. You can now perform transactions.",
+      },
+    };
+
+    const notification = statusNotifications[newStatus];
+
+    // CUSTOMER NOTIFICATION
+
+    addNotification({
+      recipientId: accountNumber,
+      type: `account-${newStatus}`,
+      title: notification.title,
+      message: notification.message,
+      reference: accountNumber,
+    });
+
+    // ADMIN NOTIFICATION
+
+    addNotification({
+      recipientId: "admin",
+      type: `account-${newStatus}`,
+      title: notification.title,
+      message: `${account.name}'s account is now ${newStatus}.`,
+      reference: accountNumber,
+    });
 
     return {
       success: true,
@@ -499,6 +739,8 @@ export function AccountsProvider({ children }) {
         removeBeneficiary,
         updateBalance,
         updateAccountStatus,
+        updateAccountProfile,
+        updateAccountPassword,
         deposit,
         withdraw,
         transfer,

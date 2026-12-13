@@ -11,19 +11,10 @@ function Logo({ variant = "full", size = 44, inverted = false }) {
         className="ledgr-logo-symbol"
         width={size}
         height={size}
-        viewBox="0 0 100 100"
-        fill="none"
+        viewBox="18 16 64 68"
+        fill="currentColor"
         aria-hidden="true"
       >
-        <rect
-          className="ledgr-logo-background"
-          x="5"
-          y="5"
-          width="90"
-          height="90"
-          rx="22"
-        />
-
         <path
           className="ledgr-logo-mark"
           d="M28 26 V74 H72 V58 H44 V26 Z M53 26 H72 V48 H53 Z"

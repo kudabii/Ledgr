@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+
 import AdminLogin from "./AdminLogin";
 import CustomerLogin from "./CustomerLogin";
 import Logo from "./Logo";
@@ -7,8 +9,15 @@ import Logo from "./Logo";
 function Login() {
   const [loginType, setLoginType] = useState("customer");
 
+  const { isAuthenticating } = useAuth();
+
   return (
-    <main className="login-page">
+    <main
+      className={`login-page ${
+        isAuthenticating ? "login-processing" : ""
+      }`}
+      aria-busy={isAuthenticating}
+    >
       <div className="login-container">
 
         {/* LEDGR BRANDING */}
@@ -36,6 +45,7 @@ function Login() {
             }`}
             type="button"
             aria-pressed={loginType === "customer"}
+            disabled={isAuthenticating}
             onClick={() => setLoginType("customer")}
           >
             Customer
@@ -47,6 +57,7 @@ function Login() {
             }`}
             type="button"
             aria-pressed={loginType === "admin"}
+            disabled={isAuthenticating}
             onClick={() => setLoginType("admin")}
           >
             Admin

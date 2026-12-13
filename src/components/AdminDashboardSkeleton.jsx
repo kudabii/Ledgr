@@ -17,41 +17,30 @@ function AdminDashboardSkeleton() {
         </div>
 
         <div className="skeleton-header-actions">
-          <Skeleton
-            width="122px"
-            height="48px"
-            radius="12px"
-          />
+          <Skeleton width="122px" height="48px" radius="12px" />
         </div>
       </div>
 
       {/* DATE RANGE FILTER */}
 
       <div className="admin-dashboard-filters">
-        <Skeleton width="100px" height="20px" />
-        <Skeleton
-          width="180px"
-          height="44px"
-          radius="12px"
-        />
+        <div className="admin-overview-heading">
+          <Skeleton width="170px" height="20px" />
+          <Skeleton width="330px" height="14px" />
+        </div>
+
+        <Skeleton width="180px" height="44px" radius="12px" />
       </div>
 
       {/* SUMMARY CARDS */}
 
       <section className="admin-summary">
         {Array.from({ length: 4 }, (_, index) => (
-          <article
-            key={index}
-            className="admin-summary-card"
-          >
+          <article key={index} className="admin-summary-card">
             <div className="summary-card-header">
               <Skeleton width="65%" height="14px" />
 
-              <Skeleton
-                width="20px"
-                height="20px"
-                radius="4px"
-              />
+              <Skeleton width="20px" height="20px" radius="4px" />
             </div>
 
             <Skeleton width="75%" height="32px" />
@@ -96,11 +85,7 @@ function AdminDashboardSkeleton() {
             {Array.from({ length: 3 }, (_, index) => (
               <div key={index} className="status-summary-item">
                 <div className="status-summary-label">
-                  <Skeleton
-                    width="10px"
-                    height="10px"
-                    radius="50%"
-                  />
+                  <Skeleton width="10px" height="10px" radius="50%" />
 
                   <Skeleton width="80px" height="14px" />
                 </div>
@@ -121,11 +106,7 @@ function AdminDashboardSkeleton() {
             <Skeleton width="230px" height="14px" />
           </div>
 
-          <Skeleton
-            width="140px"
-            height="36px"
-            radius="6px"
-          />
+          <Skeleton width="140px" height="36px" radius="6px" />
         </div>
 
         <div className="table-wrapper">
@@ -160,19 +141,11 @@ function AdminDashboardSkeleton() {
                   </td>
 
                   <td className="skeleton-table-cell">
-                    <Skeleton
-                      width="65px"
-                      height="24px"
-                      radius="20px"
-                    />
+                    <Skeleton width="65px" height="24px" radius="20px" />
                   </td>
 
                   <td className="skeleton-table-cell">
-                    <Skeleton
-                      width="34px"
-                      height="34px"
-                      radius="8px"
-                    />
+                    <Skeleton width="34px" height="34px" radius="8px" />
                   </td>
                 </tr>
               ))}

@@ -4,10 +4,13 @@ import { useAuth } from "../context/AuthContext";
 
 import AdminLogin from "./AdminLogin";
 import CustomerLogin from "./CustomerLogin";
+import ForgotPassword from "./ForgotPassword";
 import Logo from "./Logo";
 
 function Login() {
   const [loginType, setLoginType] = useState("customer");
+  const [showForgotPassword, setShowForgotPassword] =
+    useState(false);
 
   const { isAuthenticating } = useAuth();
 
@@ -19,7 +22,6 @@ function Login() {
       aria-busy={isAuthenticating}
     >
       <div className="login-container">
-
         <header className="login-brand">
           <h1 className="login-title">
             <Logo size={36} />
@@ -32,43 +34,58 @@ function Login() {
 
         {/* LOGIN TYPE SWITCHER */}
 
-        <div
-          className={`login-tabs login-tabs-${loginType}`}
-          role="group"
-          aria-label="Login type"
-        >
-          <button
-            className={`btn login-tab ${
-              loginType === "customer" ? "active" : ""
-            }`}
-            type="button"
-            aria-pressed={loginType === "customer"}
-            disabled={isAuthenticating}
-            onClick={() => setLoginType("customer")}
+        {!showForgotPassword && (
+          <div
+            className={`login-tabs login-tabs-${loginType}`}
+            role="group"
+            aria-label="Login type"
           >
-            Customer
-          </button>
+            <button
+              className={`btn login-tab ${
+                loginType === "customer" ? "active" : ""
+              }`}
+              type="button"
+              aria-pressed={loginType === "customer"}
+              disabled={isAuthenticating}
+              onClick={() => setLoginType("customer")}
+            >
+              Customer
+            </button>
 
-          <button
-            className={`btn login-tab ${
-              loginType === "admin" ? "active" : ""
-            }`}
-            type="button"
-            aria-pressed={loginType === "admin"}
-            disabled={isAuthenticating}
-            onClick={() => setLoginType("admin")}
-          >
-            Admin
-          </button>
-        </div>
+            <button
+              className={`btn login-tab ${
+                loginType === "admin" ? "active" : ""
+              }`}
+              type="button"
+              aria-pressed={loginType === "admin"}
+              disabled={isAuthenticating}
+              onClick={() => setLoginType("admin")}
+            >
+              Admin
+            </button>
+          </div>
+        )}
 
-        {/* LOGIN FORM */}
+        {/* LOGIN AND PASSWORD RECOVERY */}
 
         <div className="login-content">
-          {loginType === "customer" ? (
-            <CustomerLogin />
+          {showForgotPassword ? (
+            <ForgotPassword
+              loginType={loginType}
+              onBack={() => setShowForgotPassword(false)}
+            />
+          ) : loginType === "customer" ? (
+            <CustomerLogin
+              onForgotPassword={() =>
+                setShowForgotPassword(true)
+              }
+            />
           ) : (
-            <AdminLogin />
+            <AdminLogin
+              onForgotPassword={() =>
+                setShowForgotPassword(true)
+              }
+            />
           )}
         </div>
 

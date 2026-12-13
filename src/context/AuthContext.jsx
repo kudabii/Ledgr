@@ -16,6 +16,9 @@ const CUSTOMER_REMEMBER_KEY = "ledgr-remembered-customer";
 const ADMIN_REMEMBER_KEY = "ledgr-remembered-admin";
 const ADMIN_ACCOUNT_KEY = "ledgr-admin-account";
 
+const RESET_CODE_EXPIRY = 5 * 60 * 1000;
+const MAX_RESET_ATTEMPTS = 5;
+
 const DEFAULT_ADMIN = {
   name: "Administrator",
   username: "admin",
@@ -86,10 +89,23 @@ function saveRememberedIdentifier(
   }
 }
 
+// GENERATE DEMO RESET CODE
+
+function generateResetCode() {
+  const randomValue = new Uint32Array(1);
+
+  crypto.getRandomValues(randomValue);
+
+  return String(
+    100000 + (randomValue[0] % 900000),
+  );
+}
+
 // AUTH PROVIDER
 
 export function AuthProvider({ children }) {
   const {
+    accounts,
     getAccount,
     updateAccountProfile,
     updateAccountPassword,
@@ -109,6 +125,8 @@ export function AuthProvider({ children }) {
     useState(false);
 
   const authLock = useRef(false);
+
+  const passwordResetRef = useRef(null);
 
   const isAuthenticated = user !== null;
 
@@ -137,6 +155,8 @@ export function AuthProvider({ children }) {
       SESSION_KEY,
       JSON.stringify(sessionUser),
     );
+
+    passwordResetRef.current = null;
 
     setUser(sessionUser);
   }
@@ -466,6 +486,310 @@ export function AuthProvider({ children }) {
     );
   }
 
+  // REQUEST PASSWORD RESET — DEMO ONLY
+
+  function requestPasswordReset(loginType, email) {
+    if (user || authLock.current) {
+      return {
+        success: false,
+        message: "Password recovery is currently unavailable",
+      };
+    }
+
+    passwordResetRef.current = null;
+
+    const cleanEmail =
+      typeof email === "string"
+        ? email.trim().toLowerCase()
+        : "";
+
+    if (
+      loginType !== "admin" &&
+      loginType !== "customer"
+    ) {
+      return {
+        success: false,
+        message: "Invalid account type",
+      };
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return {
+        success: false,
+        message: "Enter a valid email address",
+      };
+    }
+
+    let account;
+
+    if (loginType === "admin") {
+      if (
+        adminAccount.email?.trim().toLowerCase() ===
+        cleanEmail
+      ) {
+        account = adminAccount;
+      }
+    } else {
+      account = accounts.find(
+        (item) =>
+          item.email?.trim().toLowerCase() === cleanEmail,
+      );
+    }
+
+    if (!account) {
+      return {
+        success: false,
+        message:
+          "Unable to recover this account. Check your registered email or contact support.",
+      };
+    }
+
+    if (account.status === "suspended") {
+      return {
+        success: false,
+        message:
+          "Your account is suspended. Please contact customer support.",
+      };
+    }
+
+    const code = generateResetCode();
+    const requestId = crypto.randomUUID();
+    const expiresAt = Date.now() + RESET_CODE_EXPIRY;
+
+    passwordResetRef.current = {
+      requestId,
+      loginType,
+      email: cleanEmail,
+      accountNumber: account.accountNumber || null,
+      originalPassword: account.password,
+      code,
+      expiresAt,
+      attempts: 0,
+      verified: false,
+    };
+
+    return {
+      success: true,
+      message: "Demo verification code generated",
+      requestId,
+      demoCode: code,
+      expiresAt,
+    };
+  }
+
+  // VALIDATE PASSWORD RESET REQUEST
+
+  function getValidResetRequest(requestId) {
+    const request = passwordResetRef.current;
+
+    if (
+      user ||
+      !request ||
+      request.requestId !== requestId
+    ) {
+      return {
+        success: false,
+        code: "RESET_INVALID",
+        message: "Start a new password reset request",
+      };
+    }
+
+    if (Date.now() >= request.expiresAt) {
+      passwordResetRef.current = null;
+
+      return {
+        success: false,
+        code: "RESET_EXPIRED",
+        message:
+          "Your verification code has expired. Request a new code.",
+      };
+    }
+
+    return {
+      success: true,
+      request,
+    };
+  }
+
+  // VERIFY PASSWORD RESET CODE
+
+  function verifyPasswordResetCode(requestId, code) {
+    const validation = getValidResetRequest(requestId);
+
+    if (!validation.success) {
+      return validation;
+    }
+
+    const request = validation.request;
+
+    if (request.verified) {
+      return {
+        success: true,
+        message: "Verification already completed",
+      };
+    }
+
+    if (
+      typeof code !== "string" ||
+      !/^\d{6}$/.test(code)
+    ) {
+      return {
+        success: false,
+        message: "Enter the six-digit verification code",
+      };
+    }
+
+    if (request.code !== code) {
+      request.attempts += 1;
+
+      const remainingAttempts =
+        MAX_RESET_ATTEMPTS - request.attempts;
+
+      if (remainingAttempts <= 0) {
+        passwordResetRef.current = null;
+
+        return {
+          success: false,
+          code: "RESET_LOCKED",
+          message:
+            "Too many incorrect attempts. Request a new code.",
+        };
+      }
+
+      return {
+        success: false,
+        message: `Incorrect code. ${remainingAttempts} ${
+          remainingAttempts === 1 ? "attempt" : "attempts"
+        } remaining.`,
+      };
+    }
+
+    request.verified = true;
+    request.code = null;
+
+    return {
+      success: true,
+      message: "Verification successful",
+    };
+  }
+
+  // RESET PASSWORD — DEMO ONLY
+
+  function resetPassword(
+    requestId,
+    newPassword,
+    confirmPassword,
+  ) {
+    const validation = getValidResetRequest(requestId);
+
+    if (!validation.success) {
+      return validation;
+    }
+
+    const request = validation.request;
+
+    if (!request.verified) {
+      return {
+        success: false,
+        message: "Verify your reset code first",
+      };
+    }
+
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < 8 ||
+      !newPassword.trim()
+    ) {
+      return {
+        success: false,
+        message:
+          "Password must contain at least 8 characters",
+      };
+    }
+
+    if (newPassword !== confirmPassword) {
+      return {
+        success: false,
+        message: "Passwords do not match",
+      };
+    }
+
+    const account =
+      request.loginType === "admin"
+        ? adminAccount
+        : getAccount(request.accountNumber);
+
+    if (
+      !account ||
+      account.email?.trim().toLowerCase() !== request.email ||
+      account.password !== request.originalPassword ||
+      account.status === "suspended"
+    ) {
+      passwordResetRef.current = null;
+
+      return {
+        success: false,
+        code: "RESET_INVALID",
+        message:
+          "Account information has changed or recovery is unavailable. Start a new request or contact support.",
+      };
+    }
+
+    if (newPassword === account.password) {
+      return {
+        success: false,
+        message:
+          "New password must differ from your previous password",
+      };
+    }
+
+    // ADMIN PASSWORD RESET
+
+    if (request.loginType === "admin") {
+      saveAdminAccount({
+        ...adminAccount,
+        password: newPassword,
+      });
+
+      addNotification({
+        recipientId: "admin",
+        type: "password-changed",
+        title: "Password reset",
+        message:
+          "Your administrator password has been reset successfully.",
+      });
+    } else {
+      // CUSTOMER PASSWORD RESET
+
+      const result = updateAccountPassword(
+        request.accountNumber,
+        account.password,
+        newPassword,
+      );
+
+      if (!result.success) {
+        return result;
+      }
+    }
+
+    passwordResetRef.current = null;
+
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+
+    return {
+      success: true,
+      message:
+        "Password reset successfully. Log in with your new password.",
+    };
+  }
+
+  // CANCEL PASSWORD RESET
+
+  function cancelPasswordReset() {
+    passwordResetRef.current = null;
+  }
+
   // LOGOUT
 
   async function logout() {
@@ -479,6 +803,8 @@ export function AuthProvider({ children }) {
 
       sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(SESSION_KEY);
+
+      passwordResetRef.current = null;
 
       setUser(null);
     } finally {
@@ -500,6 +826,10 @@ export function AuthProvider({ children }) {
         getProfile,
         updateProfile,
         changePassword,
+        requestPasswordReset,
+        verifyPasswordResetCode,
+        resetPassword,
+        cancelPasswordReset,
         logout,
       }}
     >

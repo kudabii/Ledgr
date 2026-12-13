@@ -11,7 +11,7 @@ import {
 
 import Loader from "./Loader";
 
-function CustomerLogin() {
+function CustomerLogin({ onForgotPassword }) {
   const {
     loginCustomer,
     getRememberedIdentifier,
@@ -73,8 +73,8 @@ function CustomerLogin() {
           </h2>
 
           <p className="login-form-description">
-            Enter your credentials to access your account.
-          </p>
+            Enter your credentials to access your account.          
+            </p>
         </div>
 
         {/* ACCOUNT NUMBER */}
@@ -178,7 +178,7 @@ function CustomerLogin() {
           </div>
         </div>
 
-        {/* REMEMBER ME */}
+        {/* REMEMBER ME AND PASSWORD RECOVERY */}
 
         <div className="login-options">
           <label
@@ -201,6 +201,15 @@ function CustomerLogin() {
               Remember me
             </span>
           </label>
+
+          <button
+            className="forgot-password-button"
+            type="button"
+            onClick={onForgotPassword}
+            disabled={isAuthenticating}
+          >
+            Forgot password?
+          </button>
         </div>
 
         {/* ERROR MESSAGE */}
@@ -269,14 +278,6 @@ function CustomerLogin() {
             >
               Account suspended
             </h2>
-
-            <p
-              className="dialog-description"
-              id="suspension-description"
-            >
-              Your account has been suspended. You are
-              currently unable to access your Ledgr account.
-            </p>
 
             <div className="suspension-support">
               <p className="suspension-support-text">

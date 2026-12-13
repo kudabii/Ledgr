@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Users,
-  Wallet,
-  ShieldCheck,
-  ArrowLeftRight,
-} from "lucide-react";
+import { Users, Wallet, ShieldCheck, ArrowLeftRight } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
 import { formatCurrency } from "../utils/transactionUtils";
@@ -69,17 +64,15 @@ function AdminDashboard() {
 
   // TRANSACTION STATISTICS
 
-  const { transactionCount, transactionVolume } =
-    getTransactionMetrics(
-      accounts,
-      period,
-      startDate,
-      endDate,
-    );
+  const { transactionCount, transactionVolume } = getTransactionMetrics(
+    accounts,
+    period,
+    startDate,
+    endDate,
+  );
 
   const isIncompleteRange =
-    period === "custom" &&
-    (!startDate || !endDate || startDate > endDate);
+    period === "custom" && (!startDate || !endDate || startDate > endDate);
 
   // SUMMARY CARDS
 
@@ -98,22 +91,15 @@ function AdminDashboard() {
     },
     {
       id: "daily-transactions",
-      label:
-        period === "today"
-          ? "Daily Transactions"
-          : "Total Transactions",
+      label: period === "today" ? "Daily Transactions" : "Total Transactions",
       value: isIncompleteRange ? "—" : transactionCount,
       icon: ArrowLeftRight,
     },
     {
       id: "daily-volume",
       label:
-        period === "today"
-          ? "Daily Transaction Volume"
-          : "Transaction Volume",
-      value: isIncompleteRange
-        ? "—"
-        : formatCurrency(transactionVolume),
+        period === "today" ? "Daily Transaction Volume" : "Transaction Volume",
+      value: isIncompleteRange ? "—" : formatCurrency(transactionVolume),
       icon: Wallet,
     },
   ];
@@ -201,9 +187,11 @@ function AdminDashboard() {
       {/* DATE RANGE FILTER */}
 
       <div className="admin-dashboard-filters">
-        <h2 className="admin-overview-title">
-          Overview
-        </h2>
+        <div className="admin-overview-heading">
+          <h2 className="section-title">Account Overview</h2>
+
+
+        </div>
         <DateRangeFilter
           period={period}
           onPeriodChange={setPeriod}
@@ -216,34 +204,22 @@ function AdminDashboard() {
 
       {/* SUMMARY CARDS */}
 
-      <section
-        className="admin-summary"
-        aria-label="Banking statistics"
-      >
-        {summaryCards.map(
-          ({ id, label, value, icon: Icon }) => (
-            <article
-              key={id}
-              className={`admin-summary-card summary-card-${id}`}
-            >
-              <div className="summary-card-header">
-                <span className="summary-card-label">
-                  {label}
-                </span>
+      <section className="admin-summary" aria-label="Banking statistics">
+        {summaryCards.map(({ id, label, value, icon: Icon }) => (
+          <article key={id} className={`admin-summary-card summary-card-${id}`}>
+            <div className="summary-card-header">
+              <span className="summary-card-label">{label}</span>
 
-                <Icon
-                  size={20}
-                  className="summary-card-icon"
-                  aria-hidden="true"
-                />
-              </div>
+              <Icon
+                size={20}
+                className="summary-card-icon"
+                aria-hidden="true"
+              />
+            </div>
 
-              <h2 className="summary-card-value">
-                {value}
-              </h2>
-            </article>
-          ),
-        )}
+            <h2 className="summary-card-value">{value}</h2>
+          </article>
+        ))}
       </section>
 
       {/* ACCOUNT OVERVIEW */}
@@ -251,9 +227,7 @@ function AdminDashboard() {
       <div className="admin-overview">
         <section className="admin-account-overview">
           <div className="admin-section-header">
-            <h2 className="section-title">
-              Account Distribution
-            </h2>
+            <h2 className="section-title">Account Distribution</h2>
 
             <p className="section-description">
               Breakdown of individual and business accounts.
@@ -261,46 +235,39 @@ function AdminDashboard() {
           </div>
 
           <div className="account-distribution">
-            {accountDistribution.map(
-              ({ type, label, count }) => {
-                const percentage = totalCustomers
-                  ? (count / totalCustomers) * 100
-                  : 0;
+            {accountDistribution.map(({ type, label, count }) => {
+              const percentage = totalCustomers
+                ? (count / totalCustomers) * 100
+                : 0;
 
-                return (
-                  <div
-                    key={type}
-                    className="distribution-item"
-                  >
-                    <div className="distribution-header">
-                      <span className="distribution-label">
-                        {label}
-                      </span>
+              return (
+                <div key={type} className="distribution-item">
+                  <div className="distribution-header">
+                    <span className="distribution-label">{label}</span>
 
-                      <span className="distribution-count">
-                        {count} ({percentage.toFixed(1)}%)
-                      </span>
-                    </div>
-
-                    <div
-                      className="distribution-track"
-                      role="progressbar"
-                      aria-label={label}
-                      aria-valuenow={percentage}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                    >
-                      <div
-                        className={`distribution-fill distribution-${type}`}
-                        style={{
-                          width: `${percentage}%`,
-                        }}
-                      />
-                    </div>
+                    <span className="distribution-count">
+                      {count} ({percentage.toFixed(1)}%)
+                    </span>
                   </div>
-                );
-              },
-            )}
+
+                  <div
+                    className="distribution-track"
+                    role="progressbar"
+                    aria-label={label}
+                    aria-valuenow={percentage}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      className={`distribution-fill distribution-${type}`}
+                      style={{
+                        width: `${percentage}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -308,9 +275,7 @@ function AdminDashboard() {
 
         <section className="admin-status-overview">
           <div className="admin-section-header">
-            <h2 className="section-title">
-              Account Status
-            </h2>
+            <h2 className="section-title">Account Status</h2>
 
             <p className="section-description">
               Current status of all customer accounts.
@@ -318,28 +283,17 @@ function AdminDashboard() {
           </div>
 
           <div className="account-status-summary">
-            {accountStatuses.map(
-              ({ status, label, count }) => (
-                <div
-                  key={status}
-                  className="status-summary-item"
-                >
-                  <div className="status-summary-label">
-                    <span
-                      className={`status-indicator indicator-${status}`}
-                    />
+            {accountStatuses.map(({ status, label, count }) => (
+              <div key={status} className="status-summary-item">
+                <div className="status-summary-label">
+                  <span className={`status-indicator indicator-${status}`} />
 
-                    <span className="status-summary-name">
-                      {label}
-                    </span>
-                  </div>
-
-                  <span className="status-summary-count">
-                    {count}
-                  </span>
+                  <span className="status-summary-name">{label}</span>
                 </div>
-              ),
-            )}
+
+                <span className="status-summary-count">{count}</span>
+              </div>
+            ))}
           </div>
         </section>
       </div>
@@ -349,9 +303,7 @@ function AdminDashboard() {
       <section className="admin-customer-preview">
         <div className="admin-customer-preview-header">
           <div className="admin-customer-preview-heading">
-            <h2 className="section-title">
-              Customer Accounts
-            </h2>
+            <h2 className="section-title">Customer Accounts</h2>
 
             <p className="section-description">
               View and manage customer accounts.

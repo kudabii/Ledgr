@@ -7,10 +7,28 @@ import { getNavigation } from "../data/navigation";
 import Logo from "./Logo";
 import Loader from "./Loader";
 
+const ROLE_LABELS = {
+  admin: "Admin account",
+  individual: "Personal account",
+  business: "Business account",
+};
+
 function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
   const { user, logout, isLoggingOut } = useAuth();
 
   const navigation = getNavigation(user.role);
+
+  const displayName = user.name || "User";
+
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
+  const accountDescription =
+    user.email || ROLE_LABELS[user.role] || "Ledgr account";
 
   // HANDLE NAVIGATION
 
@@ -117,38 +135,59 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
       {/* SIDEBAR FOOTER */}
 
       <footer className="sidebar-footer">
-        <button
-          className={`btn sidebar-logout-button ${
-            isLoggingOut ? "btn-loading" : ""
-          }`}
-          type="button"
-          onClick={logout}
-          disabled={isLoggingOut}
-          aria-label={isLoggingOut ? "Logging out" : "Logout"}
-          title={
-            isCollapsed
-              ? isLoggingOut
-                ? "Logging out..."
-                : "Logout"
-              : undefined
-          }
-        >
-          {isLoggingOut ? (
-            <Loader
-              size={20}
-              className="sidebar-logout-loader"
-            />
-          ) : (
-            <LogOut
-              className="sidebar-logout-icon"
-              size={20}
-            />
-          )}
+        <div className="sidebar-user-profile">
+          <div
+            className="sidebar-user-avatar"
+            title={displayName}
+            aria-hidden="true"
+          >
+            {initials}
+          </div>
 
-          <span className="sidebar-logout-label">
-            {isLoggingOut ? "Logging out..." : "Logout"}
-          </span>
-        </button>
+          <div className="sidebar-user-details">
+            <span
+              className="sidebar-user-name"
+              title={displayName}
+            >
+              {displayName}
+            </span>
+
+            <span
+              className="sidebar-user-description"
+              title={accountDescription}
+            >
+              {accountDescription}
+            </span>
+          </div>
+
+          <button
+            className={`btn sidebar-logout-button ${
+              isLoggingOut ? "btn-loading" : ""
+            }`}
+            type="button"
+            onClick={logout}
+            disabled={isLoggingOut}
+            aria-label={
+              isLoggingOut ? "Logging out" : "Logout"
+            }
+            title={
+              isLoggingOut ? "Logging out..." : "Logout"
+            }
+          >
+            {isLoggingOut ? (
+              <Loader
+                size={20}
+                className="sidebar-logout-loader"
+              />
+            ) : (
+              <LogOut
+                className="sidebar-logout-icon"
+                size={20}
+                aria-hidden="true"
+              />
+            )}
+          </button>
+        </div>
       </footer>
     </aside>
   );

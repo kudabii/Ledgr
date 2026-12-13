@@ -1,21 +1,11 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import {
-  Eye,
-  EyeOff,
-  UserRound,
-  LockKeyhole,
-  ArrowRight,
-} from "lucide-react";
+import { Eye, EyeOff, UserRound, LockKeyhole, ArrowRight } from "lucide-react";
 
 import Loader from "./Loader";
 
-function AdminLogin() {
-  const {
-    loginAdmin,
-    getRememberedIdentifier,
-    isAuthenticating,
-  } = useAuth();
+function AdminLogin({ onForgotPassword }) {
+  const { loginAdmin, getRememberedIdentifier, isAuthenticating } = useAuth();
 
   const [username, setUsername] = useState(() =>
     getRememberedIdentifier("admin"),
@@ -40,11 +30,7 @@ function AdminLogin() {
 
     setError("");
 
-    const result = await loginAdmin(
-      username.trim(),
-      password,
-      rememberMe,
-    );
+    const result = await loginAdmin(username.trim(), password, rememberMe);
 
     if (!result.success) {
       setError(result.message);
@@ -65,17 +51,14 @@ function AdminLogin() {
         <h2 className="login-form-title">Admin Login</h2>
 
         <p className="login-form-description">
-          Enter your credentials to manage Ledgr.
+          Enter your credentials to access the admin dashboard.{" "}
         </p>
       </div>
 
       {/* USERNAME */}
 
       <div className="form-group">
-        <label
-          className="form-label"
-          htmlFor="admin-username"
-        >
+        <label className="form-label" htmlFor="admin-username">
           Username
         </label>
 
@@ -93,9 +76,7 @@ function AdminLogin() {
             type="text"
             placeholder="Enter username"
             value={username}
-            onChange={(event) =>
-              setUsername(event.target.value)
-            }
+            onChange={(event) => setUsername(event.target.value)}
             readOnly={usernameReadOnly}
             onFocus={() => setUsernameReadOnly(false)}
             autoComplete="off"
@@ -108,10 +89,7 @@ function AdminLogin() {
       {/* PASSWORD */}
 
       <div className="form-group">
-        <label
-          className="form-label"
-          htmlFor="admin-password"
-        >
+        <label className="form-label" htmlFor="admin-password">
           Password
         </label>
 
@@ -129,9 +107,7 @@ function AdminLogin() {
             type={showPassword ? "text" : "password"}
             placeholder="Enter password"
             value={password}
-            onChange={(event) =>
-              setPassword(event.target.value)
-            }
+            onChange={(event) => setPassword(event.target.value)}
             readOnly={passwordReadOnly}
             onFocus={() => setPasswordReadOnly(false)}
             autoComplete="off"
@@ -144,34 +120,21 @@ function AdminLogin() {
             type="button"
             disabled={isAuthenticating}
             onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={
-              showPassword
-                ? "Hide password"
-                : "Show password"
-            }
+            aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? (
-              <EyeOff
-                className="password-toggle-icon"
-                size={18}
-              />
+              <EyeOff className="password-toggle-icon" size={18} />
             ) : (
-              <Eye
-                className="password-toggle-icon"
-                size={18}
-              />
+              <Eye className="password-toggle-icon" size={18} />
             )}
           </button>
         </div>
       </div>
 
-      {/* REMEMBER ME */}
+      {/* REMEMBER ME AND PASSWORD RECOVERY */}
 
       <div className="login-options">
-        <label
-          className="remember-me-label"
-          htmlFor="admin-remember-me"
-        >
+        <label className="remember-me-label" htmlFor="admin-remember-me">
           <input
             className="remember-me-checkbox"
             id="admin-remember-me"
@@ -179,24 +142,26 @@ function AdminLogin() {
             type="checkbox"
             checked={rememberMe}
             disabled={isAuthenticating}
-            onChange={(event) =>
-              setRememberMe(event.target.checked)
-            }
+            onChange={(event) => setRememberMe(event.target.checked)}
           />
 
-          <span className="remember-me-text">
-            Remember me
-          </span>
+          <span className="remember-me-text">Remember me</span>
         </label>
+
+        <button
+          className="forgot-password-button"
+          type="button"
+          onClick={onForgotPassword}
+          disabled={isAuthenticating}
+        >
+          Forgot password?
+        </button>
       </div>
 
       {/* ERROR MESSAGE */}
 
       {error && (
-        <p
-          className="feedback-message feedback-error login-error"
-          role="alert"
-        >
+        <p className="feedback-message feedback-error login-error" role="alert">
           {error}
         </p>
       )}
@@ -218,9 +183,7 @@ function AdminLogin() {
           />
         ) : (
           <>
-            <span className="login-submit-label">
-              Log in
-            </span>
+            <span className="login-submit-label">Log in</span>
 
             <ArrowRight
               className="login-submit-icon"

@@ -7,6 +7,8 @@ import { getNavigation } from "../data/navigation";
 import Logo from "./Logo";
 import Loader from "./Loader";
 
+import "./Sidebar.css";
+
 const ROLE_LABELS = {
   admin: "Admin account",
   individual: "Personal account",
@@ -30,6 +32,16 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
   const accountDescription =
     user.email || ROLE_LABELS[user.role] || "Ledgr account";
 
+  // SEPARATE MAIN AND SECONDARY NAVIGATION
+
+  const mainNavigation = navigation.filter(
+    (item) => item.label.toLowerCase() !== "settings",
+  );
+
+  const secondaryNavigation = navigation.filter(
+    (item) => item.label.toLowerCase() === "settings",
+  );
+
   // HANDLE NAVIGATION
 
   function handleNavigation(event) {
@@ -41,11 +53,43 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
     onClose();
   }
 
+  // RENDER NAVIGATION LINK
+
+  function renderNavigationLink({ label, path, icon: Icon, end }) {
+    return (
+      <NavLink
+        key={path}
+        to={path}
+        end={end}
+        onClick={handleNavigation}
+        aria-label={label}
+        aria-disabled={isLoggingOut}
+        tabIndex={isLoggingOut ? -1 : undefined}
+        title={isCollapsed ? label : undefined}
+        className={({ isActive }) =>
+          `sidebar-link ${
+            isActive ? "sidebar-link-active" : ""
+          } ${isLoggingOut ? "sidebar-link-disabled" : ""}`
+        }
+      >
+        <Icon
+          className="sidebar-link-icon"
+          size={20}
+          aria-hidden="true"
+        />
+
+        <span className="sidebar-link-label">{label}</span>
+      </NavLink>
+    );
+  }
+
   return (
     <aside
-      className={`sidebar ${isOpen ? "sidebar-open" : ""} ${
-        isCollapsed ? "sidebar-collapsed" : ""
-      } ${isLoggingOut ? "sidebar-processing" : ""}`}
+      className={`sidebar sidebar-floating ${
+        isOpen ? "sidebar-open" : ""
+      } ${isCollapsed ? "sidebar-collapsed" : ""} ${
+        isLoggingOut ? "sidebar-processing" : ""
+      }`}
       aria-busy={isLoggingOut}
     >
       {/* SIDEBAR HEADER */}
@@ -97,44 +141,55 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
         </button>
       </header>
 
-      {/* NAVIGATION */}
+      {/* MAIN NAVIGATION PILL */}
 
       <nav
         className="sidebar-navigation"
         aria-label="Dashboard navigation"
       >
-        {navigation.map(({ label, path, icon: Icon, end }) => (
-          <NavLink
-            key={path}
-            to={path}
-            end={end}
-            onClick={handleNavigation}
-            aria-label={label}
-            aria-disabled={isLoggingOut}
-            tabIndex={isLoggingOut ? -1 : undefined}
-            title={isCollapsed ? label : undefined}
-            className={({ isActive }) =>
-              `sidebar-link ${
-                isActive ? "sidebar-link-active" : ""
-              } ${isLoggingOut ? "sidebar-link-disabled" : ""}`
-            }
-          >
-            <Icon
-              className="sidebar-link-icon"
-              size={20}
-              aria-hidden="true"
-            />
-
-            <span className="sidebar-link-label">
-              {label}
-            </span>
-          </NavLink>
-        ))}
+        {mainNavigation.map(renderNavigationLink)}
       </nav>
 
       {/* SIDEBAR FOOTER */}
 
       <footer className="sidebar-footer">
+        <nav
+          className="sidebar-secondary-navigation"
+          aria-label="Account navigation"
+        >
+          {secondaryNavigation.map(renderNavigationLink)}
+
+          <button
+            className={`sidebar-link sidebar-logout-button ${
+              isLoggingOut ? "btn-loading" : ""
+            }`}
+            type="button"
+            onClick={logout}
+            disabled={isLoggingOut}
+            aria-label={isLoggingOut ? "Logging out" : "Logout"}
+            title={isLoggingOut ? "Logging out..." : "Logout"}
+          >
+            {isLoggingOut ? (
+              <Loader
+                size={20}
+                className="sidebar-logout-loader"
+              />
+            ) : (
+              <LogOut
+                className="sidebar-logout-icon"
+                size={20}
+                aria-hidden="true"
+              />
+            )}
+
+            <span className="sidebar-link-label">
+              {isLoggingOut ? "Logging out..." : "Logout"}
+            </span>
+          </button>
+        </nav>
+
+        {/* USER PROFILE */}
+
         <div className="sidebar-user-profile">
           <div
             className="sidebar-user-avatar"
@@ -159,34 +214,6 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
               {accountDescription}
             </span>
           </div>
-
-          <button
-            className={`btn sidebar-logout-button ${
-              isLoggingOut ? "btn-loading" : ""
-            }`}
-            type="button"
-            onClick={logout}
-            disabled={isLoggingOut}
-            aria-label={
-              isLoggingOut ? "Logging out" : "Logout"
-            }
-            title={
-              isLoggingOut ? "Logging out..." : "Logout"
-            }
-          >
-            {isLoggingOut ? (
-              <Loader
-                size={20}
-                className="sidebar-logout-loader"
-              />
-            ) : (
-              <LogOut
-                className="sidebar-logout-icon"
-                size={20}
-                aria-hidden="true"
-              />
-            )}
-          </button>
         </div>
       </footer>
     </aside>

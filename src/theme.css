@@ -1,0 +1,88 @@
+/* ========================================
+   LEDGR — OFFICIAL DESIGN SYSTEM
+======================================== */
+
+:root {
+  /* BRAND COLOURS */
+
+  --color-primary: #16451d;
+  --color-primary-hover: #103516;
+  --color-accent: #b4ec79;
+  --color-accent-hover: #a5df69;
+  --color-secondary: #52664d;
+
+  /* SURFACES */
+
+  --color-background: #f1f1f1;
+  --color-surface: #ffffff;
+  --color-white: #ffffff;
+  --color-border: #e5e5e5;
+  --color-border-dark: #d1d5d1;
+
+  /* TYPOGRAPHY */
+
+  --color-text: #141414;
+  --color-muted: #737373;
+
+  /* FEEDBACK */
+
+  --color-success: #16794b;
+  --color-error: #b42336;
+  --color-warning: #92500e;
+
+  /* BORDER RADIUS */
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* EXISTING STYLE COMPATIBILITY */
+
+  --glass-canvas: var(--color-background);
+  --glass-surface: var(--color-surface);
+  --glass-dark: var(--color-primary);
+  --glass-solid: #ffffff;
+  --glass-floating: #ffffff;
+  --glass-field: #f3f4f3;
+  --glass-hover: #edf3e9;
+  --glass-field-hover: #eaf0e7;
+  --glass-pressed: #dcebd5;
+  --glass-focus: var(--color-primary);
+  --glass-control: #eef3eb;
+  --glass-border: var(--color-border);
+  --glass-shadow: none;
+  --glass-floating-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+/* ========================================
+   LEDGR — BRAND IDENTITY
+======================================== */
+
+.ledgr-logo {
+  color: var(--color-primary);
+  gap: 4px;
+}
+
+.ledgr-logo .ledgr-logo-symbol,
+.ledgr-logo .ledgr-logo-mark {
+  fill: currentColor;
+  color: inherit;
+}
+
+.ledgr-logo .ledgr-logo-wordmark {
+  color: inherit;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1.2px;
+}
+
+.ledgr-logo.ledgr-logo-inverted {
+  color: var(--color-white);
+}

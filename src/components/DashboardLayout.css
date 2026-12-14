@@ -1,0 +1,212 @@
+/* ========================================
+   LEDGR — GLOBAL DASHBOARD LAYOUT
+======================================== */
+
+.dashboard-layout.dashboard-layout-rebrand {
+  --dashboard-header-height: 76px;
+
+  min-height: 100dvh;
+  background: var(--color-background);
+  padding-top: var(--dashboard-header-height);
+}
+
+/* GLOBAL HEADER */
+
+.dashboard-layout .dashboard-global-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 95;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  height: var(--dashboard-header-height);
+  padding: 0 28px;
+
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+/* BRAND */
+
+.dashboard-global-brand {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--color-primary);
+}
+
+/* HEADER ACTIONS */
+
+.dashboard-global-actions,
+.dashboard-global-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dashboard-global-header .header-notification-button,
+.dashboard-global-header .header-profile-button {
+  display: flex;
+  align-items: center;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.dashboard-global-header .header-notification-button:hover,
+.dashboard-global-header .header-profile-button:hover {
+  background: var(--glass-hover);
+}
+
+/* HEADER BUTTONS */
+
+.dashboard-desktop-toggle,
+.dashboard-global-menu-button {
+  display: grid;
+  place-items: center;
+
+  width: 40px;
+  height: 40px;
+  padding: 0;
+
+  background: transparent;
+  color: var(--color-primary);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+
+  transition: background 180ms ease;
+}
+
+.dashboard-desktop-toggle:hover,
+.dashboard-global-menu-button:hover {
+  background: var(--glass-hover);
+}
+
+.dashboard-global-menu-button,
+.dashboard-global-divider {
+  display: none;
+}
+
+/* MAIN CONTENT */
+
+.dashboard-layout.dashboard-layout-rebrand .dashboard-main {
+  min-height: calc(100dvh - var(--dashboard-header-height));
+  background: var(--color-background);
+}
+
+.dashboard-layout.dashboard-layout-rebrand .dashboard-content {
+  background: var(--color-background);
+}
+
+/* HIDE DUPLICATE PAGE HEADER ACTIONS */
+
+.dashboard-layout-rebrand .dashboard-content .dashboard-header
+  :is(.notification-dropdown, .profile-dropdown) {
+  display: none;
+}
+
+/* ========================================
+   DESKTOP SIDEBAR POSITION
+======================================== */
+
+@media (min-width: 769px) {
+  .dashboard-layout.dashboard-layout-rebrand
+    .sidebar.sidebar-floating {
+    top: var(--dashboard-header-height);
+    bottom: 0;
+
+    height: calc(100dvh - var(--dashboard-header-height));
+    padding-top: 12px;
+    padding-bottom: 24px;
+  }
+
+  /* LOGO NOW LIVES IN GLOBAL HEADER */
+
+  .dashboard-layout.dashboard-layout-rebrand
+    .sidebar-floating .sidebar-header {
+    display: none;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+    .sidebar-floating.sidebar-collapsed {
+    --sidebar-icon-size: clamp(36px, 5.8dvh, 48px);
+    --sidebar-icon-gap: clamp(4px, 0.8dvh, 8px);
+  }
+}
+
+/* ========================================
+   MOBILE HEADER
+======================================== */
+
+@media (max-width: 768px) {
+  .dashboard-layout.dashboard-layout-rebrand {
+    --dashboard-header-height: 64px;
+  }
+
+  .dashboard-layout .dashboard-global-header {
+    padding: 0 16px;
+  }
+
+  .dashboard-global-brand {
+    gap: 0;
+  }
+
+  .dashboard-global-actions,
+  .dashboard-global-account-actions {
+    gap: 10px;
+  }
+
+  .dashboard-desktop-toggle {
+    display: none;
+  }
+
+  .dashboard-global-menu-button {
+    display: grid;
+  }
+
+  .dashboard-global-divider {
+    display: block;
+    width: 1px;
+    height: 24px;
+    background: var(--color-border);
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+    .sidebar.sidebar-floating {
+    top: 0;
+    height: 100dvh;
+  }
+}
+
+/* DESKTOP SIDEBAR TOGGLE POSITION */
+
+@media (min-width: 769px) {
+  .dashboard-layout .dashboard-desktop-toggle {
+    display: grid;
+    position: fixed;
+    top: calc(var(--dashboard-header-height) + 4px);
+    left: 28px;
+
+    width: 40px;
+    height: 40px;
+
+    background: transparent;
+    color: var(--color-primary);
+    border-radius: 50%;
+  }
+
+  .dashboard-layout .dashboard-desktop-toggle:hover {
+    background: var(--color-accent);
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+    .sidebar.sidebar-floating {
+    padding-top: 56px;
+  }
+}

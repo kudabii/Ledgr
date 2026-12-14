@@ -1,6 +1,3 @@
-import ProfileDropdown from "./ProfileDropdown";
-import NotificationDropdown from "./NotificationDropdown";
-
 function DashboardHeader({ title, description }) {
   return (
     <header className="dashboard-header">
@@ -14,11 +11,6 @@ function DashboardHeader({ title, description }) {
             {description}
           </p>
         )}
-      </div>
-
-      <div className="dashboard-header-actions">
-        <NotificationDropdown />
-        <ProfileDropdown />
       </div>
     </header>
   );

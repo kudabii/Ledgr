@@ -102,7 +102,7 @@ function CustomerDashboard() {
               account={account}
               selectedBeneficiary={selectedBeneficiary}
               onBeneficiaryHandled={handleBeneficiaryHandled}
-            />
+            /> 
           </div>
 
           <div className="dashboard-transfer-section">

@@ -1,4 +1,4 @@
-function Logo({ variant = "full", size = 44, inverted = false }) {
+function Logo({ variant = "full", size = 32, inverted = false }) {
   return (
     <div
       className={`ledgr-logo ledgr-logo-${variant} ${

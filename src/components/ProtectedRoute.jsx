@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext";
 function ProtectedRoute({ children, allowedRoles, redirectTo }) {
   const { user, isAuthenticated } = useAuth();
 
+  console.log("ProtectedRoute:", user?.role, allowedRoles);
+
   if (!isAuthenticated) {
     return <Navigate to={redirectTo} replace />;
   }

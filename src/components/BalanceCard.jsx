@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import BankingOperations from "./BankingOperations";
-
+import "./BalanceCard.css";
 function BalanceCard({
   account,
   selectedBeneficiary,

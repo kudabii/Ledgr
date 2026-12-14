@@ -4,7 +4,7 @@ import {
   useLocation,
   matchPath,
 } from "react-router-dom";
-import { Menu } from "lucide-react";
+import { Menu, PanelLeft } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 
@@ -26,6 +26,8 @@ import SettingsPageSkeleton from "./SettingsPageSkeleton";
 import ChangePasswordPageSkeleton from "./ChangePasswordPageSkeleton";
 import StatementsPageSkeleton from "./StatementsPageSkeleton";
 import TransactionPinPageSkeleton from "./TransactionPinPageSkeleton";
+
+import "./DashboardLayout.css";
 
 const SIDEBAR_KEY = "ledgr-sidebar-collapsed";
 
@@ -157,7 +159,7 @@ function DashboardLayout() {
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] =
     useState(
-      () => localStorage.getItem(SIDEBAR_KEY) === "true",
+      () => localStorage.getItem(SIDEBAR_KEY) !== "false",
     );
 
   // OPEN MOBILE SIDEBAR
@@ -187,12 +189,58 @@ function DashboardLayout() {
 
   return (
     <div
-      className={`dashboard-layout ${
+      className={`dashboard-layout dashboard-layout-rebrand ${
         isSidebarCollapsed
           ? "dashboard-layout-collapsed"
           : ""
       }`}
     >
+      {/* GLOBAL DASHBOARD HEADER */}
+
+      <header className="dashboard-global-header">
+        <div className="dashboard-global-brand">
+          <Logo size={30} />
+
+          <button
+            className="dashboard-desktop-toggle"
+            type="button"
+            onClick={handleToggleSidebar}
+            aria-label={
+              isSidebarCollapsed
+                ? "Expand sidebar"
+                : "Collapse sidebar"
+            }
+            aria-expanded={!isSidebarCollapsed}
+          >
+            <PanelLeft size={20} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="dashboard-global-actions">
+          <div className="dashboard-global-account-actions">
+            <NotificationDropdown />
+            <ProfileDropdown />
+          </div>
+
+          <span
+            className="dashboard-global-divider"
+            aria-hidden="true"
+          />
+
+          <button
+            className="dashboard-global-menu-button"
+            type="button"
+            onClick={handleOpenSidebar}
+            aria-label="Open navigation menu"
+            aria-expanded={isSidebarOpen}
+          >
+            <Menu size={24} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      {/* SIDEBAR */}
+
       <Sidebar
         isOpen={isSidebarOpen}
         isCollapsed={isSidebarCollapsed}
@@ -209,42 +257,9 @@ function DashboardLayout() {
         />
       )}
 
+      {/* DASHBOARD MAIN */}
+
       <div className="dashboard-main">
-        {/* MOBILE NAVIGATION HEADER */}
-
-        <header className="dashboard-mobile-header">
-          <div className="dashboard-mobile-brand">
-            <Logo size={32} />
-          </div>
-
-          <div className="dashboard-mobile-actions">
-            <div className="dashboard-mobile-account-actions">
-              <NotificationDropdown />
-              <ProfileDropdown />
-            </div>
-
-            <span
-              className="dashboard-mobile-divider"
-              aria-hidden="true"
-            />
-
-            <button
-              className="sidebar-menu-button"
-              type="button"
-              onClick={handleOpenSidebar}
-              aria-label="Open navigation menu"
-              aria-expanded={isSidebarOpen}
-            >
-              <Menu
-                className="sidebar-menu-icon"
-                size={24}
-              />
-            </button>
-          </div>
-        </header>
-
-        {/* DASHBOARD PAGE CONTENT */}
-
         <div className="dashboard-content">
           <DashboardPageContent
             key={location.pathname}

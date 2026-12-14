@@ -12,6 +12,8 @@ import Sidebar from "./Sidebar";
 import Logo from "./Logo";
 import Loader from "./Loader";
 import DashboardHeader from "./DashboardHeader";
+import NotificationDropdown from "./NotificationDropdown";
+import ProfileDropdown from "./ProfileDropdown";
 
 import TableSkeleton from "./TableSkeleton";
 import AdminDashboardSkeleton from "./AdminDashboardSkeleton";
@@ -208,22 +210,40 @@ function DashboardLayout() {
       )}
 
       <div className="dashboard-main">
-        <header className="dashboard-mobile-header">
-          <Logo size={32} />
+        {/* MOBILE NAVIGATION HEADER */}
 
-          <button
-            className="sidebar-menu-button"
-            type="button"
-            onClick={handleOpenSidebar}
-            aria-label="Open navigation menu"
-            aria-expanded={isSidebarOpen}
-          >
-            <Menu
-              className="sidebar-menu-icon"
-              size={24}
+        <header className="dashboard-mobile-header">
+          <div className="dashboard-mobile-brand">
+            <Logo size={32} />
+          </div>
+
+          <div className="dashboard-mobile-actions">
+            <div className="dashboard-mobile-account-actions">
+              <NotificationDropdown />
+              <ProfileDropdown />
+            </div>
+
+            <span
+              className="dashboard-mobile-divider"
+              aria-hidden="true"
             />
-          </button>
+
+            <button
+              className="sidebar-menu-button"
+              type="button"
+              onClick={handleOpenSidebar}
+              aria-label="Open navigation menu"
+              aria-expanded={isSidebarOpen}
+            >
+              <Menu
+                className="sidebar-menu-icon"
+                size={24}
+              />
+            </button>
+          </div>
         </header>
+
+        {/* DASHBOARD PAGE CONTENT */}
 
         <div className="dashboard-content">
           <DashboardPageContent

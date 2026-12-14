@@ -20,6 +20,7 @@ import { useNotifications } from "../context/NotificationsContext";
 import useDebounce from "../hooks/useDebounce";
 import DashboardHeader from "./DashboardHeader";
 import Loader from "./Loader";
+import "./NotificationsPage.css";
 
 const NOTIFICATIONS_PER_PAGE = 10;
 

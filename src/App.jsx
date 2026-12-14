@@ -14,6 +14,7 @@ import ProfilePage from "./components/ProfilePage";
 import SettingsPage from "./components/SettingsPage";
 import ChangePasswordPage from "./components/ChangePasswordPage";
 import TransactionPinPage from "./components/TransactionPinPage";
+import InvoicesPage from "./components/InvoicesPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
 import ScrollToTop from "./components/ScrollToTop";
@@ -149,6 +150,20 @@ function App() {
           <Route
             path="transaction-pin"
             element={<TransactionPinPage />}
+          />
+
+          {/* BUSINESS-ONLY ROUTES */}
+
+          <Route
+            path="invoices"
+            element={
+              <ProtectedRoute
+                allowedRoles={["business"]}
+                redirectTo="/dashboard"
+              >
+                <InvoicesPage />
+              </ProtectedRoute>
+            }
           />
         </Route>
 

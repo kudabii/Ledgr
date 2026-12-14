@@ -1,0 +1,134 @@
+/* NOTIFICATIONS PAGE */
+
+.dashboard-content .notifications-page {
+  width: 100%;
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 24px 32px 40px;
+}
+
+.notifications-page .notifications-page-heading {
+  margin: 24px 0;
+}
+
+.notifications-page .notifications-page-title {
+  font-size: 24px;
+  letter-spacing: -0.5px;
+}
+
+/* HISTORY CONTAINER */
+
+.notifications-page .notifications-history {
+  background: #e8edef;
+  border: 1px solid rgba(52, 79, 98, 0.12);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.notifications-page .notifications-toolbar {
+  padding: 18px 24px;
+}
+
+/* NOTIFICATION ROWS */
+
+.notifications-page .notifications-history .notifications-history-item {
+  min-height: 88px;
+  padding: 18px 24px;
+  background: transparent;
+  border-bottom: 1px solid rgba(52, 79, 98, 0.1);
+}
+
+.notifications-page .notifications-history .notification-unread {
+  background: #dce5e9;
+}
+
+.notifications-page .notifications-history .notifications-history-item:hover {
+  background: #d0dde3;
+}
+
+.notifications-page .notifications-history-item .notification-item-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 10px;
+  background: #cddbe2;
+  color: #344f62;
+}
+
+.notifications-page .notifications-history-item .notification-item-title {
+  font-weight: 500;
+}
+
+.notifications-page .notification-unread .notification-item-title {
+  font-weight: 600;
+}
+
+/* TIMESTAMPS */
+
+.notifications-page .notifications-item-meta {
+  align-items: center;
+  gap: 12px;
+}
+
+.notifications-page .notification-unread-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+
+/* SEARCH INPUT */
+
+.notifications-page .notifications-search-wrapper .notifications-search-input {
+  background: #d5dfe4;
+  border: none;
+  box-shadow: none;
+  transition: background 0.2s ease;
+}
+
+.notifications-page .notifications-search-wrapper .notifications-search-input:focus {
+  background: #c4d3db;
+  outline: none;
+  box-shadow: none;
+}
+
+.notifications-page .notifications-search-input:focus-visible {
+  background: #b9ccd6;
+}
+
+/* RESPONSIVE DESIGN */
+
+@container (max-width: 760px) {
+  .dashboard-content .notifications-page {
+    padding: 20px 18px 32px;
+  }
+
+  .notifications-page .notifications-history .notifications-history-item {
+    padding: 16px;
+  }
+
+  .notifications-page .notifications-history-item .notification-item-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@container (max-width: 480px) {
+  .dashboard-content .notifications-page {
+    padding: 16px 12px 28px;
+  }
+
+  .notifications-page .notifications-page-title {
+    font-size: 21px;
+  }
+
+  .notifications-page .notifications-toolbar {
+    padding: 14px;
+  }
+
+  .notifications-page .notification-item-message {
+    font-size: 12px;
+  }
+}

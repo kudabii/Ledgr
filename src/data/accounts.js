@@ -51,7 +51,7 @@ const sampleAccounts = [
   },
   {
     accountNumber: "1000000006",
-    name: "Engr. Ashraff Ibrahim",
+    name: "Ashraff Ibrahim",
     type: "individual",
     password: "ashraff123",
     balance: 4500000,
@@ -61,7 +61,7 @@ const sampleAccounts = [
   },
   {
     accountNumber: "1000000007",
-    name: "Engr. Ayuba Ibrahim",
+    name: "Ibrahim Ayuba",
     type: "individual",
     password: "ayuba123",
     balance: 6200000,

@@ -4,6 +4,7 @@ import { useAccounts } from "../context/AccountsContext";
 import RecentTransactions from "./RecentTransactions";
 import BalanceCard from "./BalanceCard";
 import QuickTransfer from "./QuickTransfer";
+import BusinessOperations from "./BusinessOperations";
 import { ShieldAlert } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
 
@@ -112,37 +113,7 @@ function CustomerDashboard() {
           </div>
         </section>
 
-        {isBusiness && (
-          <section className="business-operations">
-            <h2 className="section-title">Business Operations</h2>
-
-            <div className="business-actions">
-              <button
-                className="btn business-action"
-                type="button"
-                disabled={isRestricted}
-              >
-                Bulk Payments
-              </button>
-
-              <button
-                className="btn business-action"
-                type="button"
-                disabled={isRestricted}
-              >
-                Invoices
-              </button>
-
-              <button
-                className="btn business-action"
-                type="button"
-                disabled={isRestricted}
-              >
-                Cash Flow Analytics
-              </button>
-            </div>
-          </section>
-        )}
+        {isBusiness && <BusinessOperations account={account} />}
 
         <section className="dashboard-activity-section">
           <RecentTransactions transactions={account.transactions} />

@@ -1,0 +1,348 @@
+.invoice-details .invoice-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 4px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.invoice-details .invoice-back-button:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+/* ========================================
+   SIDEBAR SPACING REFINEMENTS
+======================================== */
+
+@media (min-width: 769px) {
+  .dashboard-layout .sidebar.sidebar-collapsed .sidebar-header {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+  }
+
+  .dashboard-layout .sidebar.sidebar-collapsed .sidebar-navigation {
+    gap: 6px;
+    padding-top: 0;
+    padding-bottom: 16px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .dashboard-layout .sidebar.sidebar-collapsed .sidebar-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 16px;
+    gap: 12px;
+  }
+}
+
+/* ========================================
+   BALANCE CARD — LIGHT FROSTED GLASS
+======================================== */
+
+.customer-dashboard .dashboard-overview section.balance-overview .balance-card {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  padding: 1.5rem 1.75rem 1.5rem;
+  overflow: hidden;
+  color: hsl(204 35% 20%);
+
+  background: linear-gradient(
+    115deg,
+    rgba(248, 249, 247, 0.72) 0%,
+    rgba(221, 231, 233, 0.82) 55%,
+    rgba(183, 207, 216, 0.85) 100%
+  );
+
+  border: 1px solid hsl(0 0% 100% / 0.85);
+  border-radius: 1.25rem;
+
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.9),
+    0 12px 32px hsl(205 30% 25% / 0.14);
+
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  /* CARD HEADER */
+
+  & .balance-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 0.5rem;
+  }
+
+  & .balance-visibility {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  & .balance-label {
+    margin: 0;
+    color: hsl(204 35% 20%);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* VISIBILITY AND COPY BUTTONS */
+
+  & .balance-toggle,
+  & .copy-account-button {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: hsl(204 35% 20%);
+    background: transparent;
+    border: 0;
+    border-radius: 0.5rem;
+  }
+
+  & .balance-toggle:hover,
+  & .copy-account-button:hover {
+    background: hsl(204 30% 30% / 0.1);
+    color: hsl(204 35% 20%);
+  }
+
+  & .balance-toggle:focus-visible,
+  & .copy-account-button:focus-visible {
+    outline: 2px solid hsl(204 35% 30%);
+    outline-offset: 2px;
+  }
+
+  /* WALLET ICON */
+
+  & .balance-wallet {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: hsl(204 35% 25%);
+    background: hsl(0 0% 100% / 0.45);
+    border: 1px solid hsl(0 0% 100% / 0.8);
+    border-radius: 0.75rem;
+  }
+
+  /* BALANCE AMOUNT */
+
+  & .balance-amount {
+    margin: 0;
+    color: hsl(204 35% 20%);
+    font-size: clamp(1.75rem, 8cqi, 3rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  /* HORIZONTAL DIVIDER */
+
+  & .balance-card-divider {
+    height: 1px;
+    margin: 1.25rem 0 1rem;
+    background: hsl(204 30% 30% / 0.18);
+  }
+
+  /* ACCOUNT INFORMATION */
+
+  & .balance-card-footer {
+    display: flex;
+    margin: 0;
+    padding: 0;
+  }
+
+  & .account-number-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+    background: hsl(0 0% 100% / 0.4);
+    border: 1px solid hsl(0 0% 100% / 0.8);
+    border-radius: 0.75rem;
+  }
+
+  & .balance-bank-icon {
+    color: hsl(204 35% 20%);
+    flex-shrink: 0;
+  }
+
+  & .balance-account-divider {
+    width: 1px;
+    height: 1.25rem;
+    flex-shrink: 0;
+    background: hsl(204 30% 30% / 0.18);
+  }
+
+  & .balance-account-label {
+    color: hsl(204 35% 20%);
+    font-size: 0.8125rem;
+  }
+
+  & .balance-account-number {
+    color: hsl(204 35% 20%);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
+
+  /* COPY FEEDBACK */
+
+  & .copy-feedback {
+    position: absolute;
+    right: 1.75rem;
+    bottom: 0.375rem;
+    left: 1.75rem;
+    color: hsl(204 35% 20%);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  /* RESPONSIVE DESIGN */
+
+  @container (max-width: 360px) {
+    & .account-number-wrapper {
+      width: 100%;
+      gap: 0.5rem;
+    }
+
+    & .balance-account-divider {
+      display: none;
+    }
+
+    & .balance-account-label {
+      flex: 1;
+    }
+
+    & .balance-account-number {
+      order: 1;
+    }
+
+    & .copy-account-button {
+      order: 2;
+      margin-left: auto;
+    }
+  }
+
+  @media (max-width: 480px) {
+    padding: 1.125rem 1.25rem 1.5rem;
+
+    & .copy-feedback {
+      right: 1.25rem;
+      left: 1.25rem;
+    }
+  }
+}
+
+/* ========================================
+   MOBILE BALANCE — BORDERLESS LAYOUT
+======================================== */
+
+@media (max-width: 768px) {
+  .customer-dashboard .dashboard-overview section.balance-overview .balance-card {
+    padding: 24px 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    text-align: center;
+
+    & .balance-card-header {
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    & .balance-visibility {
+      justify-content: center;
+    }
+
+    & .balance-wallet {
+      display: none;
+    }
+
+    & .balance-amount {
+      font-size: clamp(28px, 8vw, 38px);
+      font-weight: 600;
+      text-align: center;
+      margin: 0 0 16px;
+    }
+
+    & .balance-card-divider {
+      display: none;
+    }
+
+    & .balance-card-footer {
+      justify-content: center;
+    }
+
+    & .account-number-wrapper {
+      justify-content: center;
+      width: fit-content;
+      gap: 8px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    & .balance-account-divider {
+      display: none;
+    }
+
+    & .copy-account-button {
+      margin-left: 0;
+    }
+
+    & .copy-feedback {
+      text-align: center;
+      bottom: 4px;
+    }
+  }
+}
+
+/* MOBILE DASHBOARD — COMPACT BALANCE SECTION */
+
+@media (max-width: 768px) {
+  .customer-dashboard .dashboard-header {
+    display: none;
+  }
+
+  .customer-dashboard .customer-dashboard-content {
+    padding-top: 0;
+    gap: 16px;
+  }
+
+  .customer-dashboard .dashboard-overview {
+    margin-top: 0;
+  }
+
+  .customer-dashboard .dashboard-overview section.balance-overview .balance-card {
+    padding: 12px 0 18px;
+  }
+}

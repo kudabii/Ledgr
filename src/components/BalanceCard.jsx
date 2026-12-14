@@ -1,4 +1,11 @@
-import { Eye, EyeOff, Copy, Check } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Copy,
+  Check,
+  Wallet,
+  Landmark,
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import BankingOperations from "./BankingOperations";
 
@@ -39,56 +46,88 @@ function BalanceCard({
   }
 
   return (
-    <section className="balance-card">
-      <div className="balance-card-header">
-        <p className="balance-label">Available balance</p>
+    <section className="balance-overview">
+      <div className="balance-card">
+        <div className="balance-card-header">
+          <div className="balance-visibility">
+            <p className="balance-label">Available balance</p>
 
-        <button
-          className="balance-toggle"
-          type="button"
-          onClick={() => setShowBalance((prev) => !prev)}
-          aria-label={showBalance ? "Hide balance" : "Show balance"}
-        >
-          {showBalance ? (
-            <Eye className="balance-toggle-icon" size={18} />
-          ) : (
-            <EyeOff className="balance-toggle-icon" size={18} />
-          )}
-        </button>
-      </div>
+            <button
+              className="balance-toggle"
+              type="button"
+              onClick={() => setShowBalance((prev) => !prev)}
+              aria-label={showBalance ? "Hide balance" : "Show balance"}
+            >
+              {showBalance ? (
+                <Eye className="balance-toggle-icon" size={18} />
+              ) : (
+                <EyeOff className="balance-toggle-icon" size={18} />
+              )}
+            </button>
+          </div>
 
-      <h2 className="balance-amount">
-        {showBalance ? formattedBalance : "₦ ••••••••"}
-      </h2>
-
-      <div className="balance-card-footer">
-        <div className="account-number-wrapper">
-          <span className="balance-account-number">
-            {account.accountNumber}
-          </span>
-
-          <button
-            className="copy-account-button"
-            type="button"
-            onClick={handleCopy}
-            aria-label="Copy account number"
-          >
-            {copyStatus === "copied" ? (
-              <Check className="copy-account-icon" size={14} />
-            ) : (
-              <Copy className="copy-account-icon" size={14} />
-            )}
-          </button>
+          <div className="balance-wallet">
+            <Wallet size={22} aria-hidden="true" />
+          </div>
         </div>
-      </div>
 
-      {copyStatus && (
-        <span className="copy-feedback" role="status">
-          {copyStatus === "copied"
-            ? "Copied!"
-            : "Unable to copy account number"}
-        </span>
-      )}
+        <h2 className="balance-amount">
+          {showBalance ? formattedBalance : "₦ ••••••••"}
+        </h2>
+
+        {/* BALANCE DIVIDER */}
+
+        <div
+          className="balance-card-divider"
+          aria-hidden="true"
+        />
+
+        {/* ACCOUNT INFORMATION */}
+
+        <div className="balance-card-footer">
+          <div className="account-number-wrapper">
+            <Landmark
+              className="balance-bank-icon"
+              size={19}
+              aria-hidden="true"
+            />
+
+            <span
+              className="balance-account-divider"
+              aria-hidden="true"
+            />
+
+            <span className="balance-account-label">
+              Account number
+            </span>
+
+            <span className="balance-account-number">
+              {account.accountNumber}
+            </span>
+
+            <button
+              className="copy-account-button"
+              type="button"
+              onClick={handleCopy}
+              aria-label="Copy account number"
+            >
+              {copyStatus === "copied" ? (
+                <Check className="copy-account-icon" size={14} />
+              ) : (
+                <Copy className="copy-account-icon" size={14} />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {copyStatus && (
+          <span className="copy-feedback" role="status">
+            {copyStatus === "copied"
+              ? "Copied!"
+              : "Unable to copy account number"}
+          </span>
+        )}
+      </div>
 
       <div className="balance-card-actions">
         <BankingOperations

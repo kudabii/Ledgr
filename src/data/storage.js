@@ -2,6 +2,19 @@ import sampleAccounts from "./accounts";
 
 const STORAGE_KEY = "ledgr-accounts";
 
+// ACCOUNT NAME CORRECTIONS
+
+const nameCorrections = {
+  "1000000006": {
+    oldNames: ["Ashraff Ibrahim"],
+    newName: "Ashraff Ibrahim",
+  },
+  "1000000007": {
+    oldNames: ["Ibrahim Ayuba", "Ayuba Ibrahim"],
+    newName: "Ayuba Ibrahim",
+  },
+};
+
 // LOAD ACCOUNTS
 
 export function loadAccounts() {
@@ -10,11 +23,41 @@ export function loadAccounts() {
   if (saved) {
     const existingAccounts = JSON.parse(saved);
 
+    // CORRECT EXISTING ACCOUNT NAMES
+
+    let namesUpdated = false;
+
+    const correctedAccounts = existingAccounts.map((account) => {
+      const correction = nameCorrections[account.accountNumber];
+
+      if (!correction) {
+        return account;
+      }
+
+      const nameWithoutTitle = account.name
+        .replace(/^Engr\.?\s+/i, "")
+        .trim();
+
+      if (
+        correction.oldNames.includes(nameWithoutTitle) &&
+        account.name !== correction.newName
+      ) {
+        namesUpdated = true;
+
+        return {
+          ...account,
+          name: correction.newName,
+        };
+      }
+
+      return account;
+    });
+
     // FIND NEW ACCOUNTS
 
     const newAccounts = sampleAccounts.filter(
       (sampleAccount) =>
-        !existingAccounts.some(
+        !correctedAccounts.some(
           (account) =>
             account.accountNumber === sampleAccount.accountNumber
         )
@@ -23,11 +66,11 @@ export function loadAccounts() {
     // MERGE EXISTING AND NEW ACCOUNTS
 
     const updatedAccounts = [
-      ...existingAccounts,
+      ...correctedAccounts,
       ...newAccounts,
     ];
 
-    if (newAccounts.length > 0) {
+    if (newAccounts.length > 0 || namesUpdated) {
       saveAccounts(updatedAccounts);
     }
 

@@ -1,0 +1,192 @@
+
+/* ========================================
+   BUSINESS OPERATIONS
+======================================== */
+
+.business-operations {
+  container-type: inline-size;
+  container-name: business-operations;
+  min-width: 0;
+  padding: 20px;
+}
+
+.business-operations .section-title {
+  margin: 0 0 18px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.business-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+/* ACTION CARD */
+
+.business-actions .business-action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  min-height: 150px;
+  padding: 18px;
+  border: none;
+  border-radius: 12px;
+  background: hsl(200, 21%, 89%);  
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(52, 79, 98, 0.08);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* ACTION ICON */
+
+.business-action-icon-wrapper {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #dce5e9;
+  color: #344f62;
+}
+
+.business-action-icon {
+  stroke-width: 1.8;
+}
+
+/* ACTION CONTENT */
+
+.business-action-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.business-action-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.business-action-description {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.business-action-arrow {
+  position: absolute;
+  top: 22px;
+  right: 16px;
+  color: var(--color-muted);
+  transition: transform 0.2s ease;
+}
+
+/* INTERACTION STATES */
+
+.business-actions .business-action:not(:disabled):hover {
+  background: hsl(201, 26%, 85%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(52, 79, 98, 0.08);
+}
+
+.business-action:not(:disabled):hover .business-action-arrow {
+  transform: translateX(3px);
+}
+
+.business-actions .business-action:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.business-action:focus-visible {
+  outline: 2px solid #647e8e;
+  outline-offset: 3px;
+}
+
+.business-actions .business-action:disabled {
+  cursor: not-allowed;
+  transform: none;
+}
+
+.business-action:disabled .business-action-arrow {
+  opacity: 0.35;
+}
+
+.business-action-coming-soon {
+  align-self: flex-start;
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+/* RESPONSIVE BUSINESS OPERATIONS */
+
+@container business-operations (max-width: 580px) {
+  .business-actions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .business-actions .business-action {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-height: 76px;
+    padding: 14px;
+  }
+
+  .business-action-content {
+    flex: 1;
+    gap: 4px;
+  }
+
+  .business-action-arrow {
+    position: static;
+    flex-shrink: 0;
+  }
+
+  .business-action-icon-wrapper {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 480px) {
+  .business-operations {
+    padding: 14px;
+  }
+
+  .business-operations .section-title {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  .business-action-title {
+    font-size: 13px;
+  }
+
+  .business-action-description {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .business-actions .business-action,
+  .business-action-arrow {
+    transition: none;
+  }
+}

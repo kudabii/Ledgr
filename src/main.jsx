@@ -5,7 +5,8 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import "./components.css";
 import "./theme.css";
-
+import "./components/AccountRestriction.css";
+import "./components/AdminCustomerDetails.css";
 import App from "./App.jsx";
 
 import { AuthProvider } from "./context/AuthContext.jsx";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 import {
   ShieldCheck,
@@ -22,7 +22,6 @@ import Toast from "./Toast";
 
 import { delay } from "../utils/delay";
 import "./AdminApprovals.css";
-
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All requests" },
@@ -72,9 +71,19 @@ function AdminApprovals() {
     rejectRequest,
   } = useApprovals();
 
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] =
-    useState("pending");
+  // URL FILTERS
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const search = searchParams.get("search") || "";
+
+  const statusParam = searchParams.get("status");
+
+  const statusFilter = STATUS_OPTIONS.some(
+    (option) => option.value === statusParam,
+  )
+    ? statusParam
+    : "pending";
 
   const [selectedRequest, setSelectedRequest] =
     useState(null);
@@ -85,6 +94,35 @@ function AdminApprovals() {
 
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
+
+  // UPDATE URL FILTERS
+
+  function updateFilters(updates, replace = false) {
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+
+        Object.entries(updates).forEach(([key, value]) => {
+          if (value === "" || value == null) {
+            params.delete(key);
+          } else {
+            params.set(key, String(value));
+          }
+        });
+
+        return params;
+      },
+      { replace },
+    );
+  }
+
+  function setSearch(value) {
+    updateFilters({ search: value }, true);
+  }
+
+  function setStatusFilter(value) {
+    updateFilters({ status: value });
+  }
 
   // PROTECT APPROVALS PAGE
 
@@ -334,31 +372,18 @@ function AdminApprovals() {
               {searchTerm
                 ? "No matching requests"
                 : statusFilter === "pending"
-                  ? "No pending approvals"
+                  ? "No pending requests"
                   : "No approval requests"}
             </h3>
 
             <p className="approval-empty-description">
               {searchTerm
-                ? "Try searching with a different name or account number."
-                : "Requests matching this status will appear here."}
+                ? "Try searching for another customer or account number."
+                : "Requests matching the selected status will appear here."}
             </p>
-
-            {(search || statusFilter !== "all") && (
-              <button
-                type="button"
-                className="btn btn-secondary approval-clear-filters"
-                onClick={() => {
-                  setSearch("");
-                  setStatusFilter("all");
-                }}
-              >
-                View all requests
-              </button>
-            )}
           </div>
         ) : (
-          <div className="approval-request-list">
+          <div className="approval-requests-list">
             {filteredRequests.map((request) => {
               const isOwnRequest =
                 request.maker.id === user.id;
@@ -375,18 +400,21 @@ function AdminApprovals() {
                   {/* REQUEST HEADER */}
 
                   <div className="approval-card-header">
-                    <div className="approval-card-identity">
+                    <div className="approval-card-heading">
                       <div className="approval-card-icon">
-                        <ShieldCheck size={22} />
+                        <ShieldCheck
+                          size={22}
+                          aria-hidden="true"
+                        />
                       </div>
 
-                      <div className="approval-card-heading">
+                      <div className="approval-card-title-group">
                         <h3 className="approval-card-title">
                           {getActionLabel(request)}
                         </h3>
 
                         <p className="approval-card-reference">
-                          Request #
+                          Ref:{" "}
                           {request.id
                             .slice(0, 8)
                             .toUpperCase()}

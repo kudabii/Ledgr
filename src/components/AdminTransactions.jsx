@@ -30,12 +30,8 @@ const TRANSACTIONS_PER_PAGE = 10;
 
 const TRANSACTION_TYPE_OPTIONS = [
   { value: "all", label: "All transactions" },
-  { value: "deposit", label: "Deposit" },
-  { value: "withdraw", label: "Withdrawal" },
-  { value: "internal-transfer", label: "Internal transfer" },
-  { value: "external-transfer", label: "External transfer" },
-  { value: "admin-credit", label: "Admin credit" },
-  { value: "admin-debit", label: "Admin debit" },
+  { value: "credit", label: "Credits" },
+  { value: "debit", label: "Debits" },
 ];
 
 const VALID_PERIODS = [
@@ -129,18 +125,20 @@ function AdminTransactions() {
 
   // FILTER BY DATE
 
-  const dateFilteredTransactions = filterTransactionsByPeriod(
-    transactions,
-    dateFilter,
-    startDate,
-    endDate,
-  );
-
   const isIncompleteRange =
     dateFilter === "custom" &&
     (!startDate || !endDate || startDate > endDate);
 
-  // FILTER BY SEARCH AND TYPE
+  const dateFilteredTransactions = isIncompleteRange
+    ? []
+    : filterTransactionsByPeriod(
+        transactions,
+        dateFilter,
+        startDate,
+        endDate,
+      );
+
+  // FILTER BY SEARCH AND TRANSACTION DIRECTION
 
   const filteredTransactions = dateFilteredTransactions.filter(
     (transaction) => {
@@ -153,6 +151,7 @@ function AdminTransactions() {
         transaction.senderName,
         transaction.senderNumber,
         transactionLabels[transaction.transactionType],
+        transaction.type,
         transaction.amount,
       ];
 
@@ -162,7 +161,7 @@ function AdminTransactions() {
 
       const matchesType =
         transactionType === "all" ||
-        transaction.transactionType === transactionType;
+        transaction.type === transactionType;
 
       return matchesSearch && matchesType;
     },
@@ -210,6 +209,8 @@ function AdminTransactions() {
   function handlePeriodChange(value) {
     updateFilters({
       period: value,
+      startDate: "",
+      endDate: "",
       page: 1,
     });
   }
@@ -248,7 +249,10 @@ function AdminTransactions() {
           </div>
 
           <span className="admin-transaction-count">
-            {transactions.length} transactions
+            {filteredTransactions.length}{" "}
+            {filteredTransactions.length === 1
+              ? "transaction"
+              : "transactions"}
           </span>
         </div>
 
@@ -291,7 +295,7 @@ function AdminTransactions() {
             options={TRANSACTION_TYPE_OPTIONS}
             value={transactionType}
             className="transaction-type-filter"
-            ariaLabel="Filter by transaction type"
+            ariaLabel="Filter by transaction direction"
             onChange={(value) => {
               updateFilters({
                 type: value,

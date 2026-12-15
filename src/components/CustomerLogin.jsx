@@ -28,7 +28,9 @@ function CustomerLogin({ onForgotPassword }) {
 
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [isSuspended, setIsSuspended] = useState(false);
+  const [suspensionDetails, setSuspensionDetails] =
+    useState(null);
+
   const [showPassword, setShowPassword] = useState(false);
 
   // HANDLE CUSTOMER LOGIN
@@ -39,7 +41,7 @@ function CustomerLogin({ onForgotPassword }) {
     if (isAuthenticating) return;
 
     setError("");
-    setIsSuspended(false);
+    setSuspensionDetails(null);
 
     const result = await loginCustomer(
       email.trim().toLowerCase(),
@@ -49,11 +51,25 @@ function CustomerLogin({ onForgotPassword }) {
 
     if (!result.success) {
       if (result.code === "ACCOUNT_SUSPENDED") {
-        setIsSuspended(true);
+        setSuspensionDetails({
+          reason:
+            result.restriction?.reason ||
+            "Your account has been suspended by an administrator.",
+
+          resolution:
+            result.restriction?.resolution ||
+            "Please contact customer support or visit your nearest branch.",
+        });
       } else {
         setError(result.message);
       }
     }
+  }
+
+  // CLOSE SUSPENSION DIALOG
+
+  function closeSuspensionDialog() {
+    setSuspensionDetails(null);
   }
 
   return (
@@ -252,13 +268,19 @@ function CustomerLogin({ onForgotPassword }) {
 
       {/* ACCOUNT SUSPENSION DIALOG */}
 
-      {isSuspended && (
+      {suspensionDetails && (
         <div className="suspension-overlay">
           <dialog
             className="suspension-dialog"
             aria-labelledby="suspension-title"
             aria-describedby="suspension-description"
+            aria-modal="true"
             open
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                closeSuspensionDialog();
+              }
+            }}
           >
             <div className="suspension-icon-wrapper">
               <ShieldAlert
@@ -275,9 +297,35 @@ function CustomerLogin({ onForgotPassword }) {
               Account suspended
             </h2>
 
-            <div className="suspension-support">
+            <p
+              className="suspension-description"
+              id="suspension-description"
+            >
+              You cannot access your account until the
+              suspension has been resolved.
+            </p>
+
+            {/* SUSPENSION REASON */}
+
+            <div className="suspension-support suspension-reason">
+              <h3 className="suspension-detail-label">
+                Reason for suspension
+              </h3>
+
               <p className="suspension-support-text">
-                Please contact customer support for assistance.
+                {suspensionDetails.reason}
+              </p>
+            </div>
+
+            {/* RESOLUTION INSTRUCTIONS */}
+
+            <div className="suspension-support suspension-resolution">
+              <h3 className="suspension-detail-label">
+                How to resolve this
+              </h3>
+
+              <p className="suspension-support-text">
+                {suspensionDetails.resolution}
               </p>
             </div>
 
@@ -285,7 +333,8 @@ function CustomerLogin({ onForgotPassword }) {
               <button
                 className="btn suspension-close-button"
                 type="button"
-                onClick={() => setIsSuspended(false)}
+                onClick={closeSuspensionDialog}
+                autoFocus
               >
                 Close
               </button>

@@ -1,6 +1,14 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
-function Toast({ message, type, onClose, duration = 3000 }) {
+import "./Toast.css";
+
+function Toast({
+  message,
+  type,
+  onClose,
+  duration = 3000,
+}) {
   useEffect(() => {
     if (!message) return;
 
@@ -11,26 +19,37 @@ function Toast({ message, type, onClose, duration = 3000 }) {
 
   if (!message) return null;
 
-  return (
+  return createPortal(
     <div
-      className={`toast toast-${type}`}
-      role={type === "error" ? "alert" : "status"}
+      className="ledgr-toast-container"
+      aria-live={type === "error" ? "assertive" : "polite"}
     >
-      <span className="toast-icon">
-        {type === "success" ? "✓" : "!"}
-      </span>
-
-      <p className="toast-message">{message}</p>
-
-      <button
-        className="toast-close"
-        onClick={onClose}
-        aria-label="Close notification"
-        type="button"
+      <div
+        className={`toast toast-${type}`}
+        role={type === "error" ? "alert" : "status"}
       >
-        ×
-      </button>
-    </div>
+        <span
+          className="toast-icon"
+          aria-hidden="true"
+        >
+          {type === "success" ? "✓" : "!"}
+        </span>
+
+        <p className="toast-message">
+          {message}
+        </p>
+
+        <button
+          className="toast-close"
+          onClick={onClose}
+          aria-label="Close notification"
+          type="button"
+        >
+          ×
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 

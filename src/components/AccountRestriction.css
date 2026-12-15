@@ -1,0 +1,331 @@
+/* ACCOUNT RESTRICTION WARNING */
+
+.customer-dashboard .account-restriction-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+
+  width: 100%;
+  padding: 20px;
+
+  background: #fff8ed;
+  border: 1px solid #eedbc0;
+  border-radius: var(--radius-md, 14px);
+
+  box-sizing: border-box;
+}
+
+.account-restriction-warning .restriction-icon {
+  flex-shrink: 0;
+  color: var(--color-warning, #92500e);
+}
+
+.account-restriction-warning .restriction-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-restriction-warning .restriction-title {
+  margin: 0 0 6px;
+
+  color: #78450e;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.account-restriction-warning .restriction-description {
+  margin: 0;
+
+  color: #805b30;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* RESTRICTION INFORMATION */
+
+.restriction-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  margin-top: 16px;
+}
+
+.restriction-information-item {
+  min-width: 0;
+  padding: 14px;
+
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 10px;
+}
+
+.restriction-information-label {
+  margin: 0 0 6px;
+
+  color: #78450e;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.restriction-information-text {
+  margin: 0;
+
+  color: #805b30;
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ACCOUNT SUSPENSION OVERLAY */
+
+.suspension-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(15, 23, 18, 0.45);
+  backdrop-filter: blur(5px);
+
+  box-sizing: border-box;
+}
+
+/* SUSPENSION DIALOG */
+
+.suspension-overlay .suspension-dialog {
+  position: relative;
+  inset: auto;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 40px);
+
+  margin: 0;
+  padding: 28px;
+
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #141414);
+
+  border: none;
+  border-radius: 22px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* SUSPENSION ICON */
+
+.suspension-dialog .suspension-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  align-self: center;
+  flex-shrink: 0;
+
+  width: 64px;
+  height: 64px;
+
+  background: #fce8eb;
+  color: var(--color-error, #b42336);
+
+  border-radius: 50%;
+}
+
+.suspension-dialog .dialog-title {
+  margin: 0;
+
+  color: var(--color-text);
+
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.suspension-dialog .suspension-description {
+  margin: 0;
+
+  color: var(--color-muted);
+
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* SUSPENSION REASON AND RESOLUTION */
+
+.suspension-dialog .suspension-support {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  width: 100%;
+  padding: 14px;
+
+  border: none;
+  border-radius: 12px;
+
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.suspension-dialog .suspension-reason {
+  background: #fdf0f1;
+}
+
+.suspension-dialog .suspension-resolution {
+  background: var(--glass-control, #eef3eb);
+}
+
+.suspension-dialog .suspension-detail-label {
+  margin: 0;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.suspension-reason .suspension-detail-label {
+  color: var(--color-error, #b42336);
+}
+
+.suspension-resolution .suspension-detail-label {
+  color: var(--color-primary, #16451d);
+}
+
+.suspension-dialog .suspension-support-text {
+  margin: 0;
+
+  color: var(--color-text);
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* CLOSE BUTTON */
+
+.suspension-dialog .dialog-actions {
+  display: flex;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.suspension-dialog .suspension-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 44px;
+
+  padding: 12px 16px;
+
+  background: var(--color-primary, #16451d);
+  color: #ffffff;
+
+  border: none;
+  border-radius: 12px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background 150ms ease;
+}
+
+.suspension-dialog .suspension-close-button:hover {
+  background: #205b29;
+}
+
+.suspension-dialog .suspension-close-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(22, 69, 29, 0.2);
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+  .customer-dashboard .account-restriction-warning {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .restriction-information {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .customer-dashboard .account-restriction-warning {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .account-restriction-warning .restriction-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .account-restriction-warning .restriction-title {
+    font-size: 14px;
+  }
+
+  .restriction-information-item {
+    padding: 12px;
+  }
+
+  .suspension-overlay {
+    padding: 16px;
+  }
+
+  .suspension-overlay .suspension-dialog {
+    padding: 20px;
+    gap: 14px;
+
+    max-height: calc(100dvh - 32px);
+
+    border-radius: 18px;
+  }
+
+  .suspension-dialog .dialog-title {
+    font-size: 18px;
+  }
+
+  .suspension-dialog .suspension-icon-wrapper {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .suspension-dialog .suspension-close-button {
+    transition: none;
+  }
+}

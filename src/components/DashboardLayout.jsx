@@ -4,7 +4,7 @@ import {
   useLocation,
   matchPath,
 } from "react-router-dom";
-import { Menu, PanelLeft } from "lucide-react";
+import { Menu } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 
@@ -200,20 +200,6 @@ function DashboardLayout() {
       <header className="dashboard-global-header">
         <div className="dashboard-global-brand">
           <Logo size={30} />
-
-          <button
-            className="dashboard-desktop-toggle"
-            type="button"
-            onClick={handleToggleSidebar}
-            aria-label={
-              isSidebarCollapsed
-                ? "Expand sidebar"
-                : "Collapse sidebar"
-            }
-            aria-expanded={!isSidebarCollapsed}
-          >
-            <PanelLeft size={20} aria-hidden="true" />
-          </button>
         </div>
 
         <div className="dashboard-global-actions">

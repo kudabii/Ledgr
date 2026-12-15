@@ -1,5 +1,11 @@
 import { NavLink } from "react-router-dom";
-import { LogOut, X, ChevronLeft } from "lucide-react";
+import {
+  LogOut,
+  X,
+  ChevronLeft,
+  PanelLeft,
+  Settings,
+} from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import { getNavigation } from "../data/navigation";
@@ -30,17 +36,24 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
     .join("");
 
   const accountDescription =
-    user.email || ROLE_LABELS[user.role] || "Ledgr account";
+    ROLE_LABELS[user.role] || "Ledgr account";
 
-  // SEPARATE MAIN AND SECONDARY NAVIGATION
+  // NAVIGATION GROUPS
 
   const mainNavigation = navigation.filter(
     (item) => item.label.toLowerCase() !== "settings",
   );
 
-  const secondaryNavigation = navigation.filter(
+  const settingsNavigation = navigation.find(
     (item) => item.label.toLowerCase() === "settings",
-  );
+  ) || {
+    label: "Settings",
+    path:
+      user.role === "admin"
+        ? "/admin/dashboard/settings"
+        : "/dashboard/settings",
+    icon: Settings,
+  };
 
   // HANDLE NAVIGATION
 
@@ -92,44 +105,12 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
       }`}
       aria-busy={isLoggingOut}
     >
-      {/* SIDEBAR HEADER */}
+      {/* MOBILE HEADER */}
 
       <header className="sidebar-header">
         <div className="sidebar-brand">
-          {isCollapsed ? (
-            <button
-              className="sidebar-brand-toggle"
-              type="button"
-              onClick={onToggle}
-              disabled={isLoggingOut}
-              aria-label="Expand sidebar"
-              aria-expanded={false}
-              title="Expand sidebar"
-            >
-              <Logo size={36} />
-            </button>
-          ) : (
-            <Logo size={36} />
-          )}
+          <Logo size={30} />
         </div>
-
-        {!isCollapsed && (
-          <button
-            className="sidebar-collapse-button"
-            type="button"
-            onClick={onToggle}
-            disabled={isLoggingOut}
-            aria-label="Collapse sidebar"
-            aria-expanded={true}
-            title="Collapse sidebar"
-          >
-            <ChevronLeft
-              className="sidebar-collapse-icon"
-              size={20}
-              aria-hidden="true"
-            />
-          </button>
-        )}
 
         <button
           className="sidebar-close-button"
@@ -141,81 +122,104 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
         </button>
       </header>
 
-      {/* MAIN NAVIGATION PILL */}
+      {/* UNIFIED NAVIGATION */}
 
       <nav
         className="sidebar-navigation"
         aria-label="Dashboard navigation"
       >
-        {mainNavigation.map(renderNavigationLink)}
-      </nav>
+        {/* SIDEBAR TOGGLE */}
 
-      {/* SIDEBAR FOOTER */}
-
-      <footer className="sidebar-footer">
-        <nav
-          className="sidebar-secondary-navigation"
-          aria-label="Account navigation"
-        >
-          {secondaryNavigation.map(renderNavigationLink)}
-
+        <div className="sidebar-toggle-row">
           <button
-            className={`sidebar-link sidebar-logout-button ${
-              isLoggingOut ? "btn-loading" : ""
-            }`}
+            className="sidebar-navigation-toggle"
             type="button"
-            onClick={logout}
+            onClick={onToggle}
             disabled={isLoggingOut}
-            aria-label={isLoggingOut ? "Logging out" : "Logout"}
-            title={isLoggingOut ? "Logging out..." : "Logout"}
+            aria-label={
+              isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+            }
+            aria-expanded={!isCollapsed}
+            title={
+              isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+            }
           >
-            {isLoggingOut ? (
-              <Loader
-                size={20}
-                className="sidebar-logout-loader"
-              />
+            {isCollapsed ? (
+              <PanelLeft size={22} aria-hidden="true" />
             ) : (
-              <LogOut
-                className="sidebar-logout-icon"
-                size={20}
-                aria-hidden="true"
-              />
+              <ChevronLeft size={22} aria-hidden="true" />
             )}
-
-            <span className="sidebar-link-label">
-              {isLoggingOut ? "Logging out..." : "Logout"}
-            </span>
           </button>
-        </nav>
+        </div>
 
-        {/* USER PROFILE */}
+        {/* MAIN NAVIGATION */}
 
-        <div className="sidebar-user-profile">
-          <div
-            className="sidebar-user-avatar"
-            title={displayName}
-            aria-hidden="true"
-          >
-            {initials}
+        {mainNavigation.map(renderNavigationLink)}
+
+        {/* NAVIGATION DIVIDER */}
+
+        <div
+          className="sidebar-navigation-divider"
+          aria-hidden="true"
+        />
+
+        {/* BOTTOM NAVIGATION */}
+
+        <div className="sidebar-bottom-section">
+          <div className="sidebar-settings-row">
+            {renderNavigationLink(settingsNavigation)}
           </div>
 
-          <div className="sidebar-user-details">
-            <span
-              className="sidebar-user-name"
-              title={displayName}
-            >
-              {displayName}
-            </span>
+          {/* PROFILE AND LOGOUT */}
 
-            <span
-              className="sidebar-user-description"
-              title={accountDescription}
+          <div className="sidebar-account-row">
+            <div className="sidebar-account-profile">
+              <div
+                className="sidebar-account-avatar"
+                title={displayName}
+                aria-hidden="true"
+              >
+                {initials}
+              </div>
+
+              <div className="sidebar-account-details">
+                <span
+                  className="sidebar-account-name"
+                  title={displayName}
+                >
+                  {displayName}
+                </span>
+
+                <span className="sidebar-account-description">
+                  {accountDescription}
+                </span>
+              </div>
+            </div>
+
+            <button
+              className="sidebar-account-logout"
+              type="button"
+              onClick={logout}
+              disabled={isLoggingOut}
+              aria-label={
+                isLoggingOut ? "Logging out" : "Logout"
+              }
+              title={
+                isLoggingOut ? "Logging out..." : "Logout"
+              }
             >
-              {accountDescription}
-            </span>
+              {isLoggingOut ? (
+                <Loader
+                  size={20}
+                  className="sidebar-logout-loader"
+                />
+              ) : (
+                <LogOut size={20} aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
-      </footer>
+      </nav>
     </aside>
   );
 }

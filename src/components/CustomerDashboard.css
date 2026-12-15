@@ -1,0 +1,663 @@
+/* ========================================
+   LEDGR — CUSTOMER DASHBOARD GRID
+======================================== */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .customer-dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* PRIMARY DASHBOARD ROW */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+  width: 100%;
+}
+
+.customer-dashboard .dashboard-balance-section,
+.customer-dashboard .dashboard-chart-section,
+.customer-dashboard .dashboard-transfer-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* MATCH CARD HEIGHTS */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-balance-section
+  .balance-overview {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-balance-section
+  .balance-card-rebrand {
+  flex: 1;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.customer-dashboard
+  .dashboard-chart-section
+  .transaction-overview {
+  flex: 1;
+}
+
+/* SECONDARY DASHBOARD ROW */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+  width: 100%;
+}
+
+/* RECENT TRANSACTIONS */
+
+.customer-dashboard .dashboard-activity-section {
+  width: 100%;
+  min-width: 0;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+  .dashboard-layout-rebrand
+    .customer-dashboard
+    .dashboard-overview,
+  .dashboard-layout-rebrand
+    .customer-dashboard
+    .dashboard-secondary-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .dashboard-layout-rebrand
+    .customer-dashboard
+    .customer-dashboard-content,
+  .dashboard-layout-rebrand
+    .customer-dashboard
+    .dashboard-overview,
+  .dashboard-layout-rebrand
+    .customer-dashboard
+    .dashboard-secondary-section {
+    gap: 16px;
+  }
+}
+
+/* COMPACT DASHBOARD CARDS */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .customer-dashboard-content,
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-overview,
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section {
+  gap: 16px;
+}
+
+/* BALANCE CARD */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-overview
+  section.balance-overview
+  .balance-card.balance-card-rebrand {
+  min-height: 240px;
+  padding: 20px;
+  gap: 20px;
+  border-radius: var(--radius-lg);
+}
+
+/* TRANSACTION OVERVIEW */
+
+.customer-dashboard .transaction-overview {
+  min-height: 240px;
+  padding: 20px;
+  gap: 12px;
+  border-radius: var(--radius-lg);
+}
+
+.customer-dashboard .transaction-chart-plot {
+  height: 110px;
+}
+
+/* QUICK TRANSFER */
+
+.customer-dashboard .dashboard-transfer-section .quick-transfer {
+  padding: 20px;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .customer-dashboard .transaction-chart-plot {
+    height: 140px;
+  }
+}
+
+/* ========================================
+   COMPACT DASHBOARD REFINEMENT
+======================================== */
+
+/* DASHBOARD SPACING */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .customer-dashboard-content {
+  gap: 14px;
+}
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-overview,
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section {
+  gap: 14px;
+}
+
+/* GREETING */
+
+.customer-dashboard .dashboard-header {
+  margin-bottom: 16px;
+  padding-bottom: 0;
+}
+
+.customer-dashboard .dashboard-header h1 {
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+/* BALANCE CARD */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-overview
+  section.balance-overview
+  .balance-card.balance-card-rebrand {
+  min-height: 210px;
+  height: auto;
+  padding: 18px;
+  gap: 16px;
+  border-radius: 18px;
+}
+
+.customer-dashboard
+  .balance-card-rebrand
+  .balance-amount {
+  font-size: clamp(26px, 6cqi, 34px);
+  line-height: 1.2;
+}
+
+/* BANKING BUTTONS */
+
+.customer-dashboard
+  .balance-overview
+  .balance-card-rebrand
+  .banking-actions
+  .btn.banking-action {
+  min-height: 40px;
+  padding: 10px 16px;
+  font-size: 12px;
+}
+
+/* TRANSACTION OVERVIEW */
+
+.customer-dashboard .transaction-overview {
+  min-height: 210px;
+  padding: 18px;
+  gap: 10px;
+  background: var(--color-accent);
+  border-radius: 18px;
+}
+
+.customer-dashboard .transaction-overview-title {
+  font-size: 16px;
+  color: var(--color-primary);
+}
+
+.customer-dashboard .transaction-overview-period {
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--color-primary);
+}
+
+.customer-dashboard .transaction-overview-stat-value {
+  font-size: 18px;
+  color: var(--color-primary);
+}
+
+.customer-dashboard .transaction-chart-plot {
+  height: 85px;
+}
+
+.customer-dashboard .transaction-chart-grid span {
+  border-color: rgba(22, 69, 29, 0.18);
+}
+
+.customer-dashboard .transaction-chart-expenses,
+.customer-dashboard .overview-indicator-expenses {
+  background: var(--color-white);
+}
+
+.customer-dashboard .transaction-overview-stat-label,
+.customer-dashboard .transaction-chart-axis,
+.customer-dashboard .transaction-chart-labels span,
+.customer-dashboard .transaction-chart-empty {
+  color: var(--color-primary);
+}
+
+/* QUICK TRANSFER */
+
+.customer-dashboard .dashboard-transfer-section .quick-transfer {
+  padding: 18px;
+  min-height: 0;
+  border: none;
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .customer-dashboard .dashboard-header h1 {
+    font-size: 21px;
+  }
+
+  .customer-dashboard .transaction-chart-plot {
+    height: 120px;
+  }
+
+  .customer-dashboard
+    .balance-card-rebrand
+    .balance-amount {
+    font-size: 28px;
+  }
+
+  .customer-dashboard
+    .balance-overview
+    .balance-card-rebrand
+    .banking-actions
+    .btn.banking-action {
+    min-height: 44px;
+    padding: 10px 8px;
+  }
+}
+
+/* ========================================
+   SECONDARY DASHBOARD CARDS
+======================================== */
+
+.customer-dashboard .dashboard-summary-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* COMPACT QUICK TRANSFER */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section
+  section.quick-transfer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+  width: 100%;
+  min-height: 170px;
+  height: auto;
+  padding: 18px;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: none;
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+/* QUICK TRANSFER HEADER */
+
+.customer-dashboard .quick-transfer .quick-transfer-header {
+  margin: 0;
+  padding: 0;
+}
+
+.customer-dashboard .quick-transfer .section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* COMPACT EMPTY STATE */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .quick-transfer
+  .beneficiary-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px 0;
+  margin: 0;
+}
+
+.customer-dashboard
+  .quick-transfer
+  .beneficiary-empty-icon {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  box-sizing: border-box;
+  margin: 0;
+  background: var(--glass-control);
+  color: var(--color-primary);
+  border-radius: 50%;
+}
+
+.customer-dashboard
+  .quick-transfer
+  .empty-state-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customer-dashboard
+  .quick-transfer
+  .empty-state-description {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+/* BENEFICIARY LIST */
+
+.customer-dashboard .quick-transfer .beneficiary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.customer-dashboard .quick-transfer .beneficiary-item {
+  padding: 8px;
+  border-radius: var(--radius-md);
+}
+/* REFINED DASHBOARD PROPORTIONS */
+
+
+
+@media (min-width: 1101px) {
+  .dashboard-layout-rebrand
+    .customer-dashboard
+    .dashboard-overview,
+  .dashboard-layout-rebrand
+    .customer-dashboard
+    .dashboard-secondary-section {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+/* COMPACT SECONDARY CARDS */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section
+  section.quick-transfer {
+  min-height: 140px;
+  padding: 18px;
+  gap: 12px;
+}
+
+.customer-dashboard .monthly-summary {
+  min-height: 140px;
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+.customer-dashboard .monthly-summary-content {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.customer-dashboard .monthly-summary-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.customer-dashboard .monthly-summary-row strong {
+  font-size: 16px;
+  text-align: left;
+}
+
+.customer-dashboard .monthly-summary-count {
+  padding-top: 0;
+  border-top: none;
+}
+
+@media (max-width: 480px) {
+  .customer-dashboard .monthly-summary-content {
+    gap: 10px;
+  }
+
+  .customer-dashboard .monthly-summary-row strong {
+    font-size: 13px;
+  }
+}
+
+/* SHORTER SECONDARY CARDS */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section
+  section.quick-transfer,
+.customer-dashboard
+  .dashboard-summary-section
+  .monthly-summary {
+  min-height: 120px;
+  height: auto;
+  padding: 16px;
+  gap: 12px;
+  justify-content: flex-start;
+}
+
+/* REDUCE BENEFICIARY SPACING */
+
+.customer-dashboard .quick-transfer .beneficiary-list {
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.customer-dashboard .quick-transfer .beneficiary-item {
+  padding: 6px;
+}
+
+/* MONTHLY SUMMARY SPACING */
+
+.customer-dashboard .monthly-summary-content {
+  margin: 0;
+  gap: 12px;
+}
+
+.customer-dashboard .monthly-summary-row {
+  gap: 6px;
+}
+
+/* FINAL SECONDARY CARD SIZING */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section
+  section.quick-transfer,
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-summary-section
+  .monthly-summary {
+  min-height: 110px;
+  padding: 14px 16px;
+  gap: 10px;
+  justify-content: flex-start;
+}
+
+/* REMOVE EXCESS QUICK TRANSFER SPACING */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer {
+  margin: 0;
+}
+
+.customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer
+  .beneficiary-list {
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+.customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer
+  .beneficiary-item {
+  margin: 0;
+  padding: 4px 0;
+}
+
+/* MONTHLY SUMMARY */
+
+.customer-dashboard .monthly-summary-content {
+  gap: 12px;
+  margin: 0;
+}
+
+.customer-dashboard .monthly-summary-row {
+  gap: 4px;
+}
+.customer-dashboard
+  .dashboard-secondary-section
+  .dashboard-transfer-section
+  .quick-transfer {
+  padding: 14px 16px;
+  min-height: 110px;
+  gap: 10px;
+  border: none;
+}
+
+.customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer
+  .quick-transfer-header {
+  padding: 0;
+  margin: 0;
+}
+
+.customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer
+  .beneficiary-list {
+  padding: 0;
+  margin: 0;
+}
+
+.customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer
+  .beneficiary-item {
+  padding: 0;
+  margin: 0;
+}
+
+/* REMOVE LEGACY QUICK TRANSFER WRAPPER STYLING */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section
+  .dashboard-transfer-section {
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* CONSISTENT SECONDARY CARD SIZING */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-secondary-section
+  section.quick-transfer,
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .dashboard-summary-section
+  .monthly-summary {
+  min-height: 110px;
+  padding: 14px 16px;
+  gap: 10px;
+  background: var(--color-surface);
+  border: none;
+  border-radius: 18px;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+
+/* ALIGN CARD HEADERS */
+
+.customer-dashboard .quick-transfer-header,
+.customer-dashboard .monthly-summary-header {
+  min-height: 30px;
+  padding: 0;
+  margin: 0;
+}
+
+/* BENEFICIARY AVATAR */
+
+.dashboard-layout-rebrand
+  .customer-dashboard
+  .quick-transfer
+  .beneficiary-avatar {
+  width: 36px;
+  height: 36px;
+  background: var(--glass-control);
+  color: var(--color-primary);
+}

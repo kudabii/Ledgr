@@ -1,6 +1,7 @@
 /* ========================================
    LEDGR — OFFICIAL DESIGN SYSTEM
 ======================================== */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 
 :root {
   /* BRAND COLOURS */
@@ -85,4 +86,79 @@ body {
 
 .ledgr-logo.ledgr-logo-inverted {
   color: var(--color-white);
+}
+
+/* GLOBAL TYPOGRAPHY */
+
+:root {
+  --font-family: "Manrope", sans-serif;
+}
+
+html,
+body {
+  font-family: var(--font-family);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* TRANSACTION PIN — LEDGR THEME */
+
+.banking-modal {
+  --banking-field: var(--glass-field);
+  --banking-field-hover: var(--glass-field-hover);
+  --banking-field-focus: var(--glass-hover);
+}
+
+.transaction-pin .transaction-pin-indicator {
+  background: var(--color-accent);
+  color: var(--color-primary);
+}
+
+.transaction-pin .transaction-pin-title {
+  color: var(--color-text);
+}
+
+.transaction-pin .transaction-pin-description {
+  color: var(--color-muted);
+}
+
+.banking-modal .transaction-pin .transaction-pin-input {
+  background: var(--glass-field);
+  color: var(--color-text);
+  border: none;
+  box-shadow: none;
+}
+
+.banking-modal .transaction-pin .transaction-pin-input:hover {
+  background: var(--glass-field-hover);
+}
+
+.banking-modal .transaction-pin .transaction-pin-input:focus {
+  background: var(--glass-hover);
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.transaction-pin .transaction-pin-visibility {
+  color: var(--color-primary);
+}
+
+.banking-modal .transaction-pin button[type="submit"] {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.banking-modal .transaction-pin button[type="submit"]:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.banking-modal .transaction-pin button[type="button"]:not(.transaction-pin-visibility) {
+  background: var(--glass-field);
+  color: var(--color-text);
 }

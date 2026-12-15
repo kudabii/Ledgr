@@ -1,0 +1,260 @@
+.transaction-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  box-sizing: border-box;
+  background: var(--color-accent);
+  border-radius: 18px;
+  color: var(--color-primary);
+}
+
+.transaction-overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.transaction-overview-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.transaction-overview-period {
+  width: auto;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.transaction-overview-period:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.transaction-overview-period:focus-visible {
+  box-shadow: 0 0 0 3px rgba(22, 69, 29, 0.25);
+}
+
+/* CHART LAYOUT */
+
+.transaction-overview-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex: 1;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* DOUGHNUT CHART */
+
+.transaction-donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 150px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--color-primary) 0% var(--income-percentage),
+    var(--color-white) var(--income-percentage) 100%
+  );
+}
+
+.transaction-donut-empty {
+  background: rgba(22, 69, 29, 0.12);
+}
+
+.transaction-donut-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 76%;
+  aspect-ratio: 1;
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+.transaction-donut-label {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.transaction-donut-value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* TRANSACTION BREAKDOWN */
+
+.transaction-overview .transaction-overview-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.transaction-overview-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.transaction-overview-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.transaction-overview-stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.transaction-overview-percentage {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.overview-indicator {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.overview-indicator-income {
+  background: var(--color-primary);
+}
+
+.overview-indicator-expenses {
+  background: var(--color-white);
+}
+
+/* RESPONSIVENESS */
+
+@media (max-width: 480px) {
+  .transaction-overview-body {
+    gap: 16px;
+  }
+
+  .transaction-donut {
+    width: 120px;
+  }
+
+  .transaction-donut-value {
+    font-size: 16px;
+  }
+
+  .transaction-overview-stat-value {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 340px) {
+  .transaction-overview-body {
+    flex-direction: column;
+  }
+
+  .transaction-overview .transaction-overview-summary {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* CUSTOM PERIOD DROPDOWN */
+
+.transaction-overview .transaction-overview-dropdown {
+  position: relative;
+  width: auto;
+  min-width: 132px;
+}
+
+.transaction-overview-dropdown .dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.transaction-overview-dropdown .dropdown-trigger:hover,
+.transaction-overview-dropdown .dropdown-trigger:focus {
+  background: rgba(255, 255, 255, 0.75);
+  outline: none;
+}
+
+.transaction-overview-dropdown .dropdown-trigger:focus-visible {
+  box-shadow: 0 0 0 3px rgba(22, 69, 29, 0.25);
+}
+
+.transaction-overview-dropdown .dropdown-chevron {
+  transition: transform 200ms ease;
+}
+
+.transaction-overview-dropdown.dropdown-open .dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.transaction-overview-dropdown .dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 150px;
+  padding: 5px;
+  background: var(--color-surface);
+  border: none;
+  border-radius: 12px;
+  box-shadow: var(--glass-floating-shadow);
+}
+
+.transaction-overview-dropdown .dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.transaction-overview-dropdown .dropdown-option:hover,
+.transaction-overview-dropdown .dropdown-option-selected {
+  background: var(--glass-hover);
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transaction-overview-dropdown .dropdown-chevron {
+    transition: none;
+  }
+}

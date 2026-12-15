@@ -5,8 +5,11 @@ import RecentTransactions from "./RecentTransactions";
 import BalanceCard from "./BalanceCard";
 import QuickTransfer from "./QuickTransfer";
 import BusinessOperations from "./BusinessOperations";
+import TransactionOverview from "./TransactionOverview";
+import MonthlySummary from "./MonthlySummary";
 import { ShieldAlert } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
+import "./CustomerDashboard.css";
 
 // GET TIME-BASED GREETING
 
@@ -96,24 +99,46 @@ function CustomerDashboard() {
           </div>
         )}
 
+        {/* BALANCE AND TRANSACTION OVERVIEW */}
+
         <section className="dashboard-overview">
           <div className="dashboard-balance-section">
             <BalanceCard
               account={account}
               selectedBeneficiary={selectedBeneficiary}
               onBeneficiaryHandled={handleBeneficiaryHandled}
-            /> 
+            />
           </div>
 
+          <div className="dashboard-chart-section">
+            <TransactionOverview
+              transactions={account.transactions}
+            />
+          </div>
+        </section>
+
+        {/* QUICK TRANSFER AND MONTHLY SUMMARY */}
+
+        <section className="dashboard-secondary-section">
           <div className="dashboard-transfer-section">
             <QuickTransfer
               account={account}
               onSelectBeneficiary={handleSelectBeneficiary}
             />
           </div>
+
+          <div className="dashboard-summary-section">
+            <MonthlySummary
+              transactions={account.transactions}
+            />
+          </div>
         </section>
 
+        {/* BUSINESS OPERATIONS */}
+
         {isBusiness && <BusinessOperations account={account} />}
+
+        {/* RECENT TRANSACTIONS */}
 
         <section className="dashboard-activity-section">
           <RecentTransactions transactions={account.transactions} />

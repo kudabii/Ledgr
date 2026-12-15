@@ -843,3 +843,181 @@ textarea {
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
+
+/* ACCOUNT RESTRICTION REQUEST FORM */
+
+.confirmation-dialog .confirmation-extra-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.restriction-request-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.restriction-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.restriction-form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.confirmation-dialog .restriction-textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--glass-field);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  transition: background 0.2s ease;
+}
+
+.confirmation-dialog .restriction-textarea::placeholder {
+  color: var(--color-muted);
+}
+
+.confirmation-dialog .restriction-textarea:hover {
+  background: var(--glass-field-hover);
+}
+
+.confirmation-dialog .restriction-textarea:focus {
+  outline: none;
+  border: none;
+  box-shadow: none;
+  background: var(--glass-pressed);
+}
+
+.confirmation-dialog .restriction-textarea:focus-visible {
+  box-shadow: 0 0 0 3px rgba(180, 236, 121, 0.45);
+}
+
+.restriction-character-count {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.restriction-approval-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: #e5efdf;
+  color: var(--color-primary);
+}
+
+.restriction-approval-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.restriction-approval-text {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.confirmation-dialog:has(.restriction-request-form) {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.confirmation-dialog .confirmation-confirm-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+  .restriction-request-form {
+    gap: 12px;
+  }
+
+  .confirmation-dialog .restriction-textarea {
+    font-size: 16px;
+    min-height: 80px;
+  }
+
+  .restriction-approval-notice {
+    padding: 12px;
+  }
+}
+
+/* MONTHLY SUMMARY — LARGE CURRENCY VALUES */
+
+.dashboard-layout .customer-dashboard .monthly-summary
+.monthly-summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.dashboard-layout .customer-dashboard .monthly-summary
+.monthly-summary-row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  width: 100%;
+}
+
+.dashboard-layout .customer-dashboard .monthly-summary
+.monthly-summary-row strong {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: visible;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dashboard-layout .customer-dashboard .monthly-summary
+.monthly-summary-count {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* QUICK TRANSFER — STRAIGHT SEPARATORS */
+
+.dashboard-layout .customer-dashboard .quick-transfer .beneficiary-item {
+  position: relative;
+  border: none;
+}
+
+.dashboard-layout .customer-dashboard .quick-transfer
+.beneficiary-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-border);
+  border-radius: 0;
+  pointer-events: none;
+}

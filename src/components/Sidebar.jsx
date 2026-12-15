@@ -23,7 +23,7 @@ const ROLE_LABELS = {
 function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
   const { user, logout, isLoggingOut } = useAuth();
 
-  const navigation = getNavigation(user.role);
+  const navigation = getNavigation(user.role, user.adminRole);
 
   const displayName = user.name || "User";
 
@@ -35,7 +35,11 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
     .join("");
 
   const accountDescription =
-    ROLE_LABELS[user.role] || "Ledgr account";
+    user.role === "admin"
+      ? user.adminRole === "checker"
+        ? "Senior Admin · Checker"
+        : "Admin · Maker"
+      : ROLE_LABELS[user.role] || "Ledgr account";
 
   // NAVIGATION GROUPS
 
@@ -195,7 +199,10 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
                   {displayName}
                 </span>
 
-                <span className="sidebar-account-description">
+                <span
+                  className="sidebar-account-description"
+                  title={accountDescription}
+                >
                   {accountDescription}
                 </span>
               </div>

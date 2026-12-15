@@ -7,6 +7,7 @@ import {
   Receipt,
   FileText,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 
 // ADMIN NAVIGATION
@@ -32,6 +33,16 @@ const adminNavigation = [
     label: "Analytics",
     path: "/admin/dashboard/analytics",
     icon: ChartNoAxesCombined,
+  },
+];
+
+// CHECKER-ONLY NAVIGATION
+
+const checkerNavigation = [
+  {
+    label: "Approvals",
+    path: "/admin/dashboard/approvals",
+    icon: ShieldCheck,
   },
 ];
 
@@ -88,10 +99,15 @@ const additionalNavigation = [
 
 // GET NAVIGATION BASED ON USER ROLE
 
-export function getNavigation(role) {
+export function getNavigation(role, adminRole) {
   switch (role) {
     case "admin":
-      return adminNavigation;
+      return adminRole === "checker"
+        ? [
+            ...adminNavigation,
+            ...checkerNavigation,
+          ]
+        : adminNavigation;
 
     case "individual":
       return [

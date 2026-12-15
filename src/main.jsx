@@ -1,15 +1,18 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+
 import "./index.css";
 import "./components.css";
 import "./theme.css";
+
 import App from "./App.jsx";
 
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { AccountsProvider } from "./context/AccountsContext.jsx";
 import { NotificationsProvider } from "./context/NotificationsContext.jsx";
 import { InvoicesProvider } from "./context/InvoicesContext.jsx";
+import { ApprovalsProvider } from "./context/ApprovalsContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -17,9 +20,11 @@ createRoot(document.getElementById("root")).render(
       <NotificationsProvider>
         <AccountsProvider>
           <AuthProvider>
-            <InvoicesProvider>
-              <App />
-            </InvoicesProvider>
+            <ApprovalsProvider>
+              <InvoicesProvider>
+                <App />
+              </InvoicesProvider>
+            </ApprovalsProvider>
           </AuthProvider>
         </AccountsProvider>
       </NotificationsProvider>

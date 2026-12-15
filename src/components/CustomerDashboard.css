@@ -707,3 +707,30 @@
     margin-bottom: 18px;
   }
 }
+
+/* QUICK TRANSFER — AUTOMATIC CARD HEIGHT */
+
+.customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer
+  .beneficiary-list {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.customer-dashboard
+  .dashboard-transfer-section
+  .quick-transfer
+  .beneficiary-item {
+  flex-shrink: 0;
+}

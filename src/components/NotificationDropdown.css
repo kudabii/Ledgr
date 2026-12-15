@@ -1,0 +1,81 @@
+/* NOTIFICATION DROPDOWN */
+
+.dashboard-layout.dashboard-layout-rebrand
+  .dashboard-global-header {
+  overflow: visible;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .notification-dropdown {
+  position: relative;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .notification-dropdown-menu {
+  position: absolute !important;
+  top: calc(100% + 16px) !important;
+  bottom: auto !important;
+  right: 0 !important;
+  left: auto !important;
+
+  width: 400px;
+  max-width: calc(100vw - 24px);
+  height: auto;
+  max-height: calc(100dvh - 100px);
+
+  display: flex;
+  flex-direction: column;
+
+  margin: 0 !important;
+  transform: none !important;
+  animation: none;
+
+  z-index: 115;
+  box-sizing: border-box;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-floating-shadow);
+
+  overflow: hidden;
+}
+
+/* DROPDOWN HEADER AND FOOTER */
+
+.notification-dropdown-menu .notification-dropdown-header,
+.notification-dropdown-menu .notification-dropdown-footer {
+  flex-shrink: 0;
+}
+
+/* SCROLLABLE NOTIFICATION LIST */
+
+.notification-dropdown-menu .notification-list {
+  flex: 1;
+  min-height: 0;
+  max-height: 360px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+  .dashboard-layout.dashboard-layout-rebrand
+    .notification-dropdown {
+    position: static;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+    .notification-dropdown-menu {
+    top: calc(100% + 8px) !important;
+    right: 12px !important;
+    left: 12px !important;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 92px);
+  }
+}

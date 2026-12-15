@@ -9,6 +9,8 @@ function ConfirmationDialog({
   cancelLabel = "Cancel",
   variant = "default",
   isProcessing = false,
+  isConfirmDisabled = false,
+  children,
   onConfirm,
   onCancel,
 }) {
@@ -81,6 +83,12 @@ function ConfirmationDialog({
           </p>
         </div>
 
+        {children && (
+          <div className="confirmation-extra-content">
+            {children}
+          </div>
+        )}
+
         <div className="confirmation-actions">
           <button
             type="button"
@@ -95,7 +103,7 @@ function ConfirmationDialog({
           <button
             type="button"
             className={`btn confirmation-confirm-button confirmation-button-${variant}`}
-            disabled={isProcessing}
+            disabled={isProcessing || isConfirmDisabled}
             onClick={onConfirm}
           >
             {isProcessing ? (

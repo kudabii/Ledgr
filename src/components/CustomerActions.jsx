@@ -25,40 +25,48 @@ function CustomerActions({
   const [isProcessing, setIsProcessing] = useState(false);
   const [pendingStatus, setPendingStatus] = useState(null);
 
+  const [reason, setReason] = useState("");
+  const [resolution, setResolution] = useState("");
+
   const actionLock = useRef(false);
   const navigate = useNavigate();
 
   const menuId = `customer-actions-${account.accountNumber}`;
 
+  const requiresRestrictionDetails =
+    pendingStatus === "frozen" ||
+    pendingStatus === "suspended";
+
+  const isConfirmationDisabled =
+    requiresRestrictionDetails &&
+    (!reason.trim() || !resolution.trim());
+
   // CONFIRMATION CONFIGURATION
 
   const confirmationOptions = {
     frozen: {
-      title: "Freeze account?",
-      description: `${account.name} will still be able to log in but will not be able to perform transactions until the account is unfrozen.`,
-      confirmLabel: "Freeze account",
+      title: "Request account freeze",
+      description: `If approved, ${account.name} will still be able to log in but will not be able to perform transactions until the account is unfrozen.`,
+      confirmLabel: "Submit request",
       variant: "warning",
     },
 
     suspended: {
-      title: "Suspend account?",
-      description: `${account.name} will no longer be able to log in or perform transactions until the account is reactivated.`,
-      confirmLabel: "Suspend account",
+      title: "Request account suspension",
+      description: `If approved, ${account.name} will no longer be able to log in or perform transactions until the account is reactivated.`,
+      confirmLabel: "Submit request",
       variant: "danger",
     },
 
     active: {
       title:
         account.status === "frozen"
-          ? "Unfreeze account?"
-          : "Reactivate account?",
+          ? "Request account unfreeze"
+          : "Request account reactivation",
 
-      description: `This will restore normal account access and transaction privileges for ${account.name}.`,
+      description: `If approved, normal account access and transaction privileges will be restored for ${account.name}.`,
 
-      confirmLabel:
-        account.status === "frozen"
-          ? "Unfreeze account"
-          : "Reactivate account",
+      confirmLabel: "Submit request",
 
       variant: "default",
     },
@@ -92,6 +100,13 @@ function CustomerActions({
     onBalanceUpdate(account.accountNumber, operation);
   }
 
+  // RESET RESTRICTION DETAILS
+
+  function resetRestrictionDetails() {
+    setReason("");
+    setResolution("");
+  }
+
   // REQUEST STATUS CONFIRMATION
 
   function handleStatusAction(status) {
@@ -99,6 +114,7 @@ function CustomerActions({
 
     closeMenu();
 
+    resetRestrictionDetails();
     setPendingStatus(status);
   }
 
@@ -108,12 +124,19 @@ function CustomerActions({
     if (actionLock.current) return;
 
     setPendingStatus(null);
+    resetRestrictionDetails();
   }
 
-  // CONFIRM STATUS UPDATE
+  // CONFIRM STATUS REQUEST
 
   async function confirmStatusAction() {
-    if (actionLock.current || !pendingStatus) return;
+    if (
+      actionLock.current ||
+      !pendingStatus ||
+      isConfirmationDisabled
+    ) {
+      return;
+    }
 
     actionLock.current = true;
     setIsProcessing(true);
@@ -123,12 +146,17 @@ function CustomerActions({
 
       await onStatusUpdate(
         account.accountNumber,
-        pendingStatus
+        pendingStatus,
+        {
+          reason: reason.trim(),
+          resolution: resolution.trim(),
+        }
       );
     } finally {
       actionLock.current = false;
       setIsProcessing(false);
       setPendingStatus(null);
+      resetRestrictionDetails();
     }
   }
 
@@ -311,9 +339,84 @@ function CustomerActions({
           confirmLabel={confirmation.confirmLabel}
           variant={confirmation.variant}
           isProcessing={isProcessing}
+          isConfirmDisabled={isConfirmationDisabled}
           onConfirm={confirmStatusAction}
           onCancel={cancelStatusAction}
-        />
+        >
+          <div className="restriction-request-form">
+            {requiresRestrictionDetails && (
+              <>
+                <div className="form-group restriction-form-group">
+                  <label
+                    className="form-label restriction-form-label"
+                    htmlFor="restriction-reason"
+                  >
+                    Reason for restriction *
+                  </label>
+
+                  <textarea
+                    id="restriction-reason"
+                    className="form-input restriction-textarea"
+                    placeholder="Explain why this account is being restricted..."
+                    value={reason}
+                    maxLength={500}
+                    rows={3}
+                    required
+                    disabled={isProcessing}
+                    onChange={(event) =>
+                      setReason(event.target.value)
+                    }
+                  />
+
+                  <span className="restriction-character-count">
+                    {reason.length}/500
+                  </span>
+                </div>
+
+                <div className="form-group restriction-form-group">
+                  <label
+                    className="form-label restriction-form-label"
+                    htmlFor="restriction-resolution"
+                  >
+                    Resolution instructions *
+                  </label>
+
+                  <textarea
+                    id="restriction-resolution"
+                    className="form-input restriction-textarea"
+                    placeholder="Explain what the customer should do to resolve this restriction..."
+                    value={resolution}
+                    maxLength={500}
+                    rows={3}
+                    required
+                    disabled={isProcessing}
+                    onChange={(event) =>
+                      setResolution(event.target.value)
+                    }
+                  />
+
+                  <span className="restriction-character-count">
+                    {resolution.length}/500
+                  </span>
+                </div>
+              </>
+            )}
+
+            <div className="restriction-approval-notice">
+              <ShieldCheck
+                size={18}
+                className="restriction-approval-icon"
+                aria-hidden="true"
+              />
+
+              <p className="restriction-approval-text">
+                This request requires approval from another
+                authorized administrator before the account
+                status can be changed.
+              </p>
+            </div>
+          </div>
+        </ConfirmationDialog>
       )}
     </div>
   );

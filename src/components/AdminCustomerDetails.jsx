@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
+import { useApprovals } from "../context/ApprovalsContext";
 import useDebounce from "../hooks/useDebounce";
 
 import {
@@ -61,7 +62,8 @@ const VALID_PERIODS = [
 function AdminCustomerDetails() {
   const { accountNumber } = useParams();
 
-  const { getAccount, updateAccountStatus } = useAccounts();
+  const { getAccount } = useAccounts();
+  const { submitStatusRequest } = useApprovals();
 
   const [operation, setOperation] = useState("");
   const [message, setMessage] = useState("");
@@ -189,13 +191,23 @@ function AdminCustomerDetails() {
     setMessageType("success");
   }
 
-  // ACCOUNT STATUS MANAGEMENT
+  // ACCOUNT STATUS APPROVAL REQUEST
 
-  function handleStatusUpdate(accountNumber, status) {
-    const result = updateAccountStatus(accountNumber, status);
+  function handleStatusUpdate(
+    accountNumber,
+    status,
+    details = {},
+  ) {
+    const result = submitStatusRequest(
+      accountNumber,
+      status,
+      details,
+    );
 
     setMessage(result.message);
     setMessageType(result.success ? "success" : "error");
+
+    return result;
   }
 
   // RESET TRANSACTION FILTERS
@@ -412,137 +424,29 @@ function AdminCustomerDetails() {
 
       {/* CUSTOMER PROFILE */}
 
-      <section className="customer-profile-card">
-        <div className="customer-profile-header">
-          <div className="customer-profile-identity">
-            <div
-              className="customer-profile-avatar"
-              aria-hidden="true"
-            >
+      <section className="customer-details-profile">
+        <div className="customer-details-profile-header">
+          <div className="customer-details-identity">
+            <div className="customer-details-avatar">
               {account.name
-                .trim()
-                .split(/\s+/)
+                .split(" ")
                 .slice(0, 2)
                 .map((name) => name.charAt(0))
                 .join("")
                 .toUpperCase()}
             </div>
 
-            <div className="customer-profile-heading">
-              <h2 className="customer-profile-name">
+            <div className="customer-details-identity-info">
+              <h2 className="customer-details-name">
                 {account.name}
               </h2>
 
-              <div className="customer-profile-account-details">
-                <span className="customer-profile-number">
-                  {account.accountNumber}
-                </span>
-
-                <button
-                  type="button"
-                  className={`customer-profile-copy ${
-                    copied ? "customer-profile-copied" : ""
-                  }`}
-                  onClick={copyAccountNumber}
-                  aria-label="Copy account number"
-                  title={
-                    copied
-                      ? "Account number copied"
-                      : "Copy account number"
-                  }
-                >
-                  {copied ? (
-                    <Check
-                      size={15}
-                      className="customer-copy-icon"
-                    />
-                  ) : (
-                    <Copy
-                      size={15}
-                      className="customer-copy-icon"
-                    />
-                  )}
-                </button>
-
-                <span
-                  className="customer-copy-feedback"
-                  role="status"
-                >
-                  {copied ? "Copied" : ""}
-                </span>
-              </div>
+              <p className="customer-details-account-type">
+                {account.type === "business"
+                  ? "Business account"
+                  : "Individual account"}
+              </p>
             </div>
-          </div>
-
-          {/* ACCOUNT MANAGEMENT ACTIONS */}
-
-          <div className="customer-profile-actions">
-            <button
-              type="button"
-              className="btn customer-profile-credit"
-              onClick={() =>
-                openBalanceModal(
-                  account.accountNumber,
-                  "credit",
-                )
-              }
-            >
-              <ArrowDownLeft
-                size={16}
-                className="customer-profile-action-icon"
-              />
-
-              <span className="customer-profile-action-label">
-                Credit account
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="btn customer-profile-debit"
-              onClick={() =>
-                openBalanceModal(
-                  account.accountNumber,
-                  "debit",
-                )
-              }
-            >
-              <ArrowUpRight
-                size={16}
-                className="customer-profile-action-icon"
-              />
-
-              <span className="customer-profile-action-label">
-                Debit account
-              </span>
-            </button>
-
-            <CustomerActions
-              account={account}
-              onBalanceUpdate={openBalanceModal}
-              onStatusUpdate={handleStatusUpdate}
-              isDetailsPage={true}
-            />
-          </div>
-        </div>
-
-        {/* ACCOUNT INFORMATION */}
-
-        <div className="customer-profile-information">
-          <div className="customer-profile-field">
-            <span className="customer-profile-label">
-              Account type
-            </span>
-
-            <span className="customer-profile-value account-type">
-              {account.type}
-            </span>
-          </div>
-
-          <div className="customer-profile-field">
-            <span className="customer-profile-label">
-              Account status
-            </span>
 
             <span
               className={`account-status status-${account.status}`}
@@ -551,59 +455,137 @@ function AdminCustomerDetails() {
             </span>
           </div>
 
-          <div className="customer-profile-field">
-            <span className="customer-profile-label">
-              Total transactions
+          <CustomerActions
+            account={account}
+            onBalanceUpdate={openBalanceModal}
+            onStatusUpdate={handleStatusUpdate}
+            isDetailsPage
+          />
+        </div>
+
+        <div className="customer-details-information">
+          <div className="customer-details-info-item">
+            <span className="customer-details-info-label">
+              Account number
             </span>
 
-            <span className="customer-profile-value">
-              {transactions.length.toLocaleString()}
+            <div className="customer-details-account-number">
+              <span className="customer-details-info-value">
+                {account.accountNumber}
+              </span>
+
+              <button
+                type="button"
+                className="customer-details-copy-button"
+                onClick={copyAccountNumber}
+                aria-label={
+                  copied
+                    ? "Account number copied"
+                    : "Copy account number"
+                }
+              >
+                {copied ? (
+                  <Check size={16} />
+                ) : (
+                  <Copy size={16} />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="customer-details-info-item">
+            <span className="customer-details-info-label">
+              Email address
+            </span>
+
+            <span className="customer-details-info-value">
+              {account.email || "Not provided"}
+            </span>
+          </div>
+
+          <div className="customer-details-info-item">
+            <span className="customer-details-info-label">
+              Phone number
+            </span>
+
+            <span className="customer-details-info-value">
+              {account.phone || "Not provided"}
             </span>
           </div>
         </div>
 
-        {/* ACCOUNT RESTRICTION NOTICE */}
-
-        {isRestricted && (
-          <div
-            className={`customer-restriction-notice restriction-${account.status}`}
-            role="status"
+        <div className="customer-details-balance-actions">
+          <button
+            type="button"
+            className="btn btn-primary customer-details-credit-button"
+            onClick={() =>
+              openBalanceModal(accountNumber, "credit")
+            }
           >
-            {isFrozen ? (
-              <Snowflake
-                size={20}
-                className="customer-restriction-icon"
-              />
-            ) : (
-              <ShieldAlert
-                size={20}
-                className="customer-restriction-icon"
-              />
-            )}
+            <ArrowDownLeft size={18} />
+            Credit account
+          </button>
 
-            <div className="customer-restriction-content">
-              <h3 className="customer-restriction-title">
-                {isFrozen
-                  ? "This account is frozen"
-                  : "This account is suspended"}
-              </h3>
-
-              <p className="customer-restriction-description">
-                {isFrozen
-                  ? "The customer can log in but cannot perform transactions until the account is unfrozen."
-                  : "The customer cannot log in or perform transactions until the account is reactivated."}
-              </p>
-            </div>
-          </div>
-        )}
+          <button
+            type="button"
+            className="btn btn-secondary customer-details-debit-button"
+            onClick={() =>
+              openBalanceModal(accountNumber, "debit")
+            }
+          >
+            <ArrowUpRight size={18} />
+            Debit account
+          </button>
+        </div>
       </section>
 
-      {/* FINANCIAL SUMMARY */}
+      {/* ACCOUNT RESTRICTION */}
 
-      <section
-        className="customer-details-summary"
-        aria-label="Customer financial summary"
-      >
+      {isRestricted && (
+        <section
+          className={`customer-details-restriction restriction-${account.status}`}
+        >
+          <div className="customer-details-restriction-icon">
+            {isFrozen ? (
+              <Snowflake size={22} />
+            ) : (
+              <ShieldAlert size={22} />
+            )}
+          </div>
+
+          <div className="customer-details-restriction-content">
+            <h3 className="customer-details-restriction-title">
+              {isFrozen
+                ? "Account frozen"
+                : "Account suspended"}
+            </h3>
+
+            <p className="customer-details-restriction-description">
+              {isFrozen
+                ? "This customer can log in but cannot perform transactions."
+                : "This customer cannot log in or perform transactions."}
+            </p>
+
+            {account.restriction?.reason && (
+              <p className="customer-details-restriction-reason">
+                <strong>Reason: </strong>
+                {account.restriction.reason}
+              </p>
+            )}
+
+            {account.restriction?.resolution && (
+              <p className="customer-details-restriction-resolution">
+                <strong>Resolution: </strong>
+                {account.restriction.resolution}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* ACCOUNT SUMMARY */}
+
+      <section className="customer-details-summary">
         {summaryCards.map((card) => {
           const Icon = card.icon;
 
@@ -612,19 +594,15 @@ function AdminCustomerDetails() {
               key={card.id}
               className={`customer-details-summary-card customer-summary-${card.id}`}
             >
-              <div className="customer-summary-header">
-                <span className="customer-summary-label">
-                  {card.label}
-                </span>
-
-                <Icon
-                  size={20}
-                  className="customer-summary-icon"
-                  aria-hidden="true"
-                />
+              <div className="customer-details-summary-icon">
+                <Icon size={20} aria-hidden="true" />
               </div>
 
-              <h3 className="customer-summary-value">
+              <p className="customer-details-summary-label">
+                {card.label}
+              </p>
+
+              <h3 className="customer-details-summary-value">
                 {formatCurrency(card.value)}
               </h3>
             </article>
@@ -642,7 +620,7 @@ function AdminCustomerDetails() {
             </h2>
 
             <p className="section-description">
-              View all transactions associated with this account.
+              View financial activity for this account.
             </p>
           </div>
 

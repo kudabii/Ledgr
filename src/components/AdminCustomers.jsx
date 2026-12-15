@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
+import { useApprovals } from "../context/ApprovalsContext";
 import useDebounce from "../hooks/useDebounce";
 
 import DashboardHeader from "./DashboardHeader";
@@ -28,7 +29,8 @@ const ACCOUNT_STATUS_OPTIONS = [
 ];
 
 function AdminCustomers() {
-  const { accounts, updateAccountStatus } = useAccounts();
+  const { accounts } = useAccounts();
+  const { submitStatusRequest } = useApprovals();
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -178,13 +180,23 @@ function AdminCustomers() {
     setMessageType("success");
   }
 
-  // UPDATE ACCOUNT STATUS
+  // SUBMIT ACCOUNT STATUS APPROVAL REQUEST
 
-  function handleStatusUpdate(accountNumber, status) {
-    const result = updateAccountStatus(accountNumber, status);
+  function handleStatusUpdate(
+    accountNumber,
+    status,
+    details = {},
+  ) {
+    const result = submitStatusRequest(
+      accountNumber,
+      status,
+      details,
+    );
 
     setMessage(result.message);
     setMessageType(result.success ? "success" : "error");
+
+    return result;
   }
 
   return (

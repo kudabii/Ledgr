@@ -9,51 +9,48 @@ import { useAccounts } from "./AccountsContext";
 import { useNotifications } from "./NotificationsContext";
 import { delay } from "../utils/delay";
 
+import {
+  loadAdminAccounts,
+  saveAdminAccounts,
+  getAdminById,
+  getAdminByUsername,
+  createAdminSession,
+} from "../utils/adminAccounts";
+
 const AuthContext = createContext();
 
 const SESSION_KEY = "ledgr-session";
 const CUSTOMER_REMEMBER_KEY = "ledgr-remembered-customer";
 const ADMIN_REMEMBER_KEY = "ledgr-remembered-admin";
-const ADMIN_ACCOUNT_KEY = "ledgr-admin-account";
 
 const RESET_CODE_EXPIRY = 5 * 60 * 1000;
 const MAX_RESET_ATTEMPTS = 5;
-
-const DEFAULT_ADMIN = {
-  name: "Administrator",
-  username: "admin",
-  password: "admin123",
-  email: "",
-  phone: "",
-  role: "admin",
-};
-
-// LOAD ADMIN ACCOUNT
-
-function loadAdminAccount() {
-  try {
-    const stored = JSON.parse(
-      localStorage.getItem(ADMIN_ACCOUNT_KEY) || "null",
-    );
-
-    return {
-      ...DEFAULT_ADMIN,
-      ...stored,
-    };
-  } catch {
-    return { ...DEFAULT_ADMIN };
-  }
-}
 
 // GET CURRENT SESSION
 
 function getSession() {
   try {
-    return JSON.parse(
+    const session = JSON.parse(
       sessionStorage.getItem(SESSION_KEY) ||
         localStorage.getItem(SESSION_KEY) ||
         "null",
     );
+
+    if (!session) return null;
+
+    // MIGRATE AND VALIDATE ADMINISTRATOR SESSIONS
+
+    if (session.role === "admin") {
+      const admins = loadAdminAccounts();
+
+      const admin = session.id
+        ? getAdminById(admins, session.id)
+        : getAdminByUsername(admins, session.username);
+
+      return admin ? createAdminSession(admin) : null;
+    }
+
+    return session;
   } catch {
     return null;
   }
@@ -68,8 +65,6 @@ function getRememberedIdentifier(type) {
       : CUSTOMER_REMEMBER_KEY;
 
   const identifier = localStorage.getItem(key) || "";
-
-  // IGNORE PREVIOUSLY REMEMBERED ACCOUNT NUMBERS
 
   if (
     type === "customer" &&
@@ -126,8 +121,8 @@ export function AuthProvider({ children }) {
 
   const [user, setUser] = useState(getSession);
 
-  const [adminAccount, setAdminAccount] =
-    useState(loadAdminAccount);
+  const [adminAccounts, setAdminAccounts] =
+    useState(loadAdminAccounts);
 
   const [isAuthenticating, setIsAuthenticating] =
     useState(false);
@@ -141,15 +136,30 @@ export function AuthProvider({ children }) {
 
   const isAuthenticated = user !== null;
 
-  // SAVE ADMIN ACCOUNT
+  const isChecker =
+    user?.role === "admin" &&
+    user?.adminRole === "checker";
+
+  // GET CURRENT ADMINISTRATOR
+
+  const adminAccount =
+    user?.role === "admin"
+      ? getAdminById(adminAccounts, user.id)
+      : null;
+
+  // SAVE INDIVIDUAL ADMINISTRATOR ACCOUNT
 
   function saveAdminAccount(updatedAdmin) {
-    localStorage.setItem(
-      ADMIN_ACCOUNT_KEY,
-      JSON.stringify(updatedAdmin),
+    const updatedAccounts = adminAccounts.map(
+      (admin) =>
+        admin.id === updatedAdmin.id
+          ? updatedAdmin
+          : admin,
     );
 
-    setAdminAccount(updatedAdmin);
+    saveAdminAccounts(updatedAccounts);
+
+    setAdminAccounts(updatedAccounts);
   }
 
   // CREATE SESSION
@@ -201,27 +211,23 @@ export function AuthProvider({ children }) {
     try {
       await delay(800);
 
-      if (
-        username !== adminAccount.username ||
-        password !== adminAccount.password
-      ) {
+      const account = getAdminByUsername(
+        adminAccounts,
+        username,
+      );
+
+      if (!account || account.password !== password) {
         return {
           success: false,
           message: "Wrong username or password",
         };
       }
 
-      const admin = {
-        name: adminAccount.name,
-        username: adminAccount.username,
-        email: adminAccount.email,
-        phone: adminAccount.phone,
-        role: "admin",
-      };
+      const admin = createAdminSession(account);
 
       saveRememberedIdentifier(
         "admin",
-        username,
+        account.username,
         rememberMe,
       );
 
@@ -293,6 +299,16 @@ export function AuthProvider({ children }) {
           success: false,
           message: "Account suspended",
           code: "ACCOUNT_SUSPENDED",
+
+          restriction: {
+            reason:
+              account.restriction?.reason ||
+              "Your account has been suspended by an administrator.",
+
+            resolution:
+              account.restriction?.resolution ||
+              "Please contact customer support or visit your nearest branch.",
+          },
         };
       }
 
@@ -330,13 +346,9 @@ export function AuthProvider({ children }) {
     if (!user) return null;
 
     if (user.role === "admin") {
-      return {
-        name: adminAccount.name,
-        username: adminAccount.username,
-        email: adminAccount.email,
-        phone: adminAccount.phone,
-        role: "admin",
-      };
+      return adminAccount
+        ? createAdminSession(adminAccount)
+        : null;
     }
 
     const account = getAccount(user.accountNumber);
@@ -397,6 +409,26 @@ export function AuthProvider({ children }) {
     // ADMIN PROFILE
 
     if (user.role === "admin") {
+      if (!adminAccount) {
+        return {
+          success: false,
+          message: "Administrator account not found",
+        };
+      }
+
+      const emailExists = adminAccounts.some(
+        (admin) =>
+          admin.id !== user.id &&
+          admin.email?.trim().toLowerCase() === email,
+      );
+
+      if (emailExists) {
+        return {
+          success: false,
+          message: "This email address is already in use",
+        };
+      }
+
       const updatedAdmin = {
         ...adminAccount,
         ...updatedProfile,
@@ -404,10 +436,9 @@ export function AuthProvider({ children }) {
 
       saveAdminAccount(updatedAdmin);
 
-      updateSession({
-        ...user,
-        ...updatedProfile,
-      });
+      updateSession(
+        createAdminSession(updatedAdmin),
+      );
 
       addNotification({
         recipientId: "admin",
@@ -503,6 +534,13 @@ export function AuthProvider({ children }) {
     // ADMIN PASSWORD
 
     if (user.role === "admin") {
+      if (!adminAccount) {
+        return {
+          success: false,
+          message: "Administrator account not found",
+        };
+      }
+
       if (adminAccount.password !== currentPassword) {
         return {
           success: false,
@@ -575,11 +613,13 @@ export function AuthProvider({ children }) {
     let account;
 
     if (loginType === "admin") {
-      if (
-        adminAccount.email?.trim().toLowerCase() ===
-        cleanEmail
-      ) {
-        account = adminAccount;
+      const matchingAdmins = adminAccounts.filter(
+        (admin) =>
+          admin.email?.trim().toLowerCase() === cleanEmail,
+      );
+
+      if (matchingAdmins.length === 1) {
+        account = matchingAdmins[0];
       }
     } else {
       const matchingAccounts = accounts.filter(
@@ -616,6 +656,10 @@ export function AuthProvider({ children }) {
       requestId,
       loginType,
       email: cleanEmail,
+
+      adminId:
+        loginType === "admin" ? account.id : null,
+
       accountNumber: account.accountNumber || null,
       originalPassword: account.password,
       code,
@@ -772,7 +816,10 @@ export function AuthProvider({ children }) {
 
     const account =
       request.loginType === "admin"
-        ? adminAccount
+        ? getAdminById(
+            adminAccounts,
+            request.adminId,
+          )
         : getAccount(request.accountNumber);
 
     if (
@@ -803,7 +850,7 @@ export function AuthProvider({ children }) {
 
     if (request.loginType === "admin") {
       saveAdminAccount({
-        ...adminAccount,
+        ...account,
         password: newPassword,
       });
 
@@ -876,6 +923,7 @@ export function AuthProvider({ children }) {
         isAuthenticated,
         isAuthenticating,
         isLoggingOut,
+        isChecker,
         loginAdmin,
         loginCustomer,
         getRememberedIdentifier,

@@ -6,6 +6,7 @@ import AdminCustomers from "./components/AdminCustomers";
 import AdminCustomerDetails from "./components/AdminCustomerDetails";
 import AdminTransactions from "./components/AdminTransactions";
 import AdminAnalytics from "./components/AdminAnalytics";
+import AdminApprovals from "./components/AdminApprovals";
 import CustomerDashboard from "./components/CustomerDashboard";
 import TransactionPage from "./components/TransactionPage";
 import StatementsPage from "./components/StatementsPage";
@@ -81,6 +82,22 @@ function App() {
           <Route
             path="analytics"
             element={<AdminAnalytics />}
+          />
+
+          {/* CHECKER-ONLY APPROVALS ROUTE */}
+
+          <Route
+            path="approvals"
+            element={
+              user?.adminRole === "checker" ? (
+                <AdminApprovals />
+              ) : (
+                <Navigate
+                  to="/admin/dashboard"
+                  replace
+                />
+              )
+            }
           />
 
           <Route

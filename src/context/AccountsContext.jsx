@@ -54,11 +54,7 @@ export function AccountsProvider({ children }) {
 
   // CREATE TRANSACTION PIN
 
-  async function createTransactionPin(
-    accountNumber,
-    pin,
-    confirmPin,
-  ) {
+  async function createTransactionPin(accountNumber, pin, confirmPin) {
     const account = getAccount(accountNumber);
 
     if (!account) {
@@ -208,10 +204,7 @@ export function AccountsProvider({ children }) {
     newPin,
     confirmPin,
   ) {
-    const verification = await verifyAccountPin(
-      accountNumber,
-      currentPin,
-    );
+    const verification = await verifyAccountPin(accountNumber, currentPin);
 
     if (!verification.success) {
       return verification;
@@ -365,11 +358,7 @@ export function AccountsProvider({ children }) {
 
   // UPDATE ACCOUNT PASSWORD
 
-  function updateAccountPassword(
-    accountNumber,
-    currentPassword,
-    newPassword,
-  ) {
+  function updateAccountPassword(accountNumber, currentPassword, newPassword) {
     const account = getAccount(accountNumber);
 
     if (!account) {
@@ -530,9 +519,7 @@ export function AccountsProvider({ children }) {
 
     const beneficiaries = getBeneficiaries(accountNumber);
 
-    const beneficiary = beneficiaries.find(
-      (item) => item.id === beneficiaryId,
-    );
+    const beneficiary = beneficiaries.find((item) => item.id === beneficiaryId);
 
     if (!beneficiary) {
       return {
@@ -562,12 +549,7 @@ export function AccountsProvider({ children }) {
 
   // APPLY BALANCE UPDATE
 
-  function applyBalanceUpdate(
-    accountNumber,
-    amount,
-    type,
-    source,
-  ) {
+  function applyBalanceUpdate(accountNumber, amount, type, source) {
     const value = Number(amount);
 
     if (!accountNumber) {
@@ -662,9 +644,7 @@ export function AccountsProvider({ children }) {
       return {
         ...item,
         balance:
-          type === "credit"
-            ? item.balance + total
-            : item.balance - total,
+          type === "credit" ? item.balance + total : item.balance - total,
         transactions: [...item.transactions, transaction],
       };
     });
@@ -720,12 +700,7 @@ export function AccountsProvider({ children }) {
 
   // ADMIN BALANCE UPDATE
 
-  function updateBalance(
-    accountNumber,
-    amount,
-    type,
-    source = "admin",
-  ) {
+  function updateBalance(accountNumber, amount, type, source = "admin") {
     if (source !== "admin") {
       return {
         success: false,
@@ -733,52 +708,31 @@ export function AccountsProvider({ children }) {
       };
     }
 
-    return applyBalanceUpdate(
-      accountNumber,
-      amount,
-      type,
-      "admin",
-    );
+    return applyBalanceUpdate(accountNumber, amount, type, "admin");
   }
 
   // DEPOSIT
 
   async function deposit(accountNumber, amount, pin) {
-    const verification = await verifyAccountPin(
-      accountNumber,
-      pin,
-    );
+    const verification = await verifyAccountPin(accountNumber, pin);
 
     if (!verification.success) {
       return verification;
     }
 
-    return applyBalanceUpdate(
-      accountNumber,
-      amount,
-      "credit",
-      "customer",
-    );
+    return applyBalanceUpdate(accountNumber, amount, "credit", "customer");
   }
 
   // WITHDRAW
 
   async function withdraw(accountNumber, amount, pin) {
-    const verification = await verifyAccountPin(
-      accountNumber,
-      pin,
-    );
+    const verification = await verifyAccountPin(accountNumber, pin);
 
     if (!verification.success) {
       return verification;
     }
 
-    return applyBalanceUpdate(
-      accountNumber,
-      amount,
-      "debit",
-      "customer",
-    );
+    return applyBalanceUpdate(accountNumber, amount, "debit", "customer");
   }
 
   // TRANSFER
@@ -792,10 +746,7 @@ export function AccountsProvider({ children }) {
   ) {
     // VERIFY TRANSACTION PIN
 
-    const verification = await verifyAccountPin(
-      senderNumber,
-      pin,
-    );
+    const verification = await verifyAccountPin(senderNumber, pin);
 
     if (!verification.success) {
       return verification;
@@ -862,11 +813,7 @@ export function AccountsProvider({ children }) {
 
     // CHECK TRANSFER LIMIT
 
-    const limitResult = validateTransactionLimit(
-      sender,
-      "transfer",
-      value,
-    );
+    const limitResult = validateTransactionLimit(sender, "transfer", value);
 
     if (!limitResult.success) {
       return limitResult;
@@ -874,10 +821,7 @@ export function AccountsProvider({ children }) {
 
     // CALCULATE TRANSACTION FEE
 
-    const fee = calculateTransactionFee(
-      "internal-transfer",
-      value,
-    );
+    const fee = calculateTransactionFee("internal-transfer", value);
 
     const total = value + fee;
 
@@ -928,10 +872,7 @@ export function AccountsProvider({ children }) {
         return {
           ...account,
           balance: account.balance - total,
-          transactions: [
-            ...account.transactions,
-            senderTransaction,
-          ],
+          transactions: [...account.transactions, senderTransaction],
         };
       }
 
@@ -939,10 +880,7 @@ export function AccountsProvider({ children }) {
         return {
           ...account,
           balance: account.balance + value,
-          transactions: [
-            ...account.transactions,
-            recipientTransaction,
-          ],
+          transactions: [...account.transactions, recipientTransaction],
         };
       }
 
@@ -997,11 +935,7 @@ export function AccountsProvider({ children }) {
   function reviewBulkPayments(senderNumber, payments) {
     const sender = getAccount(senderNumber);
 
-    return validateBulkPayments(
-      sender,
-      payments,
-      getAccount,
-    );
+    return validateBulkPayments(sender, payments, getAccount);
   }
 
   // EXECUTE BULK PAYMENTS
@@ -1009,10 +943,7 @@ export function AccountsProvider({ children }) {
   async function bulkTransfer(senderNumber, payments, pin) {
     // VERIFY TRANSACTION PIN
 
-    const verification = await verifyAccountPin(
-      senderNumber,
-      pin,
-    );
+    const verification = await verifyAccountPin(senderNumber, pin);
 
     if (!verification.success) {
       return verification;
@@ -1020,10 +951,7 @@ export function AccountsProvider({ children }) {
 
     // VALIDATE ENTIRE PAYMENT BATCH
 
-    const validation = reviewBulkPayments(
-      senderNumber,
-      payments,
-    );
+    const validation = reviewBulkPayments(senderNumber, payments);
 
     if (!validation.success) {
       return validation;
@@ -1089,10 +1017,10 @@ export function AccountsProvider({ children }) {
       const existingTransactions =
         recipientTransactions.get(payment.recipientNumber) || [];
 
-      recipientTransactions.set(
-        payment.recipientNumber,
-        [...existingTransactions, recipientTransaction],
-      );
+      recipientTransactions.set(payment.recipientNumber, [
+        ...existingTransactions,
+        recipientTransaction,
+      ]);
     }
 
     // CREATE BULK PAYMENT RECORD
@@ -1114,22 +1042,13 @@ export function AccountsProvider({ children }) {
       if (account.accountNumber === senderNumber) {
         return {
           ...account,
-          balance:
-            Math.round((account.balance - totalDebit) * 100) / 100,
-          transactions: [
-            ...account.transactions,
-            ...senderTransactions,
-          ],
-          bulkPayments: [
-            ...(account.bulkPayments || []),
-            batch,
-          ],
+          balance: Math.round((account.balance - totalDebit) * 100) / 100,
+          transactions: [...account.transactions, ...senderTransactions],
+          bulkPayments: [...(account.bulkPayments || []), batch],
         };
       }
 
-      const transactions = recipientTransactions.get(
-        account.accountNumber,
-      );
+      const transactions = recipientTransactions.get(account.accountNumber);
 
       if (!transactions) {
         return account;
@@ -1142,12 +1061,8 @@ export function AccountsProvider({ children }) {
 
       return {
         ...account,
-        balance:
-          Math.round((account.balance + totalCredit) * 100) / 100,
-        transactions: [
-          ...account.transactions,
-          ...transactions,
-        ],
+        balance: Math.round((account.balance + totalCredit) * 100) / 100,
+        transactions: [...account.transactions, ...transactions],
       };
     });
 
@@ -1209,13 +1124,10 @@ export function AccountsProvider({ children }) {
   }
 
   // UPDATE ACCOUNT STATUS
+  // UPDATE ACCOUNT STATUS — MAKER-CHECKER APPROVAL
 
-  function updateAccountStatus(accountNumber, newStatus) {
-    const validStatuses = [
-      "active",
-      "frozen",
-      "suspended",
-    ];
+  function updateAccountStatus(accountNumber, newStatus, approval = {}) {
+    const validStatuses = ["active", "frozen", "suspended"];
 
     if (!validStatuses.includes(newStatus)) {
       return {
@@ -1223,6 +1135,28 @@ export function AccountsProvider({ children }) {
         message: "Invalid account status",
       };
     }
+
+    // REQUIRE APPROVAL INFORMATION
+
+    const { approvalId, maker, checker } = approval;
+
+    if (!approvalId || !maker?.id || !checker?.id) {
+      return {
+        success: false,
+        message: "Account status changes require Maker-Checker approval.",
+      };
+    }
+
+    // PREVENT SELF-APPROVAL
+
+    if (maker.id === checker.id) {
+      return {
+        success: false,
+        message: "Administrators cannot approve their own requests.",
+      };
+    }
+
+    // VALIDATE CUSTOMER ACCOUNT
 
     const account = getAccount(accountNumber);
 
@@ -1240,19 +1174,76 @@ export function AccountsProvider({ children }) {
       };
     }
 
-    if (
-      account.status !== "active" &&
-      newStatus !== "active"
-    ) {
+    if (account.status !== "active" && newStatus !== "active") {
       return {
         success: false,
         message: "Restore the account to active first",
       };
     }
 
+    // VALIDATE RESTRICTION DETAILS
+
+    const reason = String(approval.reason ?? "").trim();
+
+    const resolution = String(approval.resolution ?? "").trim();
+
+    const isRestricted = newStatus === "frozen" || newStatus === "suspended";
+
+    if (isRestricted && (!reason || !resolution)) {
+      return {
+        success: false,
+        message: "Restriction reason and resolution instructions are required.",
+      };
+    }
+
+    if (reason.length > 500 || resolution.length > 500) {
+      return {
+        success: false,
+        message: "Restriction details cannot exceed 500 characters each.",
+      };
+    }
+
+    // CREATE RESTRICTION RECORD
+
+    const updatedAt = new Date().toISOString();
+
+    const restriction = isRestricted
+      ? {
+          status: newStatus,
+          reason,
+          resolution,
+          approvalId,
+          maker,
+          checker,
+          restrictedAt: updatedAt,
+        }
+      : null;
+
+    // CREATE ACCOUNT STATUS HISTORY
+
+    const statusRecord = {
+      id: crypto.randomUUID(),
+      approvalId,
+      previousStatus: account.status,
+      newStatus,
+      reason,
+      resolution,
+      maker,
+      checker,
+      date: updatedAt,
+    };
+
+    // UPDATE ACCOUNT
+
     const updatedAccounts = accountsRef.current.map((item) =>
       item.accountNumber === accountNumber
-        ? { ...item, status: newStatus }
+        ? {
+            ...item,
+            status: newStatus,
+            restriction,
+            statusUpdatedAt: updatedAt,
+            statusHistory: [...(item.statusHistory || []), statusRecord],
+          }
         : item,
     );
 
@@ -1263,14 +1254,20 @@ export function AccountsProvider({ children }) {
     const statusNotifications = {
       frozen: {
         title: "Account frozen",
+
         message:
-          "Your account has been frozen. You can log in but cannot perform transactions.",
+          `Your account has been frozen. You can log in but cannot perform transactions.\n\n` +
+          `Reason: ${reason}\n\n` +
+          `How to resolve: ${resolution}`,
       },
 
       suspended: {
         title: "Account suspended",
+
         message:
-          "Your account has been suspended. Contact Ledgr support for assistance.",
+          `Your account has been suspended. You cannot log in or perform transactions.\n\n` +
+          `Reason: ${reason}\n\n` +
+          `How to resolve: ${resolution}`,
       },
 
       active: {
@@ -1293,7 +1290,7 @@ export function AccountsProvider({ children }) {
       type: `account-${newStatus}`,
       title: notification.title,
       message: notification.message,
-      reference: accountNumber,
+      reference: approvalId,
     });
 
     // ADMIN NOTIFICATION
@@ -1302,8 +1299,8 @@ export function AccountsProvider({ children }) {
       recipientId: "admin",
       type: `account-${newStatus}`,
       title: notification.title,
-      message: `${account.name}'s account is now ${newStatus}.`,
-      reference: accountNumber,
+      message: `${account.name}'s account is now ${newStatus}. Requested by ${maker.name} and approved by ${checker.name}.`,
+      reference: approvalId,
     });
 
     return {
@@ -1311,7 +1308,6 @@ export function AccountsProvider({ children }) {
       message: `${account.name}'s account is now ${newStatus}`,
     };
   }
-
   return (
     <AccountsContext.Provider
       value={{

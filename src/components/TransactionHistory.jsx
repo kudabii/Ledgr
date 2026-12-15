@@ -25,12 +25,6 @@ const TRANSACTION_TYPES = [
   { label: "All transactions", value: "all" },
   { label: "Credits", value: "credit" },
   { label: "Debits", value: "debit" },
-  { label: "Deposits", value: "deposit" },
-  { label: "Withdrawals", value: "withdraw" },
-  { label: "Internal transfers", value: "internal-transfer" },
-  { label: "External transfers", value: "external-transfer" },
-  { label: "Admin credits", value: "admin-credit" },
-  { label: "Admin debits", value: "admin-debit" },
 ];
 
 // GET LOCAL DATE
@@ -113,8 +107,7 @@ function TransactionHistory({ transactions = [] }) {
 
     const matchesType =
       transactionType === "all" ||
-      transaction.type === transactionType ||
-      transaction.transactionType === transactionType;
+      transaction.type === transactionType;
 
     const transactionDate = getLocalDate(transaction.date);
 

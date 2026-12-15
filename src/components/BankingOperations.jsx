@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Plus, ArrowDownToLine, ArrowUpRight } from "lucide-react";
+import { Plus, ArrowUpRight } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
 import { validateTransactionLimit } from "../utils/TransactionLimits";
@@ -91,11 +91,6 @@ function BankingOperations({
       type: "deposit",
       label: "Deposit",
       icon: Plus,
-    },
-    {
-      type: "withdraw",
-      label: "Withdraw",
-      icon: ArrowDownToLine,
     },
   ];
 

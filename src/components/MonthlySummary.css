@@ -10,6 +10,7 @@
   box-sizing: border-box;
   background: var(--color-surface);
   border-radius: 18px;
+  container-type: inline-size;
 }
 
 .monthly-summary-header {
@@ -33,36 +34,76 @@
   border-radius: var(--radius-full);
   color: var(--color-muted);
   font-size: 12px;
+  white-space: nowrap;
 }
 
-.monthly-summary-content {
+.monthly-summary .monthly-summary-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
 }
 
-.monthly-summary-row {
+.monthly-summary .monthly-summary-row {
   display: flex;
-  align-items: center;
+  flex-direction: row;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-width: 0;
   font-size: 13px;
   color: var(--color-muted);
 }
 
-.monthly-summary-row strong {
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 600;
-  text-align: right;
-  overflow-wrap: anywhere;
+.monthly-summary-row > span {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.monthly-summary-row .monthly-summary-income {
+.monthly-summary .monthly-summary-row strong {
+  margin-left: auto;
+  max-width: 100%;
+  color: var(--color-text);
+  font-size: clamp(13px, 4cqi, 16px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  text-align: right;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.monthly-summary .monthly-summary-row .monthly-summary-income {
   color: var(--color-primary);
 }
 
-.monthly-summary-count {
+.monthly-summary .monthly-summary-count {
   padding-top: 12px;
   border-top: 1px solid var(--color-border);
 }
+
+/* NARROW CARD LAYOUT */
+
+@container (max-width: 280px) {
+  .monthly-summary .monthly-summary-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .monthly-summary .monthly-summary-row strong {
+    margin-left: 0;
+    text-align: left;
+    font-size: 14px;
+  }
+
+  .monthly-summary .monthly-summary-count {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+

@@ -1,0 +1,458 @@
+/* CASH FLOW PAGE */
+
+.cash-flow-page {
+  width: 100%;
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  box-sizing: border-box;
+}
+
+/* DATE FILTER */
+
+.cash-flow-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 24px 0;
+}
+
+.cash-flow-period-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #e7eae7;
+  border-radius: 10px;
+}
+
+.cash-flow-period-button {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text-muted, #667085);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.cash-flow-period-button:hover {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--color-primary);
+}
+
+.cash-flow-period-button.active {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.cash-flow-period-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* SUMMARY GRID */
+
+.cash-flow-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.cash-flow-summary-card {
+  min-width: 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.cash-flow-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cash-flow-card-label {
+  color: var(--color-text-muted, #667085);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cash-flow-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.cash-flow-card-inflow .cash-flow-card-icon {
+  background: #e8f5e9;
+  color: var(--color-primary);
+}
+
+.cash-flow-card-outflow .cash-flow-card-icon {
+  background: #fff3e4;
+  color: #a15c16;
+}
+
+.cash-flow-card-net .cash-flow-card-icon {
+  background: var(--color-accent);
+  color: var(--color-primary);
+}
+
+.cash-flow-card-amount {
+  margin: 0 0 10px;
+  color: var(--color-text);
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.8px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.cash-flow-card-description {
+  margin: 0;
+  color: var(--color-text-muted, #667085);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cash-flow-card-net .cash-flow-card-amount {
+  color: var(--color-primary);
+}
+
+.cash-flow-card-net .cash-flow-negative {
+  color: #b42318;
+}
+
+/* SHARED SECTION HEADER */
+
+.cash-flow-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cash-flow-section-header > svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.cash-flow-section-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+/* CHART CARD */
+
+.cash-flow-chart-card {
+  min-width: 0;
+  padding: 24px;
+  margin-bottom: 24px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.cash-flow-chart-heading {
+  min-width: 0;
+}
+
+.cash-flow-chart-description {
+  margin: 8px 0 0;
+  color: var(--color-text-muted, #667085);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cash-flow-chart-container {
+  width: 100%;
+  min-width: 0;
+}
+
+.cash-flow-chart-container .recharts-cartesian-axis-tick-value {
+  fill: var(--color-text-muted, #667085);
+  font-family: inherit;
+}
+
+.cash-flow-chart-container .recharts-legend-item-text {
+  color: var(--color-text) !important;
+}
+
+/* CHART TOOLTIP */
+
+.cash-flow-chart-tooltip {
+  min-width: 180px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.cash-flow-tooltip-date {
+  margin: 0 0 12px;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cash-flow-tooltip-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.cash-flow-tooltip-indicator {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.cash-flow-tooltip-label {
+  color: var(--color-text-muted, #667085);
+}
+
+.cash-flow-tooltip-value {
+  margin-left: auto;
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* CHART EMPTY STATE */
+
+.cash-flow-chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  padding: 24px;
+  text-align: center;
+}
+
+.cash-flow-chart-empty > svg {
+  margin-bottom: 16px;
+  color: var(--color-primary);
+  opacity: 0.6;
+}
+
+.cash-flow-chart-empty h3 {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cash-flow-chart-empty p {
+  max-width: 280px;
+  margin: 0;
+  color: var(--color-text-muted, #667085);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* TRANSACTION BREAKDOWN */
+
+.cash-flow-breakdown {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.cash-flow-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cash-flow-breakdown-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  background: #f5f7f5;
+  border-radius: 12px;
+}
+
+.cash-flow-breakdown-item span {
+  color: var(--color-text-muted, #667085);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cash-flow-breakdown-item strong {
+  color: var(--color-primary);
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+  .cash-flow-summary-grid {
+    gap: 12px;
+  }
+
+  .cash-flow-summary-card {
+    padding: 18px;
+  }
+
+  .cash-flow-card-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .cash-flow-card-label {
+    font-size: 13px;
+  }
+
+  .cash-flow-breakdown-grid {
+    gap: 12px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .cash-flow-page {
+    padding: 20px 16px 32px;
+  }
+
+  .cash-flow-toolbar {
+    justify-content: flex-start;
+    margin: 20px 0;
+  }
+
+  .cash-flow-period-filter {
+    width: 100%;
+  }
+
+  .cash-flow-period-button {
+    flex: 1;
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .cash-flow-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .cash-flow-summary-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .cash-flow-card-net {
+    grid-column: 1 / -1;
+  }
+
+  .cash-flow-card-header {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .cash-flow-card-amount {
+    font-size: 22px;
+  }
+
+  .cash-flow-card-description {
+    font-size: 12px;
+  }
+
+  .cash-flow-chart-card,
+  .cash-flow-breakdown {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .cash-flow-chart-card {
+    margin-bottom: 16px;
+  }
+
+  .cash-flow-section-title {
+    font-size: 16px;
+  }
+
+  .cash-flow-section-header {
+    margin-bottom: 20px;
+  }
+
+  .cash-flow-breakdown-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .cash-flow-breakdown-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+  }
+
+  .cash-flow-breakdown-item strong {
+    font-size: 22px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .cash-flow-page {
+    padding-inline: 12px;
+  }
+
+  .cash-flow-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cash-flow-period-button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+
+  .cash-flow-card-amount {
+    font-size: 24px;
+  }
+
+  .cash-flow-chart-card {
+    padding: 12px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .cash-flow-period-button {
+    transition: none;
+  }
+}

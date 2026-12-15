@@ -1,3 +1,5 @@
+import { formatCurrency } from "./transactionUtils";
+
 export const transactionLimits = {
   individual: {
     deposit: {
@@ -101,7 +103,7 @@ export function validateTransactionLimit(
   if (value > limit.single) {
     return {
       success: false,
-      message: `Single ${operation} limit is ₦${limit.single.toLocaleString()}`,
+      message: `Single ${operation} limit is ${formatCurrency(limit.single)}`,
     };
   }
 
@@ -114,7 +116,7 @@ export function validateTransactionLimit(
   if (value > remainingLimit) {
     return {
       success: false,
-      message: `Daily ${operation} limit exceeded. Remaining limit: ₦${remainingLimit.toLocaleString()}`,
+      message: `Daily ${operation} limit exceeded. Remaining limit: ${formatCurrency(remainingLimit)}`,
     };
   }
 

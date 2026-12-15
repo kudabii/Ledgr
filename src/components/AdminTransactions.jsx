@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Search,
   ChevronLeft,
@@ -38,15 +38,80 @@ const TRANSACTION_TYPE_OPTIONS = [
   { value: "admin-debit", label: "Admin debit" },
 ];
 
+const VALID_PERIODS = [
+  "today",
+  "yesterday",
+  "7",
+  "30",
+  "this-month",
+  "last-month",
+  "all",
+  "custom",
+];
+
 function AdminTransactions() {
   const { accounts } = useAccounts();
 
-  const [search, setSearch] = useState("");
-  const [transactionType, setTransactionType] = useState("all");
-  const [dateFilter, setDateFilter] = useState("all");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // URL FILTERS
+
+  const search = searchParams.get("search") || "";
+
+  const typeParam = searchParams.get("type");
+
+  const transactionType = TRANSACTION_TYPE_OPTIONS.some(
+    (option) => option.value === typeParam,
+  )
+    ? typeParam
+    : "all";
+
+  const periodParam = searchParams.get("period");
+
+  const dateFilter = VALID_PERIODS.includes(periodParam)
+    ? periodParam
+    : "all";
+
+  const startDate = searchParams.get("startDate") || "";
+  const endDate = searchParams.get("endDate") || "";
+
+  const pageParam = Number(searchParams.get("page"));
+
+  const currentPage =
+    Number.isSafeInteger(pageParam) && pageParam > 0
+      ? pageParam
+      : 1;
+
+  // UPDATE URL FILTERS
+
+  function updateFilters(updates, replace = false) {
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+
+        Object.entries(updates).forEach(([key, value]) => {
+          if (
+            value === "" ||
+            value == null ||
+            (key === "type" && value === "all") ||
+            (key === "period" && value === "all") ||
+            (key === "page" && value === 1)
+          ) {
+            params.delete(key);
+          } else {
+            params.set(key, String(value));
+          }
+        });
+
+        return params;
+      },
+      { replace },
+    );
+  }
+
+  function setCurrentPage(page) {
+    updateFilters({ page });
+  }
 
   // DEBOUNCED SEARCH
 
@@ -130,29 +195,37 @@ function AdminTransactions() {
   // RESET FILTERS
 
   function resetFilters() {
-    setSearch("");
-    setTransactionType("all");
-    setDateFilter("all");
-    setStartDate("");
-    setEndDate("");
-    setCurrentPage(1);
+    updateFilters({
+      search: "",
+      type: "all",
+      period: "all",
+      startDate: "",
+      endDate: "",
+      page: 1,
+    });
   }
 
   // HANDLE DATE FILTERS
 
   function handlePeriodChange(value) {
-    setDateFilter(value);
-    setCurrentPage(1);
+    updateFilters({
+      period: value,
+      page: 1,
+    });
   }
 
   function handleStartDateChange(value) {
-    setStartDate(value);
-    setCurrentPage(1);
+    updateFilters({
+      startDate: value,
+      page: 1,
+    });
   }
 
   function handleEndDateChange(value) {
-    setEndDate(value);
-    setCurrentPage(1);
+    updateFilters({
+      endDate: value,
+      page: 1,
+    });
   }
 
   return (
@@ -203,8 +276,13 @@ function AdminTransactions() {
               aria-label="Search transactions"
               value={search}
               onChange={(event) => {
-                setSearch(event.target.value);
-                setCurrentPage(1);
+                updateFilters(
+                  {
+                    search: event.target.value,
+                    page: 1,
+                  },
+                  true,
+                );
               }}
             />
           </div>
@@ -215,8 +293,10 @@ function AdminTransactions() {
             className="transaction-type-filter"
             ariaLabel="Filter by transaction type"
             onChange={(value) => {
-              setTransactionType(value);
-              setCurrentPage(1);
+              updateFilters({
+                type: value,
+                page: 1,
+              });
             }}
           />
 

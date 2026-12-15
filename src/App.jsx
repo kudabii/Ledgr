@@ -15,6 +15,8 @@ import SettingsPage from "./components/SettingsPage";
 import ChangePasswordPage from "./components/ChangePasswordPage";
 import TransactionPinPage from "./components/TransactionPinPage";
 import InvoicesPage from "./components/InvoicesPage";
+import BulkPaymentsPage from "./components/BulkPaymentsPage";
+import CashFlowPage from "./components/CashFlowPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
 import ScrollToTop from "./components/ScrollToTop";
@@ -162,6 +164,30 @@ function App() {
                 redirectTo="/dashboard"
               >
                 <InvoicesPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="bulk-payments"
+            element={
+              <ProtectedRoute
+                allowedRoles={["business"]}
+                redirectTo="/dashboard"
+              >
+                <BulkPaymentsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="cash-flow"
+            element={
+              <ProtectedRoute
+                allowedRoles={["business"]}
+                redirectTo="/dashboard"
+              >
+                <CashFlowPage />
               </ProtectedRoute>
             }
           />

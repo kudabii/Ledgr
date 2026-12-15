@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import {
   ArrowLeft,
@@ -47,6 +47,17 @@ const TRANSACTION_TYPE_OPTIONS = [
   })),
 ];
 
+const VALID_PERIODS = [
+  "today",
+  "yesterday",
+  "7",
+  "30",
+  "this-month",
+  "last-month",
+  "all",
+  "custom",
+];
+
 function AdminCustomerDetails() {
   const { accountNumber } = useParams();
 
@@ -57,18 +68,78 @@ function AdminCustomerDetails() {
   const [messageType, setMessageType] = useState("");
   const [copied, setCopied] = useState(false);
 
-  // TRANSACTION FILTER STATES
+  // TRANSACTION URL FILTERS
 
-  const [search, setSearch] = useState("");
-  const [transactionType, setTransactionType] = useState("all");
-  const [period, setPeriod] = useState("all");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const search = searchParams.get("search") || "";
+
+  const typeParam = searchParams.get("type");
+
+  const transactionType = TRANSACTION_TYPE_OPTIONS.some(
+    (option) => option.value === typeParam,
+  )
+    ? typeParam
+    : "all";
+
+  const periodParam = searchParams.get("period");
+
+  const period = VALID_PERIODS.includes(periodParam)
+    ? periodParam
+    : "all";
+
+  const startDate =
+    period === "custom"
+      ? searchParams.get("startDate") || ""
+      : "";
+
+  const endDate =
+    period === "custom"
+      ? searchParams.get("endDate") || ""
+      : "";
+
+  const pageParam = Number(searchParams.get("page"));
+
+  const currentPage =
+    Number.isSafeInteger(pageParam) && pageParam > 0
+      ? pageParam
+      : 1;
 
   const copyTimer = useRef(null);
 
   const account = getAccount(accountNumber);
+
+  // UPDATE URL FILTERS
+
+  function updateFilters(updates, replace = false) {
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+
+        Object.entries(updates).forEach(([key, value]) => {
+          if (
+            value === "" ||
+            value === null ||
+            value === undefined ||
+            (key === "type" && value === "all") ||
+            (key === "period" && value === "all") ||
+            (key === "page" && value === 1)
+          ) {
+            params.delete(key);
+          } else {
+            params.set(key, String(value));
+          }
+        });
+
+        return params;
+      },
+      { replace },
+    );
+  }
+
+  function setCurrentPage(page) {
+    updateFilters({ page });
+  }
 
   // DEBOUNCED SEARCH
 
@@ -130,12 +201,14 @@ function AdminCustomerDetails() {
   // RESET TRANSACTION FILTERS
 
   function resetFilters() {
-    setSearch("");
-    setTransactionType("all");
-    setPeriod("all");
-    setStartDate("");
-    setEndDate("");
-    setCurrentPage(1);
+    updateFilters({
+      search: "",
+      type: "all",
+      period: "all",
+      startDate: "",
+      endDate: "",
+      page: 1,
+    });
   }
 
   // HANDLE INVALID ACCOUNT
@@ -611,8 +684,13 @@ function AdminCustomerDetails() {
               aria-label="Search customer transactions"
               value={search}
               onChange={(event) => {
-                setSearch(event.target.value);
-                setCurrentPage(1);
+                updateFilters(
+                  {
+                    search: event.target.value,
+                    page: 1,
+                  },
+                  true,
+                );
               }}
             />
           </div>
@@ -623,8 +701,10 @@ function AdminCustomerDetails() {
             className="customer-details-type-filter"
             ariaLabel="Filter by transaction type"
             onChange={(value) => {
-              setTransactionType(value);
-              setCurrentPage(1);
+              updateFilters({
+                type: value,
+                page: 1,
+              });
             }}
           />
 
@@ -634,18 +714,24 @@ function AdminCustomerDetails() {
               startDate={startDate}
               endDate={endDate}
               onPeriodChange={(value) => {
-                setPeriod(value);
-                setStartDate("");
-                setEndDate("");
-                setCurrentPage(1);
+                updateFilters({
+                  period: value,
+                  startDate: "",
+                  endDate: "",
+                  page: 1,
+                });
               }}
               onStartDateChange={(value) => {
-                setStartDate(value);
-                setCurrentPage(1);
+                updateFilters({
+                  startDate: value,
+                  page: 1,
+                });
               }}
               onEndDateChange={(value) => {
-                setEndDate(value);
-                setCurrentPage(1);
+                updateFilters({
+                  endDate: value,
+                  page: 1,
+                });
               }}
             />
           </div>

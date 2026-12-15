@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   FileText,
   Download,
@@ -284,41 +285,10 @@ function StatementPreview({ statement }) {
                   </td>
 
                   <td className="table-cell statement-running-balance">
-                    {formatCurrency(
-                      transaction.runningBalance,
-                    )}
+                    {formatCurrency(transaction.runningBalance)}
                   </td>
                 </tr>
               ))}
-
-              {statement.transactions.length === 0 && (
-                <tr className="statement-empty-row">
-                  <td
-                    className="table-cell statement-empty-cell"
-                    colSpan={6}
-                  >
-                    No transactions within this period.
-                  </td>
-                </tr>
-              )}
-
-              <tr className="statement-closing-row">
-                <td className="table-cell">
-                  {formatPeriodDate(statement.endDate)}
-                </td>
-
-                <td className="table-cell">
-                  Closing balance
-                </td>
-
-                <td className="table-cell">—</td>
-                <td className="table-cell">—</td>
-                <td className="table-cell">—</td>
-
-                <td className="table-cell statement-running-balance">
-                  {formatCurrency(statement.closingBalance)}
-                </td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -388,8 +358,16 @@ function StatementsPage() {
   const { user } = useAuth();
   const { getAccount } = useAccounts();
 
-  const [startDate, setStartDate] = useState(getMonthStart);
-  const [endDate, setEndDate] = useState(getToday);
+  // URL DATE FILTERS
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const startDate =
+    searchParams.get("startDate") ?? getMonthStart();
+
+  const endDate =
+    searchParams.get("endDate") ?? getToday();
+
   const [statement, setStatement] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -403,9 +381,52 @@ function StatementsPage() {
 
   const today = getToday();
 
+  // UPDATE URL DATE FILTERS
+
+  function updateDateFilters(updates) {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+
+      Object.entries(updates).forEach(([key, value]) => {
+        params.set(key, value);
+      });
+
+      return params;
+    });
+  }
+
+  function setStartDate(value) {
+    updateDateFilters({
+      startDate: value,
+      endDate,
+    });
+  }
+
+  function setEndDate(value) {
+    updateDateFilters({
+      startDate,
+      endDate: value,
+    });
+  }
+
+  // VALIDATE DATE FORMAT
+
+  function isValidDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return false;
+    }
+
+    const date = new Date(`${value}T00:00:00Z`);
+
+    return (
+      Number.isFinite(date.getTime()) &&
+      date.toISOString().slice(0, 10) === value
+    );
+  }
+
   const isValidDateRange =
-    startDate &&
-    endDate &&
+    isValidDate(startDate) &&
+    isValidDate(endDate) &&
     startDate <= endDate &&
     endDate <= today;
 

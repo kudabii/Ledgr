@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Search,
   ChevronLeft,
@@ -41,11 +42,28 @@ function getLocalDate(date) {
 }
 
 function TransactionHistory({ transactions = [] }) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [transactionType, setTransactionType] = useState("all");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // GET FILTERS FROM URL
+
+  const searchQuery = searchParams.get("search") || "";
+  const requestedType = searchParams.get("type") || "all";
+
+  const transactionType = TRANSACTION_TYPES.some(
+    (option) => option.value === requestedType,
+  )
+    ? requestedType
+    : "all";
+
+  const startDate = searchParams.get("from") || "";
+  const endDate = searchParams.get("to") || "";
+
+  const requestedPage = Number(searchParams.get("page"));
+
+  const currentPage =
+    Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? requestedPage
+      : 1;
 
   const [selectedTransaction, setSelectedTransaction] =
     useState(null);
@@ -139,40 +157,68 @@ function TransactionHistory({ transactions = [] }) {
     endIndex,
   );
 
+  // UPDATE URL FILTER
+
+  function updateFilter(key, value, replace = false) {
+    setSearchParams(
+      (previousParams) => {
+        const params = new URLSearchParams(previousParams);
+
+        if (!value || (key === "type" && value === "all")) {
+          params.delete(key);
+        } else {
+          params.set(key, value);
+        }
+
+        // RESET PAGINATION WHEN FILTERS CHANGE
+
+        params.delete("page");
+
+        return params;
+      },
+      { replace, preventScrollReset: true },
+    );
+  }
+
   // UPDATE SEARCH
 
   function handleSearchChange(event) {
-    setSearchQuery(event.target.value);
-    setCurrentPage(1);
+    updateFilter("search", event.target.value, true);
   }
 
   // UPDATE TRANSACTION TYPE
 
   function handleTypeChange(value) {
-    setTransactionType(value);
-    setCurrentPage(1);
+    updateFilter("type", value);
   }
 
   // UPDATE DATE FILTERS
 
   function handleStartDateChange(event) {
-    setStartDate(event.target.value);
-    setCurrentPage(1);
+    updateFilter("from", event.target.value);
   }
 
   function handleEndDateChange(event) {
-    setEndDate(event.target.value);
-    setCurrentPage(1);
+    updateFilter("to", event.target.value);
   }
 
   // RESET FILTERS
 
   function handleResetFilters() {
-    setSearchQuery("");
-    setTransactionType("all");
-    setStartDate("");
-    setEndDate("");
-    setCurrentPage(1);
+    setSearchParams(
+      (previousParams) => {
+        const params = new URLSearchParams(previousParams);
+
+        params.delete("search");
+        params.delete("type");
+        params.delete("from");
+        params.delete("to");
+        params.delete("page");
+
+        return params;
+      },
+      { preventScrollReset: true },
+    );
   }
 
   // CHANGE PAGE
@@ -182,7 +228,20 @@ function TransactionHistory({ transactions = [] }) {
       return;
     }
 
-    setCurrentPage(page);
+    setSearchParams(
+      (previousParams) => {
+        const params = new URLSearchParams(previousParams);
+
+        if (page === 1) {
+          params.delete("page");
+        } else {
+          params.set("page", String(page));
+        }
+
+        return params;
+      },
+      { preventScrollReset: true },
+    );
   }
 
   // OPEN TRANSACTION RECEIPT

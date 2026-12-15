@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Bell,
   BellOff,
@@ -61,9 +61,56 @@ function NotificationsPage() {
     markAllAsRead,
   } = useNotifications();
 
-  const [filter, setFilter] = useState("all");
-  const [search, setSearch] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  // URL FILTERS
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const filterParam = searchParams.get("filter");
+
+  const filter = FILTER_OPTIONS.some(
+    (option) => option.value === filterParam,
+  )
+    ? filterParam
+    : "all";
+
+  const search = searchParams.get("search") || "";
+
+  const pageParam = Number(searchParams.get("page"));
+
+  const currentPage =
+    Number.isSafeInteger(pageParam) && pageParam > 0
+      ? pageParam
+      : 1;
+
+  // UPDATE URL FILTERS
+
+  function updateFilters(updates, replace = false) {
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+
+        Object.entries(updates).forEach(([key, value]) => {
+          if (
+            value === "" ||
+            value == null ||
+            (key === "filter" && value === "all") ||
+            (key === "page" && value === 1)
+          ) {
+            params.delete(key);
+          } else {
+            params.set(key, String(value));
+          }
+        });
+
+        return params;
+      },
+      { replace },
+    );
+  }
+
+  function setCurrentPage(page) {
+    updateFilters({ page });
+  }
 
   const debouncedSearch = useDebounce(search, 300);
   const isSearching = search !== debouncedSearch;
@@ -93,7 +140,7 @@ function NotificationsPage() {
         notification.message.toLowerCase().includes(searchTerm);
 
       return matchesFilter && matchesSearch;
-    }
+    },
   );
 
   // PAGINATION
@@ -101,8 +148,8 @@ function NotificationsPage() {
   const totalPages = Math.max(
     1,
     Math.ceil(
-      filteredNotifications.length / NOTIFICATIONS_PER_PAGE
-    )
+      filteredNotifications.length / NOTIFICATIONS_PER_PAGE,
+    ),
   );
 
   const activePage = Math.min(currentPage, totalPages);
@@ -112,25 +159,34 @@ function NotificationsPage() {
 
   const visibleNotifications = filteredNotifications.slice(
     startIndex,
-    startIndex + NOTIFICATIONS_PER_PAGE
+    startIndex + NOTIFICATIONS_PER_PAGE,
   );
 
   // FILTER HANDLERS
 
   function handleFilterChange(value) {
-    setFilter(value);
-    setCurrentPage(1);
+    updateFilters({
+      filter: value,
+      page: 1,
+    });
   }
 
   function handleSearchChange(event) {
-    setSearch(event.target.value);
-    setCurrentPage(1);
+    updateFilters(
+      {
+        search: event.target.value,
+        page: 1,
+      },
+      true,
+    );
   }
 
   function resetFilters() {
-    setFilter("all");
-    setSearch("");
-    setCurrentPage(1);
+    updateFilters({
+      filter: "all",
+      search: "",
+      page: 1,
+    });
   }
 
   function handleMarkAllAsRead() {
@@ -363,7 +419,7 @@ function NotificationsPage() {
               Showing {startIndex + 1}–
               {Math.min(
                 startIndex + NOTIFICATIONS_PER_PAGE,
-                filteredNotifications.length
+                filteredNotifications.length,
               )}{" "}
               of {filteredNotifications.length} notifications
             </p>

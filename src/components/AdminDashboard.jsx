@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Users, Wallet, ShieldCheck, ArrowLeftRight } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
@@ -11,6 +11,17 @@ import CustomerTable from "./CustomerTable";
 import AdminBalanceModal from "./AdminBalanceModal";
 import DateRangeFilter from "./DateRangeFilter";
 import Toast from "./Toast";
+
+const VALID_PERIODS = [
+  "today",
+  "yesterday",
+  "7",
+  "30",
+  "this-month",
+  "last-month",
+  "all",
+  "custom",
+];
 
 // TIME-BASED GREETING
 
@@ -32,11 +43,52 @@ function AdminDashboard() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
 
-  // DATE RANGE STATES
+  // URL DATE RANGE FILTERS
 
-  const [period, setPeriod] = useState("today");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const periodParam = searchParams.get("period");
+
+  const period = VALID_PERIODS.includes(periodParam)
+    ? periodParam
+    : "today";
+
+  const startDate = searchParams.get("startDate") || "";
+  const endDate = searchParams.get("endDate") || "";
+
+  // UPDATE URL FILTERS
+
+  function updateFilters(updates) {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+
+      Object.entries(updates).forEach(([key, value]) => {
+        if (
+          value === "" ||
+          value == null ||
+          (key === "period" && value === "today")
+        ) {
+          params.delete(key);
+        } else {
+          params.set(key, String(value));
+        }
+      });
+
+      return params;
+    });
+  }
+
+  function setPeriod(value) {
+    updateFilters({ period: value });
+  }
+
+  function setStartDate(value) {
+    updateFilters({ startDate: value });
+  }
+
+  function setEndDate(value) {
+    updateFilters({ endDate: value });
+  }
 
   // ACCOUNT STATISTICS
 
@@ -189,9 +241,8 @@ function AdminDashboard() {
       <div className="admin-dashboard-filters">
         <div className="admin-overview-heading">
           <h2 className="section-title">Account Overview</h2>
-
-
         </div>
+
         <DateRangeFilter
           period={period}
           onPeriodChange={setPeriod}

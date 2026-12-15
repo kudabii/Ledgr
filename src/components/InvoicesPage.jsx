@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useInvoices } from "../context/InvoicesContext";
 import { useAccounts } from "../context/AccountsContext";
 import { useAuth } from "../context/AuthContext";
+import { formatCurrency } from "../utils/transactionUtils";
 import DashboardHeader from "./DashboardHeader";
 import CreateInvoice from "./CreateInvoice";
 import InvoiceDetails from "./InvoiceDetails";
@@ -19,14 +21,13 @@ import {
   Eye,
 } from "lucide-react";
 
-// FORMAT CURRENCY
-
-function formatCurrency(amount) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-  }).format(amount);
-}
+const VALID_STATUSES = [
+  "all",
+  "pending",
+  "paid",
+  "overdue",
+  "cancelled",
+];
 
 // FORMAT DATE
 
@@ -44,8 +45,17 @@ function InvoicesPage() {
   const { getAccount } = useAccounts();
   const { user } = useAuth();
 
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // URL FILTERS
+
+  const search = searchParams.get("search") || "";
+  const statusParam = searchParams.get("status");
+
+  const statusFilter = VALID_STATUSES.includes(statusParam)
+    ? statusParam
+    : "all";
+
   const [showCreateInvoice, setShowCreateInvoice] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
@@ -54,6 +64,46 @@ function InvoicesPage() {
   const invoices = getInvoices();
 
   const isRestricted = account?.status !== "active";
+
+  // UPDATE URL FILTERS
+
+  function updateFilters(updates, replace = false) {
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+
+        Object.entries(updates).forEach(([key, value]) => {
+          if (
+            value === "" ||
+            value == null ||
+            (key === "status" && value === "all")
+          ) {
+            params.delete(key);
+          } else {
+            params.set(key, String(value));
+          }
+        });
+
+        return params;
+      },
+      { replace },
+    );
+  }
+
+  function setSearch(value) {
+    updateFilters({ search: value }, true);
+  }
+
+  function setStatusFilter(value) {
+    updateFilters({ status: value });
+  }
+
+  function resetFilters() {
+    updateFilters({
+      search: "",
+      status: "all",
+    });
+  }
 
   // GET SELECTED INVOICE
 
@@ -65,8 +115,7 @@ function InvoicesPage() {
 
   function handleInvoiceCreated(invoice) {
     setShowCreateInvoice(false);
-    setSearch("");
-    setStatusFilter("all");
+    resetFilters();
 
     setSuccessMessage(
       `Invoice ${invoice.invoiceNumber} created successfully.`,
@@ -410,10 +459,7 @@ function InvoicesPage() {
                     <button
                       type="button"
                       className="invoice-clear-filters"
-                      onClick={() => {
-                        setSearch("");
-                        setStatusFilter("all");
-                      }}
+                      onClick={resetFilters}
                     >
                       Clear filters
                     </button>

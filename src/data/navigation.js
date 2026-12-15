@@ -3,7 +3,6 @@ import {
   Users,
   ArrowLeftRight,
   ChartNoAxesCombined,
-  UsersRound,
   Layers,
   Receipt,
   FileText,
@@ -66,8 +65,8 @@ const businessNavigation = [
     icon: Receipt,
   },
   {
-    label: "Analytics",
-    path: "/dashboard/analytics",
+    label: "Cash Flow",
+    path: "/dashboard/cash-flow",
     icon: ChartNoAxesCombined,
   },
 ];

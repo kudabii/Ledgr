@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { useInvoices } from "../context/InvoicesContext";
+import { formatCurrency } from "../utils/transactionUtils";
+import CurrencyInput from "./CurrencyInput";
 
 // CREATE EMPTY INVOICE ITEM
 
@@ -11,15 +13,6 @@ function createEmptyItem() {
     quantity: 1,
     unitPrice: "",
   };
-}
-
-// FORMAT CURRENCY
-
-function formatCurrency(amount) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-  }).format(amount);
 }
 
 // GET CURRENT DATE
@@ -105,6 +98,19 @@ function CreateInvoice({ onClose, onSuccess }) {
     event.preventDefault();
 
     setError("");
+
+    // VALIDATE UNIT PRICES
+
+    const invalidPrice = items.some((item) => {
+      const price = Number(item.unitPrice);
+
+      return !Number.isFinite(price) || price < 0.01;
+    });
+
+    if (invalidPrice) {
+      setError("Enter a valid unit price for every invoice item.");
+      return;
+    }
 
     try {
       const result = createInvoice({
@@ -287,19 +293,16 @@ function CreateInvoice({ onClose, onSuccess }) {
                     Unit price (₦)
                   </label>
 
-                  <input
+                  <CurrencyInput
                     id={`price-${item.id}`}
                     className="invoice-form-input"
-                    type="number"
-                    min="0.01"
-                    step="0.01"
                     placeholder="0.00"
                     value={item.unitPrice}
-                    onChange={(event) =>
+                    onChange={(value) =>
                       handleUpdateItem(
                         item.id,
                         "unitPrice",
-                        event.target.value,
+                        value,
                       )
                     }
                     required

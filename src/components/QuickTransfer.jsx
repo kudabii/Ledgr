@@ -81,6 +81,11 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
               beneficiary.accountNumber
             );
 
+            // USE THE CURRENT ACCOUNT NAME
+
+            const recipientName =
+              recipient?.name || beneficiary.name;
+
             const isRecipientRestricted =
               !recipient || recipient.status !== "active";
 
@@ -90,12 +95,12 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
                 key={beneficiary.id}
               >
                 <div className="beneficiary-avatar">
-                  {getInitials(beneficiary.name)}
+                  {getInitials(recipientName)}
                 </div>
 
                 <div className="beneficiary-details">
                   <span className="beneficiary-name">
-                    {beneficiary.name}
+                    {recipientName}
                   </span>
 
                   <span className="beneficiary-account">
@@ -119,7 +124,7 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
                   <button
                     className="beneficiary-remove-button"
                     type="button"
-                    aria-label={`Remove ${beneficiary.name}`}
+                    aria-label={`Remove ${recipientName}`}
                     onClick={() =>
                       handleRemoveBeneficiary(beneficiary.id)
                     }
@@ -133,12 +138,15 @@ function QuickTransfer({ account, onSelectBeneficiary }) {
                   <button
                     className="beneficiary-transfer-button"
                     type="button"
-                    aria-label={`Transfer to ${beneficiary.name}`}
+                    aria-label={`Transfer to ${recipientName}`}
                     disabled={
                       isRestricted || isRecipientRestricted
                     }
                     onClick={() =>
-                      onSelectBeneficiary(beneficiary)
+                      onSelectBeneficiary({
+                        ...beneficiary,
+                        name: recipientName,
+                      })
                     }
                   >
                     <ArrowUpRight

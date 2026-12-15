@@ -26,10 +26,12 @@ import SettingsPageSkeleton from "./SettingsPageSkeleton";
 import ChangePasswordPageSkeleton from "./ChangePasswordPageSkeleton";
 import StatementsPageSkeleton from "./StatementsPageSkeleton";
 import TransactionPinPageSkeleton from "./TransactionPinPageSkeleton";
+import CashFlowPageSkeleton from "./CashFlowPageSkeleton";
 
 import "./DashboardLayout.css";
 
 const SIDEBAR_KEY = "ledgr-sidebar-collapsed";
+const MOBILE_QUERY = "(max-width: 768px)";
 
 // DASHBOARD PAGE LOADING
 
@@ -84,6 +86,10 @@ function DashboardPageContent({ pathname, role }) {
   const isTransactionPinPage =
     pathname === "/dashboard/transaction-pin";
 
+  const isCashFlowPage =
+    pathname === "/dashboard/cash-flow" &&
+    role === "business";
+
   // PAGE SKELETONS
 
   if (isLoading) {
@@ -136,6 +142,10 @@ function DashboardPageContent({ pathname, role }) {
       return <TransactionPinPageSkeleton />;
     }
 
+    if (isCashFlowPage) {
+      return <CashFlowPageSkeleton />;
+    }
+
     return (
       <Loader
         size={28}
@@ -162,6 +172,45 @@ function DashboardLayout() {
       () => localStorage.getItem(SIDEBAR_KEY) !== "false",
     );
 
+  // DETECT MOBILE VIEWPORT
+
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia(MOBILE_QUERY).matches,
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(MOBILE_QUERY);
+
+    function handleViewportChange(event) {
+      setIsMobile(event.matches);
+      setIsSidebarOpen(false);
+    }
+
+    mediaQuery.addEventListener(
+      "change",
+      handleViewportChange,
+    );
+
+    return () => {
+      mediaQuery.removeEventListener(
+        "change",
+        handleViewportChange,
+      );
+    };
+  }, []);
+
+  // COLLAPSED STATE APPLIES ONLY TO DESKTOP
+
+  const isDesktopCollapsed =
+    !isMobile && isSidebarCollapsed;
+
+  // DASHBOARD HEADER TITLE
+
+  const dashboardTitle =
+    user?.role === "admin"
+      ? "Admin Dashboard"
+      : "Dashboard";
+
   // OPEN MOBILE SIDEBAR
 
   function handleOpenSidebar() {
@@ -177,6 +226,8 @@ function DashboardLayout() {
   // TOGGLE DESKTOP SIDEBAR
 
   function handleToggleSidebar() {
+    if (isMobile) return;
+
     const nextValue = !isSidebarCollapsed;
 
     setIsSidebarCollapsed(nextValue);
@@ -190,51 +241,23 @@ function DashboardLayout() {
   return (
     <div
       className={`dashboard-layout dashboard-layout-rebrand ${
-        isSidebarCollapsed
+        isDesktopCollapsed
           ? "dashboard-layout-collapsed"
           : ""
       }`}
     >
-      {/* GLOBAL DASHBOARD HEADER */}
-
-      <header className="dashboard-global-header">
-        <div className="dashboard-global-brand">
-          <Logo size={30} />
-        </div>
-
-        <div className="dashboard-global-actions">
-          <div className="dashboard-global-account-actions">
-            <NotificationDropdown />
-            <ProfileDropdown />
-          </div>
-
-          <span
-            className="dashboard-global-divider"
-            aria-hidden="true"
-          />
-
-          <button
-            className="dashboard-global-menu-button"
-            type="button"
-            onClick={handleOpenSidebar}
-            aria-label="Open navigation menu"
-            aria-expanded={isSidebarOpen}
-          >
-            <Menu size={24} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
       {/* SIDEBAR */}
 
       <Sidebar
-        isOpen={isSidebarOpen}
-        isCollapsed={isSidebarCollapsed}
+        isOpen={isMobile && isSidebarOpen}
+        isCollapsed={isDesktopCollapsed}
         onClose={handleCloseSidebar}
         onToggle={handleToggleSidebar}
       />
 
-      {isSidebarOpen && (
+      {/* MOBILE SIDEBAR OVERLAY */}
+
+      {isMobile && isSidebarOpen && (
         <button
           className="sidebar-overlay"
           type="button"
@@ -243,15 +266,59 @@ function DashboardLayout() {
         />
       )}
 
-      {/* DASHBOARD MAIN */}
+      {/* DASHBOARD WORKSPACE */}
 
-      <div className="dashboard-main">
-        <div className="dashboard-content">
-          <DashboardPageContent
-            key={location.pathname}
-            pathname={location.pathname}
-            role={user?.role}
-          />
+      <div className="dashboard-workspace">
+        {/* GLOBAL DASHBOARD HEADER */}
+
+        <header className="dashboard-global-header">
+          {/* HEADER LEFT SECTION */}
+
+          <div className="dashboard-global-brand">
+            {isMobile ? (
+              <>
+                <button
+                  className="dashboard-global-menu-button"
+                  type="button"
+                  onClick={handleOpenSidebar}
+                  aria-label="Open navigation menu"
+                  aria-expanded={isSidebarOpen}
+                  aria-controls="sidebar-navigation"
+                >
+                  <Menu size={24} aria-hidden="true" />
+                </button>
+
+                <div className="dashboard-global-logo">
+                  <Logo size={30} />
+                </div>
+              </>
+            ) : (
+              <span className="dashboard-global-title">
+                {dashboardTitle}
+              </span>
+            )}
+          </div>
+
+          {/* HEADER RIGHT SECTION */}
+
+          <div className="dashboard-global-actions">
+            <div className="dashboard-global-account-actions">
+              <NotificationDropdown />
+              <ProfileDropdown />
+            </div>
+          </div>
+        </header>
+
+        {/* DASHBOARD MAIN */}
+
+        <div className="dashboard-main">
+          <div className="dashboard-content">
+            <DashboardPageContent
+              key={location.pathname}
+              pathname={location.pathname}
+              role={user?.role}
+            />
+          </div>
         </div>
       </div>
     </div>

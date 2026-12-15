@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Dropdown from "./Dropdown";
 import "./TransactionOverview.css";
 
@@ -19,7 +19,31 @@ const periodOptions = [
 ];
 
 function TransactionOverview({ transactions = [] }) {
-  const [period, setPeriod] = useState(6);
+  // URL PERIOD FILTER
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const periodParam = Number(searchParams.get("overviewPeriod"));
+
+  const period = periodOptions.some(
+    (option) => option.value === periodParam,
+  )
+    ? periodParam
+    : 6;
+
+  function setPeriod(value) {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+
+      if (Number(value) === 6) {
+        params.delete("overviewPeriod");
+      } else {
+        params.set("overviewPeriod", String(value));
+      }
+
+      return params;
+    });
+  }
 
   const now = new Date();
 

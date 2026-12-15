@@ -1,4 +1,3 @@
-
 export const transactionLabels = {
   deposit: "Deposit",
   withdraw: "Withdrawal",
@@ -11,10 +10,14 @@ export const transactionLabels = {
 // FORMAT CURRENCY
 
 export function formatCurrency(amount) {
-  return Number(amount).toLocaleString("en-NG", {
-    style: "currency",
-    currency: "NGN",
-  });
+  return Number(amount)
+    .toLocaleString("en-NG", {
+      style: "currency",
+      currency: "NGN",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+    .replace(/₦\s*/g, "₦\u202F");
 }
 
 // FORMAT TRANSACTION DATE
@@ -31,6 +34,6 @@ export function formatDate(date) {
 
 export function sortTransactions(transactions) {
   return [...transactions].sort(
-    (a, b) => new Date(b.date) - new Date(a.date)
+    (a, b) => new Date(b.date) - new Date(a.date),
   );
 }

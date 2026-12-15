@@ -6,6 +6,7 @@ import AdminLogin from "./AdminLogin";
 import CustomerLogin from "./CustomerLogin";
 import ForgotPassword from "./ForgotPassword";
 import Logo from "./Logo";
+import "./Login.css";
 
 function Login() {
   const [loginType, setLoginType] = useState("customer");

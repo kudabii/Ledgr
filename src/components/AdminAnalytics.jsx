@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ArrowLeftRight,
   Wallet,
@@ -28,9 +28,47 @@ import TransactionBreakdownChart from "../components/TransactionBreakdownChart";
 export default function AdminAnalytics() {
   const { accounts } = useAccounts();
 
-  const [period, setPeriod] = useState("7");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  // URL DATE FILTERS
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const period = searchParams.get("period") || "7";
+  const startDate = searchParams.get("startDate") || "";
+  const endDate = searchParams.get("endDate") || "";
+
+  // UPDATE URL FILTERS
+
+  function updateFilters(updates) {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+
+      Object.entries(updates).forEach(([key, value]) => {
+        if (
+          value === "" ||
+          value == null ||
+          (key === "period" && value === "7")
+        ) {
+          params.delete(key);
+        } else {
+          params.set(key, String(value));
+        }
+      });
+
+      return params;
+    });
+  }
+
+  function setPeriod(value) {
+    updateFilters({ period: value });
+  }
+
+  function setStartDate(value) {
+    updateFilters({ startDate: value });
+  }
+
+  function setEndDate(value) {
+    updateFilters({ endDate: value });
+  }
 
   // GET FILTERED TRANSACTIONS
 

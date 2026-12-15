@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { formatCurrency } from "../utils/transactionUtils";
 import Dropdown from "./Dropdown";
 
@@ -9,7 +9,31 @@ const METRIC_OPTIONS = [
 ];
 
 export default function AccountActivityChart({ data = [] }) {
-  const [metric, setMetric] = useState("volume");
+  // URL METRIC FILTER
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const metricParam = searchParams.get("activityMetric");
+
+  const metric = METRIC_OPTIONS.some(
+    (option) => option.value === metricParam,
+  )
+    ? metricParam
+    : "volume";
+
+  function setMetric(value) {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+
+      if (value === "volume") {
+        params.delete("activityMetric");
+      } else {
+        params.set("activityMetric", value);
+      }
+
+      return params;
+    });
+  }
 
   const total = data.reduce(
     (sum, account) => sum + account[metric],

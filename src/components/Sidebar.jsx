@@ -2,8 +2,7 @@ import { NavLink } from "react-router-dom";
 import {
   LogOut,
   X,
-  ChevronLeft,
-  PanelLeft,
+  ChevronRight,
   Settings,
 } from "lucide-react";
 
@@ -98,19 +97,44 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
 
   return (
     <aside
-      className={`sidebar sidebar-floating ${
+      className={`sidebar sidebar-fixed ${
         isOpen ? "sidebar-open" : ""
       } ${isCollapsed ? "sidebar-collapsed" : ""} ${
         isLoggingOut ? "sidebar-processing" : ""
       }`}
       aria-busy={isLoggingOut}
     >
-      {/* MOBILE HEADER */}
+      {/* SIDEBAR HEADER */}
 
       <header className="sidebar-header">
         <div className="sidebar-brand">
           <Logo size={30} />
         </div>
+
+        {/* DESKTOP SIDEBAR TOGGLE */}
+
+        <button
+          className="sidebar-navigation-toggle"
+          type="button"
+          onClick={onToggle}
+          disabled={isLoggingOut}
+          aria-label={
+            isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+          }
+          aria-expanded={!isCollapsed}
+          aria-controls="sidebar-navigation"
+          title={
+            isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+          }
+        >
+          <ChevronRight
+            className="sidebar-toggle-icon"
+            size={18}
+            aria-hidden="true"
+          />
+        </button>
+
+        {/* MOBILE CLOSE BUTTON */}
 
         <button
           className="sidebar-close-button"
@@ -118,40 +142,21 @@ function Sidebar({ isOpen, isCollapsed, onClose, onToggle }) {
           onClick={onClose}
           aria-label="Close sidebar"
         >
-          <X className="sidebar-close-icon" size={22} />
+          <X
+            className="sidebar-close-icon"
+            size={22}
+            aria-hidden="true"
+          />
         </button>
       </header>
 
       {/* UNIFIED NAVIGATION */}
 
       <nav
+        id="sidebar-navigation"
         className="sidebar-navigation"
         aria-label="Dashboard navigation"
       >
-        {/* SIDEBAR TOGGLE */}
-
-        <div className="sidebar-toggle-row">
-          <button
-            className="sidebar-navigation-toggle"
-            type="button"
-            onClick={onToggle}
-            disabled={isLoggingOut}
-            aria-label={
-              isCollapsed ? "Expand sidebar" : "Collapse sidebar"
-            }
-            aria-expanded={!isCollapsed}
-            title={
-              isCollapsed ? "Expand sidebar" : "Collapse sidebar"
-            }
-          >
-            {isCollapsed ? (
-              <PanelLeft size={22} aria-hidden="true" />
-            ) : (
-              <ChevronLeft size={22} aria-hidden="true" />
-            )}
-          </button>
-        </div>
-
         {/* MAIN NAVIGATION */}
 
         {mainNavigation.map(renderNavigationLink)}

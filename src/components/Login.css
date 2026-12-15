@@ -1,0 +1,50 @@
+/* LOGIN INPUT INTERACTION STATES */
+
+.login-page .login-form .login-input {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  transition: background-color 180ms ease;
+}
+
+/* HOVER */
+
+.login-page .login-form .login-input:hover:not(:disabled) {
+  background: #f5f6f4;
+  box-shadow: none;
+}
+
+/* FOCUS */
+
+.login-page .login-form .login-input:focus {
+  background: #edf2eb;
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+/* KEYBOARD FOCUS */
+
+.login-page .login-form .login-input:focus-visible {
+  background: #e7eee4;
+  outline: none;
+  box-shadow: none;
+}
+
+/* AUTOFILL */
+
+.login-page .login-form .login-input:-webkit-autofill,
+.login-page .login-form .login-input:-webkit-autofill:hover,
+.login-page .login-form .login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: none;
+  -webkit-text-fill-color: var(--color-primary);
+  caret-color: var(--color-primary);
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page .login-form .login-input {
+    transition: none;
+  }
+}

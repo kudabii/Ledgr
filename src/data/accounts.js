@@ -2,6 +2,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000001",
     name: "Amina Bello",
+    email: "aminabello@ledgr.com",
     type: "individual",
     password: "amina123",
     balance: 50000,
@@ -12,6 +13,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000002",
     name: "Gadget180 Ltd",
+    email: "gadget180@ledgr.com",
     type: "business",
     password: "green123",
     balance: 750000,
@@ -22,6 +24,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000003",
     name: "Tunde Ogunleye",
+    email: "tundeogunleye@ledgr.com",
     type: "individual",
     password: "tunde123",
     balance: 12000,
@@ -32,6 +35,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000004",
     name: "David Adeyemi",
+    email: "davidadeyemi@ledgr.com",
     type: "individual",
     password: "david123",
     balance: 250000,
@@ -42,6 +46,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000005",
     name: "Khalid Okorejior",
+    email: "khalidokorejior@ledgr.com",
     type: "individual",
     password: "khalid123",
     balance: 10000000,
@@ -52,6 +57,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000006",
     name: "Ashraff Ibrahim",
+    email: "ashraffibrahim@ledgr.com",
     type: "individual",
     password: "ashraff123",
     balance: 4500000,
@@ -62,6 +68,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000007",
     name: "Ibrahim Ayuba",
+    email: "ayubaibrahim@ledgr.com",
     type: "individual",
     password: "ayuba123",
     balance: 6200000,
@@ -72,6 +79,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000008",
     name: "Musa Sabo",
+    email: "musasabo@ledgr.com",
     type: "individual",
     password: "musa123",
     balance: 185000,
@@ -82,6 +90,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000009",
     name: "Microbridge Tech Solutions Ltd",
+    email: "microbridge@ledgr.com",
     type: "business",
     password: "microbridge123",
     balance: 25000000,
@@ -92,6 +101,7 @@ const sampleAccounts = [
   {
     accountNumber: "1000000010",
     name: "Timini Adekoya",
+    email: "timiniadekoya@ledgr.com",
     type: "individual",
     password: "timini123",
     balance: 850000,
@@ -100,25 +110,27 @@ const sampleAccounts = [
     beneficiaries: [],
   },
   {
-  accountNumber: "1000000011",
-  name: "Khalid Agro Ventures Ltd",
-  type: "business",
-  password: "khalidagro123",
-  balance: 18500000,
-  status: "active",
-  transactions: [],
-  beneficiaries: [],
-},
-{
-  accountNumber: "1000000012",
-  name: "Khalid Logistics Ltd",
-  type: "business",
-  password: "khalidlogistics123",
-  balance: 32000000,
-  status: "active",
-  transactions: [],
-  beneficiaries: [],
-},
+    accountNumber: "1000000011",
+    name: "Khalid Agro Ventures Ltd",
+    email: "khalidagro@ledgr.com",
+    type: "business",
+    password: "khalidagro123",
+    balance: 18500000,
+    status: "active",
+    transactions: [],
+    beneficiaries: [],
+  },
+  {
+    accountNumber: "1000000012",
+    name: "Khalid Logistics Ltd",
+    email: "khalidlogistics@ledgr.com",
+    type: "business",
+    password: "khalidlogistics123",
+    balance: 32000000,
+    status: "active",
+    transactions: [],
+    beneficiaries: [],
+  },
 ];
 
 export default sampleAccounts;

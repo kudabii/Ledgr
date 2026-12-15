@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -35,7 +35,31 @@ function formatChartDate(value) {
 }
 
 export default function TransactionVolumeChart({ data = [] }) {
-  const [metric, setMetric] = useState("amount");
+  // URL METRIC FILTER
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const metricParam = searchParams.get("volumeMetric");
+
+  const metric = METRIC_OPTIONS.some(
+    (option) => option.value === metricParam,
+  )
+    ? metricParam
+    : "amount";
+
+  function setMetric(value) {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+
+      if (value === "amount") {
+        params.delete("volumeMetric");
+      } else {
+        params.set("volumeMetric", value);
+      }
+
+      return params;
+    });
+  }
 
   const isAmount = metric === "amount";
 

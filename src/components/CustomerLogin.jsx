@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import {
   Eye,
   EyeOff,
-  Wallet,
+  Mail,
   LockKeyhole,
   ArrowRight,
   ShieldAlert,
@@ -18,7 +18,7 @@ function CustomerLogin({ onForgotPassword }) {
     isAuthenticating,
   } = useAuth();
 
-  const [accountNumber, setAccountNumber] = useState(() =>
+  const [email, setEmail] = useState(() =>
     getRememberedIdentifier("customer"),
   );
 
@@ -42,7 +42,7 @@ function CustomerLogin({ onForgotPassword }) {
     setIsSuspended(false);
 
     const result = await loginCustomer(
-      accountNumber.trim(),
+      email.trim().toLowerCase(),
       password,
       rememberMe,
     );
@@ -73,22 +73,22 @@ function CustomerLogin({ onForgotPassword }) {
           </h2>
 
           <p className="login-form-description">
-            Enter your credentials to access your account.          
-            </p>
+            Enter your credentials to access your account.
+          </p>
         </div>
 
-        {/* ACCOUNT NUMBER */}
+        {/* EMAIL ADDRESS */}
 
         <div className="form-group">
           <label
             className="form-label"
-            htmlFor="customer-account-number"
+            htmlFor="customer-email"
           >
-            Account Number
+            Email Address
           </label>
 
           <div className="login-input-wrapper">
-            <Wallet
+            <Mail
               className="login-input-icon"
               size={18}
               aria-hidden="true"
@@ -96,22 +96,18 @@ function CustomerLogin({ onForgotPassword }) {
 
             <input
               className="form-input login-input"
-              id="customer-account-number"
-              name="ledgr-customer-account"
-              type="text"
-              placeholder="Enter account number"
-              value={accountNumber}
+              id="customer-email"
+              name="ledgr-customer-email"
+              type="email"
+              placeholder="Enter email address"
+              value={email}
               onChange={(event) =>
-                setAccountNumber(
-                  event.target.value
-                    .replace(/\D/g, "")
-                    .slice(0, 10),
-                )
+                setEmail(event.target.value)
               }
-              inputMode="numeric"
-              maxLength={10}
-              pattern="[0-9]{10}"
-              autoComplete="off"
+              inputMode="email"
+              autoComplete="section-customer username"
+              autoCapitalize="none"
+              spellCheck={false}
               disabled={isAuthenticating}
               required
             />

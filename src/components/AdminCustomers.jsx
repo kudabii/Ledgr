@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
@@ -29,16 +30,71 @@ const ACCOUNT_STATUS_OPTIONS = [
 function AdminCustomers() {
   const { accounts, updateAccountStatus } = useAccounts();
 
-  const [search, setSearch] = useState("");
-  const [accountType, setAccountType] = useState("all");
-  const [accountStatus, setAccountStatus] = useState("all");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // URL FILTERS
+
+  const search = searchParams.get("search") || "";
+
+  const typeParam = searchParams.get("type");
+  const statusParam = searchParams.get("status");
+
+  const accountType = ACCOUNT_TYPE_OPTIONS.some(
+    (option) => option.value === typeParam,
+  )
+    ? typeParam
+    : "all";
+
+  const accountStatus = ACCOUNT_STATUS_OPTIONS.some(
+    (option) => option.value === statusParam,
+  )
+    ? statusParam
+    : "all";
+
+  const pageParam = Number(searchParams.get("page"));
+
+  const currentPage =
+    Number.isSafeInteger(pageParam) && pageParam > 0
+      ? pageParam
+      : 1;
 
   const [selectedAccount, setSelectedAccount] = useState("");
   const [operation, setOperation] = useState("");
 
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
+
+  // UPDATE URL FILTERS
+
+  function updateFilters(updates, replace = false) {
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+
+        Object.entries(updates).forEach(([key, value]) => {
+          if (
+            value === "" ||
+            value === null ||
+            value === undefined ||
+            (key === "type" && value === "all") ||
+            (key === "status" && value === "all") ||
+            (key === "page" && value === 1)
+          ) {
+            params.delete(key);
+          } else {
+            params.set(key, String(value));
+          }
+        });
+
+        return params;
+      },
+      { replace },
+    );
+  }
+
+  function setCurrentPage(page) {
+    updateFilters({ page });
+  }
 
   // DEBOUNCED SEARCH
 
@@ -93,10 +149,12 @@ function AdminCustomers() {
   // RESET FILTERS
 
   function resetFilters() {
-    setSearch("");
-    setAccountType("all");
-    setAccountStatus("all");
-    setCurrentPage(1);
+    updateFilters({
+      search: "",
+      type: "all",
+      status: "all",
+      page: 1,
+    });
   }
 
   // OPEN BALANCE MODAL
@@ -177,8 +235,13 @@ function AdminCustomers() {
               aria-label="Search customers"
               value={search}
               onChange={(event) => {
-                setSearch(event.target.value);
-                setCurrentPage(1);
+                updateFilters(
+                  {
+                    search: event.target.value,
+                    page: 1,
+                  },
+                  true,
+                );
               }}
             />
           </div>
@@ -189,8 +252,10 @@ function AdminCustomers() {
             className="customer-type-filter"
             ariaLabel="Filter by account type"
             onChange={(value) => {
-              setAccountType(value);
-              setCurrentPage(1);
+              updateFilters({
+                type: value,
+                page: 1,
+              });
             }}
           />
 
@@ -200,8 +265,10 @@ function AdminCustomers() {
             className="customer-status-filter"
             ariaLabel="Filter by account status"
             onChange={(value) => {
-              setAccountStatus(value);
-              setCurrentPage(1);
+              updateFilters({
+                status: value,
+                page: 1,
+              });
             }}
           />
 

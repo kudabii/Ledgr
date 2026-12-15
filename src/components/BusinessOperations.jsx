@@ -17,7 +17,7 @@ function BusinessOperations({ account }) {
       title: "Bulk Payments",
       description: "Pay multiple recipients at once",
       icon: UsersRound,
-      path: null,
+      path: "/dashboard/bulk-payments",
     },
     {
       title: "Invoices",
@@ -29,7 +29,7 @@ function BusinessOperations({ account }) {
       title: "Cash Flow Analytics",
       description: "Monitor your business finances",
       icon: ChartNoAxesCombined,
-      path: null,
+      path: "/dashboard/cash-flow",
     },
   ];
 

@@ -6,6 +6,7 @@ import { formatCurrency } from "../utils/transactionUtils";
 import { delay } from "../utils/delay";
 
 import Loader from "./Loader";
+import CurrencyInput from "./CurrencyInput";
 
 function AdminBalanceModal({
   account,
@@ -141,6 +142,8 @@ function AdminBalanceModal({
           </strong>
         </div>
 
+        {/* TRANSACTION AMOUNT */}
+
         <div className="form-group">
           <label
             htmlFor="adminAmount"
@@ -149,17 +152,14 @@ function AdminBalanceModal({
             Amount (₦)
           </label>
 
-          <input
+          <CurrencyInput
             id="adminAmount"
-            type="number"
-            className="form-input admin-amount-input"
+            className="admin-amount-input"
             placeholder="Enter amount"
-            min="0.01"
-            step="0.01"
             value={amount}
             disabled={isProcessing}
-            onChange={(event) => {
-              setAmount(event.target.value);
+            onChange={(value) => {
+              setAmount(value);
               setError("");
             }}
             required

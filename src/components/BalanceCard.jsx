@@ -1,5 +1,6 @@
 import { Eye, EyeOff, Copy, Check } from "lucide-react";
 import { useState, useEffect } from "react";
+import { formatCurrency } from "../utils/transactionUtils";
 import BankingOperations from "./BankingOperations";
 
 import "./BalanceCard.css";
@@ -12,10 +13,7 @@ function BalanceCard({
   const [showBalance, setShowBalance] = useState(true);
   const [copyStatus, setCopyStatus] = useState("");
 
-  const formattedBalance = account.balance.toLocaleString("en-NG", {
-    style: "currency",
-    currency: "NGN",
-  });
+  const formattedBalance = formatCurrency(account.balance);
 
   // RESET COPY FEEDBACK
 
@@ -97,7 +95,7 @@ function BalanceCard({
             <h2 className="balance-amount">
               {showBalance
                 ? formattedBalance
-                : "₦ ••••••••"}
+                : "₦\u202F••••••••"}
             </h2>
 
             <button

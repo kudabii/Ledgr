@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useRef } from "react";
 import { loadAccounts, saveAccounts } from "../data/storage";
 import { calculateTransactionFee } from "../utils/transactionFees";
 import { validateTransactionLimit } from "../utils/TransactionLimits";
+import { validateBulkPayments } from "../utils/bulkPayments";
 import { useNotifications } from "./NotificationsContext";
 
 import {
@@ -991,6 +992,222 @@ export function AccountsProvider({ children }) {
     };
   }
 
+  // REVIEW BULK PAYMENTS
+
+  function reviewBulkPayments(senderNumber, payments) {
+    const sender = getAccount(senderNumber);
+
+    return validateBulkPayments(
+      sender,
+      payments,
+      getAccount,
+    );
+  }
+
+  // EXECUTE BULK PAYMENTS
+
+  async function bulkTransfer(senderNumber, payments, pin) {
+    // VERIFY TRANSACTION PIN
+
+    const verification = await verifyAccountPin(
+      senderNumber,
+      pin,
+    );
+
+    if (!verification.success) {
+      return verification;
+    }
+
+    // VALIDATE ENTIRE PAYMENT BATCH
+
+    const validation = reviewBulkPayments(
+      senderNumber,
+      payments,
+    );
+
+    if (!validation.success) {
+      return validation;
+    }
+
+    const sender = getAccount(senderNumber);
+
+    const {
+      payments: validatedPayments,
+      totalAmount,
+      totalFees,
+      totalDebit,
+      paymentCount,
+    } = validation;
+
+    const batchId = crypto.randomUUID();
+    const date = new Date().toISOString();
+
+    const senderTransactions = [];
+    const recipientTransactions = new Map();
+
+    // CREATE INDIVIDUAL TRANSACTION RECORDS
+
+    for (const payment of validatedPayments) {
+      const transactionId = crypto.randomUUID();
+
+      const senderTransaction = {
+        id: transactionId,
+        batchId,
+        type: "debit",
+        transactionType: "internal-transfer",
+        amount: payment.amount,
+        fee: payment.fee,
+        total: payment.total,
+        date,
+        source: "transfer",
+        narration: payment.narration,
+        recipient: payment.recipientName,
+        recipientNumber: payment.recipientNumber,
+        recipientBank: "Ledgr",
+        isBulkPayment: true,
+      };
+
+      const recipientTransaction = {
+        id: transactionId,
+        batchId,
+        type: "credit",
+        transactionType: "internal-transfer",
+        amount: payment.amount,
+        fee: 0,
+        total: payment.amount,
+        date,
+        source: "transfer",
+        narration: payment.narration,
+        sender: sender.name,
+        senderNumber,
+        senderBank: "Ledgr",
+        isBulkPayment: true,
+      };
+
+      senderTransactions.push(senderTransaction);
+
+      const existingTransactions =
+        recipientTransactions.get(payment.recipientNumber) || [];
+
+      recipientTransactions.set(
+        payment.recipientNumber,
+        [...existingTransactions, recipientTransaction],
+      );
+    }
+
+    // CREATE BULK PAYMENT RECORD
+
+    const batch = {
+      id: batchId,
+      date,
+      status: "completed",
+      paymentCount,
+      totalAmount,
+      totalFees,
+      totalDebit,
+      payments: senderTransactions,
+    };
+
+    // UPDATE ALL AFFECTED ACCOUNTS
+
+    const updatedAccounts = accountsRef.current.map((account) => {
+      if (account.accountNumber === senderNumber) {
+        return {
+          ...account,
+          balance:
+            Math.round((account.balance - totalDebit) * 100) / 100,
+          transactions: [
+            ...account.transactions,
+            ...senderTransactions,
+          ],
+          bulkPayments: [
+            ...(account.bulkPayments || []),
+            batch,
+          ],
+        };
+      }
+
+      const transactions = recipientTransactions.get(
+        account.accountNumber,
+      );
+
+      if (!transactions) {
+        return account;
+      }
+
+      const totalCredit = transactions.reduce(
+        (total, transaction) => total + transaction.amount,
+        0,
+      );
+
+      return {
+        ...account,
+        balance:
+          Math.round((account.balance + totalCredit) * 100) / 100,
+        transactions: [
+          ...account.transactions,
+          ...transactions,
+        ],
+      };
+    });
+
+    // SAVE ENTIRE BATCH TOGETHER
+
+    updateAccounts(updatedAccounts);
+
+    // SENDER NOTIFICATION
+
+    addNotification({
+      recipientId: senderNumber,
+      type: "transfer-sent",
+      title: "Bulk payment successful",
+      message: `You successfully paid ${formatNotificationAmount(
+        totalAmount,
+      )} across ${paymentCount} payments.`,
+      reference: batchId,
+    });
+
+    // RECIPIENT NOTIFICATIONS
+
+    for (const transaction of senderTransactions) {
+      addNotification({
+        recipientId: transaction.recipientNumber,
+        type: "transfer-received",
+        title: "Money received",
+        message: `You received ${formatNotificationAmount(
+          transaction.amount,
+        )} from ${sender.name}.`,
+        reference: transaction.id,
+      });
+    }
+
+    // ADMIN NOTIFICATION
+
+    addNotification({
+      recipientId: "admin",
+      type: "internal-transfer",
+      title: "Bulk payment completed",
+      message: `${sender.name} completed ${paymentCount} payments totalling ${formatNotificationAmount(
+        totalAmount,
+      )}.`,
+      reference: batchId,
+    });
+
+    return {
+      success: true,
+      message: "Bulk payment completed successfully",
+      batch,
+    };
+  }
+
+  // GET BULK PAYMENT HISTORY
+
+  function getBulkPayments(accountNumber) {
+    const account = getAccount(accountNumber);
+
+    return account?.bulkPayments ?? [];
+  }
+
   // UPDATE ACCOUNT STATUS
 
   function updateAccountStatus(accountNumber, newStatus) {
@@ -1114,6 +1331,9 @@ export function AccountsProvider({ children }) {
         deposit,
         withdraw,
         transfer,
+        reviewBulkPayments,
+        bulkTransfer,
+        getBulkPayments,
       }}
     >
       {children}

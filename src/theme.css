@@ -189,3 +189,657 @@ textarea {
 .customer-table .customer-row-clickable:focus-within .table-cell {
   background: #edf3e9;
 }
+
+/* ========================================
+   LEDGR — MOBILE DASHBOARD AND SIDEBAR
+======================================== */
+
+@media (max-width: 768px) {
+  .dashboard-layout.dashboard-layout-rebrand,
+  .dashboard-layout.dashboard-layout-rebrand.dashboard-layout-collapsed {
+    --sidebar-width: 0px;
+    --dashboard-header-height: 68px;
+
+    display: block;
+    width: 100%;
+    padding-top: var(--dashboard-header-height);
+  }
+
+  /* GLOBAL HEADER */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .dashboard-global-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 110;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    height: var(--dashboard-header-height);
+    padding: 0 12px 0 16px;
+    box-sizing: border-box;
+
+    background: rgba(241, 241, 241, 0.8);
+    border-bottom: 1px solid var(--color-border);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  :is(
+    .dashboard-global-brand,
+    .dashboard-global-actions,
+    .dashboard-global-account-actions
+  ) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .dashboard-global-actions {
+    margin-left: auto;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .dashboard-global-menu-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    background: transparent;
+    color: var(--color-primary);
+    border: none;
+    box-shadow: none;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  :is(.dashboard-desktop-toggle, .dashboard-global-divider) {
+    display: none;
+  }
+
+  /* FULL-WIDTH DASHBOARD */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .dashboard-main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  /* MOBILE SIDEBAR CONTAINER */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating:is(.sidebar-collapsed, :not(.sidebar-collapsed)) {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 130;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+
+    width: min(280px, 85vw);
+    min-width: 0;
+    max-width: 85vw;
+    height: 100dvh;
+
+    padding: 20px 14px;
+    box-sizing: border-box;
+
+    background: var(--color-primary);
+    color: var(--color-white);
+    border: none;
+    border-radius: 0 24px 24px 0;
+    box-shadow: none;
+    overflow: hidden;
+
+    transform: translateX(-100%);
+    visibility: hidden;
+
+    transition:
+      transform 250ms ease,
+      visibility 250ms;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating.sidebar-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  /* OVERLAY — BEHIND SIDEBAR */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+
+    width: 100%;
+    height: 100%;
+    padding: 0;
+
+    background: rgba(0, 0, 0, 0.4);
+    border: none;
+  }
+
+  /* SIDEBAR HEADER */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+
+    margin: 0;
+    padding: 0 6px;
+    background: transparent;
+    border: none;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .ledgr-logo,
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .ledgr-logo * {
+    color: var(--color-white);
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-close-button {
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    background: transparent;
+    color: var(--color-white);
+    border: none;
+    box-shadow: none;
+  }
+
+  /* HIDE DESKTOP COLLAPSE CONTROLS */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating
+  :is(
+    .sidebar-toggle-row,
+    .sidebar-navigation-toggle,
+    .sidebar-expand-toggle,
+    .sidebar-inline-collapse
+  ) {
+    display: none;
+  }
+
+  /* NAVIGATION CONTAINER */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating:is(.sidebar-collapsed, :not(.sidebar-collapsed))
+  .sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    padding: 0;
+    margin: 0;
+    gap: 8px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  /* NAVIGATION LINKS */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating:is(.sidebar-collapsed, :not(.sidebar-collapsed))
+  .sidebar-navigation .sidebar-link {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+    flex-shrink: 0;
+    gap: 10px;
+
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding: 10px 8px;
+    margin: 0;
+
+    background: transparent;
+    color: var(--color-white);
+    border: none;
+    border-radius: 999px;
+    box-shadow: none;
+
+    font-size: 14px;
+    text-align: left;
+    box-sizing: border-box;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-navigation
+  .sidebar-link.sidebar-link-active {
+    background: var(--color-accent);
+    color: var(--color-primary);
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-link-icon {
+    justify-self: center;
+    width: 20px;
+    height: 20px;
+    color: inherit;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-link-label {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+    color: inherit;
+    white-space: nowrap;
+  }
+
+  /* BOTTOM SECTION DIVIDER */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-navigation-divider {
+    flex-shrink: 0;
+    width: 100%;
+    height: 1px;
+    margin: auto 0 10px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-bottom-section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* PROFILE AND LOGOUT */
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-account-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    width: 100%;
+    padding: 0 8px;
+    box-sizing: border-box;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-account-profile {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+    flex: 1;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-account-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 32px;
+    height: 32px;
+
+    background: var(--color-accent);
+    color: var(--color-primary);
+    border-radius: 50%;
+
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-account-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-account-name {
+    max-width: 100%;
+    color: var(--color-white);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-account-description {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-account-logout {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    background: transparent;
+    color: var(--color-white);
+    border: none;
+    border-radius: 50%;
+    box-shadow: none;
+  }
+}
+
+/* COMPACT MOBILE SCREENS */
+
+@media (max-width: 768px) and (max-height: 650px) {
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-navigation {
+    gap: 4px;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating .sidebar-navigation .sidebar-link {
+    min-height: 40px;
+    padding-block: 6px;
+  }
+}
+
+/* SIDEBAR — LOGOUT HOVER */
+
+.dashboard-layout.dashboard-layout-rebrand
+.sidebar.sidebar-floating
+.sidebar-account-logout {
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+.sidebar.sidebar-floating
+.sidebar-account-logout:not(:disabled):is(:hover, :focus-visible) {
+  background: rgba(248, 113, 113, 0.15);
+  color: #f87171;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+.sidebar.sidebar-floating
+.sidebar-account-logout svg {
+  color: inherit;
+  stroke: currentColor;
+}
+
+/* MOBILE HEADER — ICON ALIGNMENT */
+
+@media (max-width: 768px) {
+  .dashboard-layout.dashboard-layout-rebrand
+  .dashboard-global-actions,
+  .dashboard-layout.dashboard-layout-rebrand
+  .dashboard-global-account-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .dashboard-global-header
+  :is(
+    .header-notification-button,
+    .header-profile-button,
+    .dashboard-global-menu-button
+  ) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    gap: 4px;
+    color: var(--color-primary);
+  }
+
+  .dashboard-global-header
+  :is(
+    .header-notification-button,
+    .header-profile-button,
+    .dashboard-global-menu-button
+  ) svg:first-child {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    stroke-width: 1.8;
+  }
+}
+
+/* ========================================
+   LEDGR — GLOBAL INTERACTIVE CONTROLS
+======================================== */
+
+:root {
+  --color-control: #e5efdf;
+  --color-control-hover: #dcebd5;
+  --color-control-active: var(--color-accent);
+  --color-control-text: var(--color-primary);
+
+  --glass-control: var(--color-control);
+  --glass-field: var(--color-control);
+  --glass-field-hover: var(--color-control-hover);
+  --glass-hover: var(--color-control-hover);
+  --glass-pressed: var(--color-control-active);
+}
+
+/* DROPDOWNS, FILTERS AND SEARCH CONTROLS */
+
+.dashboard-layout.dashboard-layout-rebrand
+:is(
+  .dropdown-trigger,
+  .filter-select,
+  .filter-button,
+  .date-filter,
+  .search-input,
+  select
+) {
+  background: var(--color-control);
+  color: var(--color-control-text);
+  border-color: transparent;
+  box-shadow: none;
+
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+/* CONTROL HOVER */
+
+.dashboard-layout.dashboard-layout-rebrand
+:is(
+  .dropdown-trigger,
+  .filter-select,
+  .filter-button,
+  .date-filter,
+  .search-input,
+  select
+):hover:not(:disabled) {
+  background: var(--color-control-hover);
+  color: var(--color-control-text);
+}
+
+/* CONTROL ICONS */
+
+.dashboard-layout.dashboard-layout-rebrand
+:is(
+  .dropdown-trigger,
+  .filter-button,
+  .date-filter
+) svg {
+  color: var(--color-primary);
+  stroke: currentColor;
+}
+
+/* DROPDOWN MENU */
+
+.dashboard-layout.dashboard-layout-rebrand
+.dropdown-menu {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--glass-floating-shadow);
+}
+
+/* DROPDOWN OPTIONS */
+
+.dashboard-layout.dashboard-layout-rebrand
+.dropdown-option {
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+.dropdown-option:hover:not(:disabled) {
+  background: var(--color-control-hover);
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+.dropdown-option-selected {
+  background: var(--color-control-active);
+  color: var(--color-primary);
+}
+
+/* SMOOTH DROPDOWN CHEVRON */
+
+.dropdown-chevron {
+  transition: transform 200ms ease;
+}
+
+.dropdown-open .dropdown-chevron,
+.dropdown-trigger[aria-expanded="true"] .dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+/* KEYBOARD FOCUS */
+
+.dashboard-layout.dashboard-layout-rebrand
+:is(
+  .dropdown-trigger,
+  .filter-select,
+  .filter-button,
+  .date-filter,
+  .search-input,
+  select
+):focus-visible {
+  background: var(--color-control-hover);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-chevron {
+    transition: none;
+  }
+}
+
+/* MOBILE SIDEBAR — STABLE HEIGHT */
+
+@media (max-width: 768px) {
+  .dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating:is(
+    .sidebar-collapsed,
+    :not(.sidebar-collapsed)
+  ) {
+    height: 100svh;
+    max-height: 100svh;
+    bottom: auto;
+  }
+}
+/* LOCK PAGE SCROLL WHILE MOBILE SIDEBAR IS OPEN */
+
+@media (max-width: 768px) {
+  html:has(.sidebar.sidebar-open),
+  body:has(.sidebar.sidebar-open) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .dashboard-layout:has(.sidebar.sidebar-open) {
+    touch-action: none;
+  }
+}
+
+/* CUSTOMER DETAILS SUMMARY ICONS */
+
+.customer-details-summary .customer-summary-icon {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #e5efdf;
+  color: #16451d;
+  flex-shrink: 0;
+}
+
+/* CURRENCY INPUT */
+
+.currency-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.currency-input-wrapper .currency-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.currency-input-words {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}

@@ -1,10 +1,6 @@
-import "./MonthlySummary.css";
+import { formatCurrency } from "../utils/transactionUtils";
 
-const formatCurrency = (amount) =>
-  amount.toLocaleString("en-NG", {
-    style: "currency",
-    currency: "NGN",
-  });
+import "./MonthlySummary.css";
 
 function MonthlySummary({ transactions = [] }) {
   const now = new Date();

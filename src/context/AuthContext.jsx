@@ -67,7 +67,18 @@ function getRememberedIdentifier(type) {
       ? ADMIN_REMEMBER_KEY
       : CUSTOMER_REMEMBER_KEY;
 
-  return localStorage.getItem(key) || "";
+  const identifier = localStorage.getItem(key) || "";
+
+  // IGNORE PREVIOUSLY REMEMBERED ACCOUNT NUMBERS
+
+  if (
+    type === "customer" &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
+  ) {
+    return "";
+  }
+
+  return identifier;
 }
 
 // SAVE REMEMBERED IDENTIFIER
@@ -231,7 +242,7 @@ export function AuthProvider({ children }) {
   // CUSTOMER LOGIN
 
   async function loginCustomer(
-    accountNumber,
+    email,
     password,
     rememberMe = false,
   ) {
@@ -248,12 +259,32 @@ export function AuthProvider({ children }) {
     try {
       await delay(800);
 
-      const account = getAccount(accountNumber.trim());
+      const cleanEmail =
+        typeof email === "string"
+          ? email.trim().toLowerCase()
+          : "";
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return {
+          success: false,
+          message: "Enter a valid email address",
+        };
+      }
+
+      const matchingAccounts = accounts.filter(
+        (account) =>
+          account.email?.trim().toLowerCase() === cleanEmail,
+      );
+
+      const account =
+        matchingAccounts.length === 1
+          ? matchingAccounts[0]
+          : null;
 
       if (!account || account.password !== password) {
         return {
           success: false,
-          message: "Invalid account number or password",
+          message: "Invalid email address or password",
         };
       }
 
@@ -275,7 +306,7 @@ export function AuthProvider({ children }) {
 
       saveRememberedIdentifier(
         "customer",
-        account.accountNumber,
+        cleanEmail,
         rememberMe,
       );
 
@@ -393,6 +424,21 @@ export function AuthProvider({ children }) {
       };
     }
 
+    // PREVENT DUPLICATE CUSTOMER EMAIL ADDRESSES
+
+    const emailExists = accounts.some(
+      (account) =>
+        account.accountNumber !== user.accountNumber &&
+        account.email?.trim().toLowerCase() === email,
+    );
+
+    if (emailExists) {
+      return {
+        success: false,
+        message: "This email address is already in use",
+      };
+    }
+
     // CUSTOMER PROFILE
 
     const result = updateAccountProfile(
@@ -402,6 +448,12 @@ export function AuthProvider({ children }) {
 
     if (!result.success) {
       return result;
+    }
+
+    // UPDATE REMEMBERED CUSTOMER EMAIL
+
+    if (localStorage.getItem(CUSTOMER_REMEMBER_KEY)) {
+      saveRememberedIdentifier("customer", email, true);
     }
 
     updateSession({
@@ -530,10 +582,14 @@ export function AuthProvider({ children }) {
         account = adminAccount;
       }
     } else {
-      account = accounts.find(
+      const matchingAccounts = accounts.filter(
         (item) =>
           item.email?.trim().toLowerCase() === cleanEmail,
       );
+
+      if (matchingAccounts.length === 1) {
+        account = matchingAccounts[0];
+      }
     }
 
     if (!account) {

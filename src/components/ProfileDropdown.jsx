@@ -10,6 +10,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import Loader from "./Loader";
+import "./ProfileDropdown.css";
 
 function ProfileDropdown() {
   const { user, logout, isLoggingOut } = useAuth();
@@ -35,6 +36,9 @@ function ProfileDropdown() {
     individual: "Personal account",
     business: "Business account",
   };
+
+  const accountType =
+    roleLabels[user?.role] || "Ledgr account";
 
   const basePath =
     user?.role === "admin"
@@ -125,6 +129,8 @@ function ProfileDropdown() {
         }
       }}
     >
+      {/* HEADER PROFILE TRIGGER */}
+
       <button
         ref={triggerRef}
         type="button"
@@ -132,18 +138,38 @@ function ProfileDropdown() {
           isOpen ? "profile-button-open" : ""
         }`}
         onClick={() => setIsOpen((previous) => !previous)}
-        aria-label="Toggle profile menu"
+        aria-label={`Toggle profile menu for ${name}`}
         aria-expanded={isOpen}
         aria-controls={
           isOpen ? "profile-dropdown-menu" : undefined
         }
         disabled={isLoggingOut}
       >
-        <UserRound
-          className="header-profile-icon"
-          size={22}
+        {/* PROFILE AVATAR */}
+
+        <span
+          className="header-profile-avatar"
           aria-hidden="true"
-        />
+        >
+          {initials}
+        </span>
+
+        {/* ACCOUNT INFORMATION */}
+
+        <span className="header-profile-identity">
+          <span
+            className="header-profile-name"
+            title={name}
+          >
+            {name}
+          </span>
+
+          <span className="header-profile-role">
+            {accountType}
+          </span>
+        </span>
+
+        {/* DROPDOWN CHEVRON */}
 
         <ChevronDown
           className="header-profile-chevron"
@@ -151,6 +177,8 @@ function ProfileDropdown() {
           aria-hidden="true"
         />
       </button>
+
+      {/* PROFILE DROPDOWN MENU */}
 
       {isOpen && (
         <div
@@ -168,7 +196,7 @@ function ProfileDropdown() {
               </h3>
 
               <p className="profile-dropdown-role">
-                {roleLabels[user?.role]}
+                {accountType}
               </p>
             </div>
           </div>

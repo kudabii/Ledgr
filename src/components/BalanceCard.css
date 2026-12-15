@@ -401,3 +401,73 @@ section.balance-overview .balance-card-rebrand
     transition: none;
   }
 }
+
+/* BALANCE TYPOGRAPHY REFINEMENT */
+
+.dashboard-layout.dashboard-layout-rebrand
+.customer-dashboard .dashboard-overview
+section.balance-overview .balance-card.balance-card-rebrand
+.balance-amount {
+  font-size: clamp(28px, 7cqi, 38px);
+  font-weight: 600;
+  letter-spacing: -2px;
+  font-variant-numeric: proportional-nums;
+  line-height: 1.15;
+}
+
+/* MOBILE — BALANCE CARD REFINEMENT */
+
+@media (max-width: 768px) {
+  .dashboard-layout.dashboard-layout-rebrand
+  .customer-dashboard .dashboard-overview
+  section.balance-overview .balance-card.balance-card-rebrand {
+    padding: 20px 16px;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .customer-dashboard .dashboard-overview
+  section.balance-overview .balance-card.balance-card-rebrand
+  .balance-amount {
+    font-size: clamp(26px, 7.5vw, 34px);
+    letter-spacing: -1.3px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .balance-card-rebrand .balance-amount-row {
+    gap: 6px;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .customer-dashboard .balance-overview .balance-card-rebrand
+  .banking-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand
+  .customer-dashboard .balance-overview .balance-card-rebrand
+  .banking-actions .btn.banking-action {
+    min-height: 44px;
+    width: 100%;
+    padding: 10px 4px;
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-layout.dashboard-layout-rebrand
+  .customer-dashboard .dashboard-overview
+  section.balance-overview .balance-card.balance-card-rebrand {
+    padding: 28px 16px 20px;
+    gap: 22px;
+  }
+
+  .balance-card-rebrand .balance-card-top {
+    align-items: center;
+  }
+}

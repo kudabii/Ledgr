@@ -162,3 +162,30 @@ textarea {
   background: var(--glass-field);
   color: var(--color-text);
 }
+
+/* LEDGR — GLOBAL TABLE COLOURS */
+
+.dashboard-layout.dashboard-layout-rebrand
+:is(.customer-table, .transaction-table, .admin-transaction-table,
+    .customer-details-table, .invoice-table) thead th {
+  background: #edf3e9;
+  color: var(--color-primary);
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+:is(.customer-table, .transaction-table, .admin-transaction-table,
+    .customer-details-table, .invoice-table) tbody tr:hover td {
+  background: #f5f8f3;
+}
+
+/* CLICKABLE CUSTOMER ROWS */
+
+.dashboard-layout.dashboard-layout-rebrand
+.customer-table .customer-row-clickable:hover .table-cell {
+  background: #f5f8f3;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+.customer-table .customer-row-clickable:focus-within .table-cell {
+  background: #edf3e9;
+}

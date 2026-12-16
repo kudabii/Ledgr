@@ -23,6 +23,28 @@ import {
 
 import Loader from "./Loader";
 
+import "./TransactionReceipt.css";
+
+// RECEIPT CURRENCY AMOUNT
+
+function ReceiptAmount({ amount }) {
+  const formattedAmount = formatCurrency(Math.abs(amount))
+    .replace("₦", "")
+    .trim();
+
+  return (
+    <span className="receipt-currency-amount">
+      <span className="receipt-currency-symbol">
+        {amount < 0 ? "-₦" : "₦"}
+      </span>
+
+      <span className="receipt-currency-value">
+        {formattedAmount}
+      </span>
+    </span>
+  );
+}
+
 // RECEIPT DETAIL ROW
 
 function ReceiptRow({ label, value, className = "" }) {
@@ -220,7 +242,7 @@ function TransactionReceipt({
         </div>
 
         <h2 className="receipt-amount">
-          {formatCurrency(transaction.amount)}
+          <ReceiptAmount amount={transaction.amount} />
         </h2>
 
         <p className="receipt-transaction-description">
@@ -255,12 +277,12 @@ function TransactionReceipt({
       <div className="receipt-details">
         <ReceiptRow
           label="Transaction fee"
-          value={formatCurrency(fee)}
+          value={<ReceiptAmount amount={fee} />}
         />
 
         <ReceiptRow
           label={isCredit ? "Total credited" : "Total deducted"}
-          value={formatCurrency(total)}
+          value={<ReceiptAmount amount={total} />}
           className="receipt-total"
         />
 

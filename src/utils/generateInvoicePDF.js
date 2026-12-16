@@ -1,13 +1,105 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 
+// LEDGR DESIGN SYSTEM
+
+const COLORS = {
+  primary: [22, 69, 29],
+  text: [20, 20, 20],
+  muted: [115, 115, 115],
+  success: [22, 121, 75],
+  warning: [146, 80, 14],
+  error: [180, 35, 54],
+  surface: [237, 243, 233],
+  border: [229, 229, 229],
+  white: [255, 255, 255],
+};
+
 // FORMAT CURRENCY
 
 function formatCurrency(amount) {
-  return `NGN ${Number(amount).toLocaleString("en-NG", {
+  return Number(amount).toLocaleString("en-NG", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
+}
+
+// DRAW NAIRA SYMBOL
+
+function drawNairaSymbol(doc, x, y, fontSize, color) {
+  const height = fontSize * 0.352778 * 0.72;
+  const width = height * 0.72;
+  const top = y - height;
+
+  doc.setDrawColor(...color);
+  doc.setLineWidth(height * 0.085);
+
+  doc.line(x, y, x, top);
+  doc.line(x, top, x + width, y);
+  doc.line(x + width, y, x + width, top);
+
+  doc.line(
+    x - width * 0.2,
+    top + height * 0.4,
+    x + width * 1.2,
+    top + height * 0.4,
+  );
+
+  doc.line(
+    x - width * 0.2,
+    top + height * 0.6,
+    x + width * 1.2,
+    top + height * 0.6,
+  );
+}
+
+// DRAW CURRENCY AMOUNT
+
+function drawCurrency(
+  doc,
+  amount,
+  x,
+  y,
+  {
+    fontSize = 10,
+    fontStyle = "normal",
+    color = COLORS.text,
+  } = {},
+) {
+  const value = formatCurrency(Math.abs(amount));
+
+  doc.setFont("helvetica", fontStyle);
+  doc.setFontSize(fontSize);
+  doc.setTextColor(...color);
+
+  const symbolHeight = fontSize * 0.352778 * 0.72;
+  const symbolWidth = symbolHeight * 0.72;
+  const gap = fontSize * 0.045;
+
+  const valueWidth = doc.getTextWidth(value);
+
+  const totalWidth =
+    symbolWidth + gap + valueWidth;
+
+  const startX = x - totalWidth;
+
+  if (amount < 0) {
+    doc.text("-", startX - 2, y);
+  }
+
+  drawNairaSymbol(
+    doc,
+    startX,
+    y,
+    fontSize,
+    color,
+  );
+
+  doc.text(
+    value,
+    startX + symbolWidth + gap,
+    y,
+  );
 }
 
 // FORMAT DATE
@@ -21,22 +113,45 @@ function formatDate(date) {
   }).format(new Date(date));
 }
 
+// DRAW LEDGR LOGO
+
+function drawLogo(doc, x, y) {
+  doc.setFillColor(...COLORS.primary);
+
+  doc.rect(x, y, 3, 10, "F");
+  doc.rect(x + 3, y + 7, 6, 3, "F");
+  doc.rect(x + 5, y, 4, 4.5, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.setTextColor(...COLORS.primary);
+
+  doc.text("ledgr.", x + 12, y + 7);
+}
+
 // GENERATE INVOICE PDF
 
 export default function generateInvoicePDF(invoice, account) {
-  const doc = new jsPDF();
+  const doc = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+  });
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
+
   const margin = 18;
   const rightEdge = pageWidth - margin;
   const contentWidth = pageWidth - margin * 2;
 
-  const primary = "#344f62";
-  const text = "#172c3b";
-  const muted = "#53616a";
+  let y = 18;
 
-  let y = 22;
+  doc.setProperties({
+    title: `Invoice ${invoice.invoiceNumber}`,
+    author: "Ledgr",
+    subject: "Business invoice",
+  });
 
   // CHECK AVAILABLE PAGE SPACE
 
@@ -49,27 +164,36 @@ export default function generateInvoicePDF(invoice, account) {
 
   // INVOICE HEADER
 
-  doc.setTextColor(primary);
+  drawLogo(doc, margin, y);
+
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(24);
-  doc.text("Ledgr.", margin, y);
-
   doc.setFontSize(22);
-  doc.text("INVOICE", rightEdge, y, {
+  doc.setTextColor(...COLORS.primary);
+
+  doc.text("Invoice", rightEdge, y + 7, {
     align: "right",
   });
 
-  y += 12;
+  y += 20;
 
-  doc.setFontSize(11);
-  doc.setTextColor(muted);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.setTextColor(...COLORS.muted);
 
-  doc.text(invoice.invoiceNumber, rightEdge, y, {
-    align: "right",
-  });
+  doc.text("Issued by", margin, y);
 
+  doc.text(
+    String(invoice.invoiceNumber),
+    rightEdge,
+    y,
+    { align: "right" },
+  );
+
+  y += 7;
+
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
-  doc.setTextColor(text);
+  doc.setTextColor(...COLORS.text);
 
   const businessLines = doc.splitTextToSize(
     invoice.businessName,
@@ -78,45 +202,69 @@ export default function generateInvoicePDF(invoice, account) {
 
   doc.text(businessLines, margin, y);
 
+  // INVOICE STATUS
+
   const statusColors = {
-    paid: "#14734c",
-    pending: "#92500e",
-    overdue: "#b42336",
-    cancelled: "#53616a",
+    paid: COLORS.success,
+    pending: COLORS.warning,
+    overdue: COLORS.error,
+    cancelled: COLORS.muted,
   };
 
+  const statusLabels = {
+    paid: "Paid",
+    pending: "Pending payment",
+    overdue: "Overdue",
+    cancelled: "Cancelled",
+  };
+
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.setTextColor(statusColors[invoice.status] || muted);
 
-  doc.text(invoice.status.toUpperCase(), rightEdge, y + 8, {
-    align: "right",
-  });
+  doc.setTextColor(
+    ...(statusColors[invoice.status] || COLORS.muted),
+  );
 
-  y += Math.max(businessLines.length * 6, 14) + 8;
+  doc.text(
+    statusLabels[invoice.status] || invoice.status,
+    rightEdge,
+    y,
+    { align: "right" },
+  );
 
-  doc.setDrawColor("#cbd0d2");
+  y += Math.max(businessLines.length * 6, 8) + 6;
+
+  doc.setDrawColor(...COLORS.border);
+  doc.setLineWidth(0.3);
+
   doc.line(margin, y, rightEdge, y);
 
   y += 12;
 
   // BILLING INFORMATION
 
-  doc.setFontSize(10);
-  doc.setTextColor(muted);
   doc.setFont("helvetica", "normal");
-  doc.text("BILL TO", margin, y);
+  doc.setFontSize(10);
+  doc.setTextColor(...COLORS.muted);
 
-  doc.text("Issue date", rightEdge - 48, y);
+  doc.text("Bill to", margin, y);
 
-  doc.setTextColor(text);
-  doc.text(formatDate(invoice.issueDate), rightEdge, y, {
-    align: "right",
-  });
+  doc.text("Issue date", rightEdge - 55, y);
+
+  doc.setTextColor(...COLORS.text);
+
+  doc.text(
+    formatDate(invoice.issueDate),
+    rightEdge,
+    y,
+    { align: "right" },
+  );
 
   y += 8;
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
+  doc.setTextColor(...COLORS.text);
 
   const customerLines = doc.splitTextToSize(
     invoice.customerName,
@@ -127,27 +275,35 @@ export default function generateInvoicePDF(invoice, account) {
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  doc.setTextColor(muted);
+  doc.setTextColor(...COLORS.muted);
 
-  doc.text("Due date", rightEdge - 48, y);
+  doc.text("Due date", rightEdge - 55, y);
 
-  doc.setTextColor(text);
-  doc.text(formatDate(invoice.dueDate), rightEdge, y, {
-    align: "right",
-  });
+  doc.setTextColor(...COLORS.text);
+
+  doc.text(
+    formatDate(invoice.dueDate),
+    rightEdge,
+    y,
+    { align: "right" },
+  );
 
   y += customerLines.length * 6 + 2;
 
-  doc.setTextColor(muted);
+  if (invoice.customerEmail) {
+    doc.setTextColor(...COLORS.muted);
 
-  const emailLines = doc.splitTextToSize(
-    invoice.customerEmail || "",
-    contentWidth * 0.5,
-  );
+    const emailLines = doc.splitTextToSize(
+      invoice.customerEmail,
+      contentWidth * 0.5,
+    );
 
-  doc.text(emailLines, margin, y);
+    doc.text(emailLines, margin, y);
 
-  y += emailLines.length * 5 + 12;
+    y += emailLines.length * 5;
+  }
+
+  y += 10;
 
   // INVOICE ITEMS TABLE
 
@@ -177,29 +333,100 @@ export default function generateInvoicePDF(invoice, account) {
     styles: {
       font: "helvetica",
       fontSize: 10,
-      cellPadding: 5,
-      textColor: text,
+      cellPadding: {
+        top: 4,
+        right: 4,
+        bottom: 4,
+        left: 4,
+      },
+      textColor: COLORS.text,
       overflow: "linebreak",
+      valign: "middle",
     },
 
     headStyles: {
-      fillColor: primary,
-      textColor: "#ffffff",
+      fillColor: COLORS.primary,
+      textColor: COLORS.white,
       fontStyle: "bold",
     },
 
-    alternateRowStyles: {
-      fillColor: "#eef2f4",
+    bodyStyles: {
+      fillColor: COLORS.white,
     },
 
     columnStyles: {
-      0: { cellWidth: "auto" },
-      1: { cellWidth: 15, halign: "center" },
-      2: { cellWidth: 40, halign: "right" },
-      3: { cellWidth: 40, halign: "right" },
+      0: {
+        cellWidth: "auto",
+      },
+      1: {
+        cellWidth: 15,
+        halign: "center",
+      },
+      2: {
+        cellWidth: 40,
+        halign: "right",
+      },
+      3: {
+        cellWidth: 40,
+        halign: "right",
+        fontStyle: "bold",
+      },
     },
 
     rowPageBreak: "avoid",
+
+    didParseCell(data) {
+      if (data.section !== "body") return;
+
+      if (
+        data.column.index === 2 ||
+        data.column.index === 3
+      ) {
+        data.cell.text = [""];
+      }
+    },
+
+    didDrawCell(data) {
+      if (data.section !== "body") return;
+
+      const item = invoice.items[data.row.index];
+
+      if (!item) return;
+
+      if (
+        data.column.index === 2 ||
+        data.column.index === 3
+      ) {
+        const amount =
+          data.column.index === 2
+            ? item.unitPrice
+            : item.total;
+
+        drawCurrency(
+          doc,
+          amount,
+          data.cell.x + data.cell.width - 4,
+          data.cell.y + data.cell.height / 2 + 1.2,
+          {
+            fontSize: 10,
+            fontStyle:
+              data.column.index === 3
+                ? "bold"
+                : "normal",
+          },
+        );
+      }
+
+      doc.setDrawColor(...COLORS.border);
+      doc.setLineWidth(0.2);
+
+      doc.line(
+        data.cell.x,
+        data.cell.y + data.cell.height,
+        data.cell.x + data.cell.width,
+        data.cell.y + data.cell.height,
+      );
+    },
   });
 
   y = doc.lastAutoTable.finalY + 12;
@@ -214,52 +441,81 @@ export default function generateInvoicePDF(invoice, account) {
     ? 0
     : invoice.total;
 
-  doc.setFontSize(11);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(muted);
+  doc.setFontSize(11);
+  doc.setTextColor(...COLORS.muted);
 
   doc.text("Subtotal", rightEdge - 85, y);
 
-  doc.text(formatCurrency(invoice.total), rightEdge, y, {
-    align: "right",
-  });
+  drawCurrency(
+    doc,
+    invoice.total,
+    rightEdge,
+    y,
+    {
+      fontSize: 11,
+      color: COLORS.muted,
+    },
+  );
 
   y += 9;
 
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(text);
+  doc.setFontSize(11);
+  doc.setTextColor(...COLORS.text);
 
   doc.text("Total amount", rightEdge - 85, y);
 
-  doc.text(formatCurrency(invoice.total), rightEdge, y, {
-    align: "right",
-  });
+  drawCurrency(
+    doc,
+    invoice.total,
+    rightEdge,
+    y,
+    {
+      fontSize: 11,
+      fontStyle: "bold",
+    },
+  );
 
   y += 6;
 
-  doc.setFillColor("#dce5e9");
+  // AMOUNT DUE CARD
+
+  doc.setFillColor(...COLORS.surface);
 
   doc.roundedRect(
     rightEdge - 90,
     y,
     90,
-    14,
-    2,
-    2,
+    16,
+    3,
+    3,
     "F",
   );
 
-  doc.setTextColor(primary);
-  doc.text("Amount due", rightEdge - 85, y + 9);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.setTextColor(...COLORS.primary);
 
   doc.text(
-    formatCurrency(amountDue),
-    rightEdge - 5,
-    y + 9,
-    { align: "right" },
+    "Amount due",
+    rightEdge - 85,
+    y + 10,
   );
 
-  y += 26;
+  drawCurrency(
+    doc,
+    amountDue,
+    rightEdge - 5,
+    y + 10,
+    {
+      fontSize: 12,
+      fontStyle: "bold",
+      color: COLORS.primary,
+    },
+  );
+
+  y += 28;
 
   // PAYMENT INFORMATION
 
@@ -275,7 +531,8 @@ export default function generateInvoicePDF(invoice, account) {
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
-    doc.setTextColor(primary);
+    doc.setTextColor(...COLORS.primary);
+
     doc.text("Payment details", margin, y);
 
     y += 9;
@@ -291,26 +548,53 @@ export default function generateInvoicePDF(invoice, account) {
 
       ensureSpace(lines.length * 5 + 4);
 
-      doc.setTextColor(muted);
+      doc.setTextColor(...COLORS.muted);
       doc.text(label, margin, y);
 
-      doc.setTextColor(text);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(...COLORS.text);
+
       doc.text(lines, margin + 45, y);
 
       y += lines.length * 5 + 4;
     });
 
+    // PAYMENT INSTRUCTIONS
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+
     const instructions = doc.splitTextToSize(
       "Please include the invoice number as your transaction narration when making payment.",
-      contentWidth,
+      contentWidth - 10,
     );
 
-    ensureSpace(instructions.length * 5 + 8);
+    const instructionsHeight =
+      instructions.length * 5 + 10;
 
-    doc.setTextColor(muted);
-    doc.text(instructions, margin, y);
+    ensureSpace(instructionsHeight + 6);
 
-    y += instructions.length * 5 + 10;
+    doc.setFillColor(...COLORS.surface);
+
+    doc.roundedRect(
+      margin,
+      y,
+      contentWidth,
+      instructionsHeight,
+      3,
+      3,
+      "F",
+    );
+
+    doc.setTextColor(...COLORS.primary);
+
+    doc.text(
+      instructions,
+      margin + 5,
+      y + 7,
+    );
+
+    y += instructionsHeight + 12;
   }
 
   // ADDITIONAL NOTES
@@ -320,14 +604,15 @@ export default function generateInvoicePDF(invoice, account) {
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
-    doc.setTextColor(primary);
+    doc.setTextColor(...COLORS.primary);
+
     doc.text("Additional notes", margin, y);
 
     y += 8;
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
-    doc.setTextColor(muted);
+    doc.setTextColor(...COLORS.muted);
 
     const notes = doc.splitTextToSize(
       invoice.notes,
@@ -336,7 +621,9 @@ export default function generateInvoicePDF(invoice, account) {
 
     notes.forEach((line) => {
       ensureSpace(6);
+
       doc.text(line, margin, y);
+
       y += 5;
     });
 
@@ -347,9 +634,15 @@ export default function generateInvoicePDF(invoice, account) {
 
   ensureSpace(12);
 
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
-  doc.setTextColor(primary);
-  doc.text("Thank you for your business.", margin, y);
+  doc.setTextColor(...COLORS.primary);
+
+  doc.text(
+    "Thank you for your business.",
+    margin,
+    y,
+  );
 
   // PAGE FOOTERS
 
@@ -358,7 +651,8 @@ export default function generateInvoicePDF(invoice, account) {
   for (let page = 1; page <= totalPages; page++) {
     doc.setPage(page);
 
-    doc.setDrawColor("#cbd0d2");
+    doc.setDrawColor(...COLORS.border);
+    doc.setLineWidth(0.3);
 
     doc.line(
       margin,
@@ -369,7 +663,7 @@ export default function generateInvoicePDF(invoice, account) {
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(muted);
+    doc.setTextColor(...COLORS.muted);
 
     doc.text(
       "Generated with Ledgr.",

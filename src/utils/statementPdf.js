@@ -6,6 +6,19 @@ import {
   formatDate,
 } from "./transactionUtils";
 
+import { registerPdfFonts } from "./pdfFonts";
+
+// LEDGR DESIGN SYSTEM
+
+const COLORS = {
+  primary: [22, 69, 29],
+  text: [20, 20, 20],
+  muted: [115, 115, 115],
+  surface: [237, 243, 233],
+  border: [229, 229, 229],
+  white: [255, 255, 255],
+};
+
 // DRAW LEDGR LOGO
 
 function drawLedgrLogo(doc, x, y, size) {
@@ -35,7 +48,7 @@ function drawLedgrLogo(doc, x, y, size) {
     ],
   ];
 
-  doc.setFillColor(48, 55, 64);
+  doc.setFillColor(...COLORS.primary);
 
   paths.forEach((path) => {
     const firstPoint = point(...path[0]);
@@ -52,11 +65,9 @@ function drawLedgrLogo(doc, x, y, size) {
     doc.fill();
   });
 
-  // LEDGR WORDMARK
-
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(18);
-  doc.setTextColor(48, 55, 64);
+  doc.setTextColor(...COLORS.primary);
 
   doc.text(
     "ledgr.",
@@ -66,13 +77,82 @@ function drawLedgrLogo(doc, x, y, size) {
   );
 }
 
+// CHECK CURRENCY SUPPORT
+
+function getCurrencySymbol(doc) {
+  const supportsNaira = ["normal", "bold"].every(
+    (fontStyle) => {
+      doc.setFont("Manrope", fontStyle);
+
+      const metadata = doc.getFont().metadata;
+
+      if (
+        typeof metadata?.characterToGlyph !== "function"
+      ) {
+        return false;
+      }
+
+      const glyph = metadata.characterToGlyph(
+        "₦".charCodeAt(0),
+      );
+
+      return Number.isInteger(glyph) && glyph > 0;
+    },
+  );
+
+  doc.setFont("Manrope", "normal");
+
+  return supportsNaira ? "₦" : "NGN";
+}
+
 // FORMAT PDF CURRENCY
 
-function formatPdfCurrency(amount) {
-  return `NGN ${Number(amount).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+function formatPdfCurrency(amount, symbol) {
+  const value = Number(amount);
+
+  const formattedAmount = Math.abs(value).toLocaleString(
+    "en-NG",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
+
+  return `${value < 0 ? "-" : ""}${symbol} ${formattedAmount}`;
+}
+
+// DRAW CURRENCY AMOUNT
+
+function drawCurrency(
+  doc,
+  amount,
+  x,
+  y,
+  {
+    symbol = "NGN",
+    fontSize = 10,
+    fontStyle = "normal",
+    align = "right",
+    color = COLORS.text,
+    maxWidth = Infinity,
+  } = {},
+) {
+  const value = formatPdfCurrency(amount, symbol);
+
+  doc.setFont("Manrope", fontStyle);
+  doc.setFontSize(fontSize);
+
+  const textWidth = doc.getTextWidth(value);
+
+  if (textWidth > maxWidth) {
+    fontSize *= maxWidth / textWidth;
+
+    doc.setFontSize(fontSize);
+  }
+
+  doc.setTextColor(...color);
+
+  doc.text(value, x, y, { align });
 }
 
 // FORMAT STATEMENT PERIOD
@@ -102,7 +182,8 @@ function getDescription(transaction) {
   const sender =
     transaction.senderName || transaction.sender;
 
-  const narration = transaction.narration?.trim() || "";
+  const narration =
+    transaction.narration?.trim() || "";
 
   const description = [label];
 
@@ -121,7 +202,7 @@ function getDescription(transaction) {
 
 // DOWNLOAD ACCOUNT STATEMENT
 
-export function downloadStatementPdf(statement) {
+export async function downloadStatementPdf(statement) {
   if (!statement) {
     throw new Error("No statement available");
   }
@@ -132,19 +213,21 @@ export function downloadStatementPdf(statement) {
     format: "a4",
   });
 
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
+  // REGISTER PDF FONTS
+
+  await registerPdfFonts(doc);
+
+  const currencySymbol = getCurrencySymbol(doc);
+
+  const pageWidth =
+    doc.internal.pageSize.getWidth();
+
+  const pageHeight =
+    doc.internal.pageSize.getHeight();
 
   const margin = 14;
-
-  const colors = {
-    primary: [48, 55, 64],
-    text: [32, 38, 46],
-    muted: [80, 91, 104],
-    light: [235, 239, 244],
-    border: [210, 216, 224],
-    white: [255, 255, 255],
-  };
+  const rightEdge = pageWidth - margin;
+  const contentWidth = pageWidth - margin * 2;
 
   // DOCUMENT BRANDING
 
@@ -157,42 +240,49 @@ export function downloadStatementPdf(statement) {
 
   drawLedgrLogo(doc, margin, 13, 14);
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(18);
-  doc.setTextColor(...colors.primary);
+  doc.setTextColor(...COLORS.primary);
 
   doc.text(
     "Account statement",
-    pageWidth - margin,
+    rightEdge,
     20,
     { align: "right" },
   );
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(10);
-  doc.setTextColor(...colors.muted);
+  doc.setTextColor(...COLORS.muted);
 
   doc.text(
     `${formatPeriodDate(statement.startDate)} - ${formatPeriodDate(
       statement.endDate,
     )}`,
-    pageWidth - margin,
+    rightEdge,
     27,
     { align: "right" },
   );
 
-  doc.setDrawColor(...colors.border);
-  doc.line(margin, 34, pageWidth - margin, 34);
+  doc.setDrawColor(...COLORS.border);
+  doc.setLineWidth(0.3);
+
+  doc.line(margin, 34, rightEdge, 34);
 
   // ACCOUNT INFORMATION
 
   autoTable(doc, {
     startY: 40,
+
     margin: {
+      top: 16,
+      bottom: 22,
       left: margin,
       right: margin,
     },
+
     theme: "plain",
+
     body: [
       [
         "Account name",
@@ -215,72 +305,134 @@ export function downloadStatementPdf(statement) {
         String(statement.transactionCount),
       ],
     ],
+
     styles: {
+      font: "Manrope",
+      fontStyle: "normal",
       fontSize: 10,
       cellPadding: 3,
-      textColor: colors.text,
+      textColor: COLORS.text,
       overflow: "linebreak",
+      valign: "middle",
     },
+
     columnStyles: {
       0: {
-        fontStyle: "bold",
         cellWidth: 35,
+        textColor: COLORS.muted,
       },
       1: {
         cellWidth: 100,
+        fontStyle: "bold",
       },
       2: {
-        fontStyle: "bold",
         cellWidth: 40,
+        textColor: COLORS.muted,
       },
       3: {
         cellWidth: "auto",
+        fontStyle: "bold",
       },
     },
+
+    rowPageBreak: "avoid",
   });
 
   // STATEMENT SUMMARY
 
-  autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 8,
-    margin: {
-      left: margin,
-      right: margin,
+  const summaryItems = [
+    {
+      label: "Opening balance",
+      amount: statement.openingBalance,
     },
-    theme: "grid",
-    head: [
-      [
-        "Opening balance",
-        "Total credits",
-        "Total debits",
-        "Total fees",
-        "Closing balance",
-      ],
-    ],
-    body: [
-      [
-        formatPdfCurrency(statement.openingBalance),
-        formatPdfCurrency(statement.totalCredits),
-        formatPdfCurrency(statement.totalDebits),
-        formatPdfCurrency(statement.totalFees),
-        formatPdfCurrency(statement.closingBalance),
-      ],
-    ],
-    styles: {
-      fontSize: 10,
-      cellPadding: 5,
-      halign: "center",
-      lineColor: colors.border,
-      textColor: colors.text,
+    {
+      label: "Total credits",
+      amount: statement.totalCredits,
     },
-    headStyles: {
-      fillColor: colors.light,
-      textColor: colors.primary,
-      fontStyle: "bold",
+    {
+      label: "Total debits",
+      amount: statement.totalDebits,
     },
-    bodyStyles: {
-      fontStyle: "bold",
+    {
+      label: "Total fees",
+      amount: statement.totalFees,
     },
+    {
+      label: "Closing balance",
+      amount: statement.closingBalance,
+    },
+  ];
+
+  const summaryY = doc.lastAutoTable.finalY + 7;
+  const summaryHeight = 28;
+  const summaryGap = 3;
+
+  const summaryWidth =
+    (contentWidth - summaryGap * 4) / 5;
+
+  summaryItems.forEach((item, index) => {
+    const x =
+      margin + index * (summaryWidth + summaryGap);
+
+    const centerX = x + summaryWidth / 2;
+
+    const isClosingBalance =
+      index === summaryItems.length - 1;
+
+    // SUMMARY CARD BACKGROUND
+
+    doc.setFillColor(
+      ...(isClosingBalance
+        ? COLORS.primary
+        : COLORS.surface),
+    );
+
+    doc.roundedRect(
+      x,
+      summaryY,
+      summaryWidth,
+      summaryHeight,
+      3,
+      3,
+      "F",
+    );
+
+    // SUMMARY LABEL
+
+    doc.setFont("Manrope", "normal");
+    doc.setFontSize(10);
+
+    doc.setTextColor(
+      ...(isClosingBalance
+        ? COLORS.white
+        : COLORS.muted),
+    );
+
+    doc.text(
+      item.label,
+      centerX,
+      summaryY + 9,
+      { align: "center" },
+    );
+
+    // SUMMARY AMOUNT
+
+    drawCurrency(
+      doc,
+      item.amount,
+      centerX,
+      summaryY + 20,
+      {
+        symbol: currencySymbol,
+        fontSize: 13,
+        fontStyle: "bold",
+        align: "center",
+        maxWidth: summaryWidth - 10,
+        color: isClosingBalance
+          ? COLORS.white
+          : COLORS.text,
+      },
+    );
   });
 
   // TRANSACTION ROWS
@@ -289,35 +441,39 @@ export function downloadStatementPdf(statement) {
     (transaction) => [
       formatDate(transaction.date),
       getDescription(transaction),
+
       transaction.credit > 0
-        ? formatPdfCurrency(transaction.credit)
-        : "-",
+        ? transaction.credit
+        : null,
+
       transaction.debit > 0
-        ? formatPdfCurrency(transaction.debit)
-        : "-",
+        ? transaction.debit
+        : null,
+
       transaction.fee > 0
-        ? formatPdfCurrency(transaction.fee)
-        : "-",
-      formatPdfCurrency(transaction.runningBalance),
+        ? transaction.fee
+        : null,
+
+      transaction.runningBalance,
     ],
   );
 
   const openingRow = [
     formatPeriodDate(statement.startDate),
     "Opening balance",
-    "-",
-    "-",
-    "-",
-    formatPdfCurrency(statement.openingBalance),
+    null,
+    null,
+    null,
+    statement.openingBalance,
   ];
 
   const closingRow = [
     formatPeriodDate(statement.endDate),
     "Closing balance",
-    "-",
-    "-",
-    "-",
-    formatPdfCurrency(statement.closingBalance),
+    null,
+    null,
+    null,
+    statement.closingBalance,
   ];
 
   const statementRows = [
@@ -326,17 +482,30 @@ export function downloadStatementPdf(statement) {
     closingRow,
   ];
 
+  // TABLE COLUMN WIDTHS
+
+  const columnWidths = {
+    0: 42,
+    2: 42,
+    3: 42,
+    4: 28,
+    5: 48,
+  };
+
   // TRANSACTION TABLE
 
   autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 10,
+    startY: summaryY + summaryHeight + 10,
+
     margin: {
       top: 16,
       bottom: 22,
       left: margin,
       right: margin,
     },
-    theme: "grid",
+
+    theme: "plain",
+
     head: [
       [
         "Date",
@@ -347,63 +516,158 @@ export function downloadStatementPdf(statement) {
         "Balance",
       ],
     ],
-    body: statementRows,
+
+    body: statementRows.map((row) =>
+      row.map((value, index) => {
+        if (index < 2) return value;
+
+        return value === null ||
+          value === undefined
+          ? "-"
+          : formatPdfCurrency(value, currencySymbol);
+      }),
+    ),
+
     showHead: "everyPage",
     rowPageBreak: "avoid",
+
     styles: {
+      font: "Manrope",
+      fontStyle: "normal",
       fontSize: 9,
       cellPadding: 4,
       overflow: "linebreak",
       valign: "middle",
-      lineColor: colors.border,
-      lineWidth: 0.15,
-      textColor: colors.text,
+      lineWidth: 0,
+      textColor: COLORS.text,
     },
+
     headStyles: {
-      fillColor: colors.primary,
-      textColor: colors.white,
+      font: "Manrope",
+      fillColor: COLORS.primary,
+      textColor: COLORS.white,
       fontStyle: "bold",
     },
-    alternateRowStyles: {
-      fillColor: [248, 249, 251],
+
+    bodyStyles: {
+      fillColor: COLORS.white,
     },
+
     columnStyles: {
       0: {
-        cellWidth: 42,
+        cellWidth: columnWidths[0],
       },
       1: {
         cellWidth: "auto",
       },
       2: {
-        cellWidth: 42,
+        cellWidth: columnWidths[2],
         halign: "right",
       },
       3: {
-        cellWidth: 42,
+        cellWidth: columnWidths[3],
         halign: "right",
       },
       4: {
-        cellWidth: 28,
+        cellWidth: columnWidths[4],
         halign: "right",
       },
       5: {
-        cellWidth: 48,
+        cellWidth: columnWidths[5],
         halign: "right",
+        fontStyle: "bold",
       },
     },
 
     didParseCell(data) {
+      if (data.section === "head") {
+        if (data.column.index >= 2) {
+          data.cell.styles.halign = "right";
+        }
+
+        return;
+      }
+
       if (data.section !== "body") return;
 
-      const isOpeningRow = data.row.index === 0;
+      const isOpeningRow =
+        data.row.index === 0;
 
       const isClosingRow =
         data.row.index === statementRows.length - 1;
 
-      if (isOpeningRow || isClosingRow) {
-        data.cell.styles.fillColor = colors.light;
+      const isBalanceRow =
+        isOpeningRow || isClosingRow;
+
+      // HIGHLIGHT OPENING AND CLOSING BALANCES
+
+      if (isBalanceRow) {
+        data.cell.styles.fillColor = COLORS.surface;
         data.cell.styles.fontStyle = "bold";
+        data.cell.styles.textColor = COLORS.primary;
       }
+
+      // FIT MONETARY VALUES WITHIN TABLE CELLS
+
+      if (data.column.index >= 2) {
+        const amount =
+          statementRows[data.row.index]?.[
+            data.column.index
+          ];
+
+        if (
+          amount === null ||
+          amount === undefined
+        ) {
+          return;
+        }
+
+        const fontStyle =
+          isBalanceRow || data.column.index === 5
+            ? "bold"
+            : "normal";
+
+        const formattedAmount = formatPdfCurrency(
+          amount,
+          currencySymbol,
+        );
+
+        const availableWidth =
+          columnWidths[data.column.index] - 8;
+
+        doc.setFont("Manrope", fontStyle);
+
+        let fontSize = 9;
+
+        doc.setFontSize(fontSize);
+
+        const textWidth =
+          doc.getTextWidth(formattedAmount);
+
+        if (textWidth > availableWidth) {
+          fontSize *= availableWidth / textWidth;
+        }
+
+        data.cell.styles.fontSize = fontSize;
+        data.cell.styles.fontStyle = fontStyle;
+        data.cell.styles.halign = "right";
+      }
+    },
+
+    didDrawCell(data) {
+      if (data.section !== "body") return;
+
+      // SUBTLE ROW SEPARATOR
+
+      doc.setDrawColor(...COLORS.border);
+      doc.setLineWidth(0.2);
+
+      doc.line(
+        data.cell.x,
+        data.cell.y + data.cell.height,
+        data.cell.x + data.cell.width,
+        data.cell.y + data.cell.height,
+      );
     },
   });
 
@@ -414,18 +678,19 @@ export function downloadStatementPdf(statement) {
   for (let page = 1; page <= totalPages; page++) {
     doc.setPage(page);
 
-    doc.setDrawColor(...colors.border);
+    doc.setDrawColor(...COLORS.border);
+    doc.setLineWidth(0.3);
 
     doc.line(
       margin,
       pageHeight - 17,
-      pageWidth - margin,
+      rightEdge,
       pageHeight - 17,
     );
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("Manrope", "normal");
     doc.setFontSize(8);
-    doc.setTextColor(...colors.muted);
+    doc.setTextColor(...COLORS.muted);
 
     doc.text(
       "Ledgr - Electronically generated statement for demonstration purposes.",
@@ -435,7 +700,7 @@ export function downloadStatementPdf(statement) {
 
     doc.text(
       `Page ${page} of ${totalPages}`,
-      pageWidth - margin,
+      rightEdge,
       pageHeight - 11,
       { align: "right" },
     );

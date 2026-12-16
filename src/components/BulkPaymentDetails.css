@@ -1,56 +1,293 @@
+/* BULK PAYMENT DETAILS PAGE */
+
 .bulk-details-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   width: 100%;
-  max-width: 850px;
+  max-width: none;
   min-width: 0;
-  margin-inline: auto;
-  padding: 28px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+  border-radius: 0;
+  container-type: inline-size;
+}
+
+/* PAGE TOOLBAR */
+
+.bulk-details-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bulk-details-section .bulk-details-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bulk-details-section .bulk-details-back-button:hover {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* DOWNLOAD RECEIPT BUTTON */
+
+.bulk-details-section .bulk-details-download-button,
+.bulk-details-section .bulk-details-done-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.bulk-details-section .bulk-details-download-button:hover:not(:disabled),
+.bulk-details-section .bulk-details-done-button:hover {
+  background: var(--color-primary-hover);
+}
+
+.bulk-details-section .bulk-details-download-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bulk-details-download-button svg,
+.bulk-details-back-button svg {
+  flex-shrink: 0;
+}
+
+/* BATCH HEADER */
+
+.bulk-details-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0;
+  text-align: left;
+}
+
+.bulk-details-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bulk-details-section .bulk-details-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.5px;
+}
+
+.bulk-details-description {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.bulk-details-header .bulk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-full);
+  background: var(--glass-control);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* SUCCESS NOTIFICATION */
+
+.bulk-details-success-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--glass-control);
+  color: var(--color-primary);
+}
+
+.bulk-details-success-banner > svg {
+  flex-shrink: 0;
+  color: var(--color-success);
+}
+
+.bulk-details-success-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bulk-details-success-content > strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.bulk-details-success-content > p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* SUMMARY CARDS */
+
+.bulk-details-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bulk-details-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 20px;
+  box-sizing: border-box;
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
-/* RECEIPT HEADER */
-
-.bulk-details-header {
+.bulk-details-summary-header {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  padding: 24px 16px 32px;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.bulk-details-success-icon {
-  display: flex;
+.bulk-details-summary-label {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.bulk-details-summary-icon {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 80px;
-  height: 80px;
-  margin-bottom: 20px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--glass-control);
+  color: var(--color-primary);
+}
+
+.bulk-details-section .bulk-details-summary-value {
+  display: block;
+  max-width: 100%;
+  color: var(--color-text);
+  font-size: clamp(19px, 2.2cqw, 27px);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  font-variant-numeric: proportional-nums;
+}
+
+/* TOTAL DEBITED CARD */
+
+.bulk-details-summary-debit {
+  background: var(--color-primary);
+}
+
+.bulk-details-summary-debit .bulk-details-summary-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.bulk-details-section
+  .bulk-details-summary-debit
+  .bulk-details-summary-value {
+  color: #ffffff;
+}
+
+.bulk-details-summary-debit .bulk-details-summary-icon {
   background: var(--color-accent);
   color: var(--color-primary);
 }
 
-.bulk-details-title {
-  margin: 0 0 8px;
-  font-size: 24px;
-  font-weight: 750;
-  letter-spacing: -0.6px;
-}
+/* CURRENCY FORMATTING */
 
-.bulk-details-description {
-  margin: 0 0 20px;
-  color: var(--color-muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.bulk-details-amount {
+.bulk-details-section .bulk-receipt-currency {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
   max-width: 100%;
-  margin-bottom: 14px;
-  font-size: clamp(28px, 4vw, 38px);
-  font-weight: 800;
-  letter-spacing: -1.2px;
-  color: var(--color-primary);
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  font-variant-numeric: proportional-nums;
+  font-kerning: normal;
+  white-space: nowrap;
+}
+
+.bulk-details-section .bulk-receipt-currency-symbol {
+  font-family: Arial, sans-serif;
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: inherit;
+  color: inherit;
+}
+
+.bulk-details-section .bulk-receipt-currency-value {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.bulk-details-summary-value .bulk-receipt-currency {
+  white-space: normal;
+}
+
+.bulk-details-summary-value .bulk-receipt-currency-value {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -60,251 +297,588 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 24px;
+  min-width: 0;
+  padding: 22px;
+  box-sizing: border-box;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.bulk-details-information-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bulk-details-section .bulk-details-section-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.bulk-details-information-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: 18px;
   border-radius: var(--radius-md);
-  background: #edf3e9;
+  background: var(--glass-hover);
 }
 
 .bulk-details-row {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 13px;
-}
-
-.bulk-details-row span {
-  color: var(--color-secondary);
-}
-
-.bulk-details-row strong {
-  color: var(--color-text);
-  font-weight: 700;
-  text-align: right;
-  overflow-wrap: anywhere;
+  justify-content: flex-start;
+  gap: 8px;
   min-width: 0;
 }
 
-.bulk-details-total {
-  padding-top: 18px;
-  border-top: 1px solid #cbdcc3;
-  font-weight: 700;
+.bulk-details-row > .bulk-details-label {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
-.bulk-details-total strong {
-  color: var(--color-primary);
-  font-size: 21px;
+.bulk-details-row > .bulk-details-value {
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
-/* INDIVIDUAL PAYMENTS */
+.bulk-details-row > .bulk-details-completed-value {
+  color: var(--color-success);
+}
+
+/* INDIVIDUAL PAYMENTS SECTION */
 
 .bulk-details-payments {
-  margin-top: 28px;
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+  box-sizing: border-box;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .bulk-details-payments-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 18px;
+}
+
+.bulk-details-payments-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bulk-details-payments-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bulk-details-payments-icon {
+  flex-shrink: 0;
   color: var(--color-primary);
 }
 
-.bulk-details-payments-title {
+.bulk-details-section .bulk-details-payments-title {
   margin: 0;
+  color: var(--color-text);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 650;
+  line-height: 1.4;
 }
 
 .bulk-details-payment-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
-  height: 26px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: #e5efdf;
+  min-width: 24px;
+  height: 24px;
+  padding: 3px 7px;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: var(--glass-control);
   color: var(--color-primary);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.bulk-details-payment-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.bulk-details-payment-card {
-  padding: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.bulk-details-payment-main {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.bulk-details-recipient,
-.bulk-details-payment-amount {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.bulk-details-recipient-name {
-  font-size: 15px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.bulk-details-recipient-account {
-  font-size: 12px;
-  color: var(--color-muted);
-}
-
-.bulk-details-payment-amount {
-  align-items: flex-end;
-  text-align: right;
-}
-
-.bulk-details-payment-amount strong {
-  font-size: 16px;
-  color: var(--color-primary);
-  overflow-wrap: anywhere;
-}
-
-.bulk-details-payment-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--color-success);
   font-size: 11px;
   font-weight: 600;
 }
 
-/* PAYMENT METADATA */
-
-.bulk-details-payment-meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding-top: 18px;
-  margin-top: 18px;
-  border-top: 1px solid var(--color-border);
+.bulk-details-payments-description {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-.bulk-details-meta-item {
+/* INDIVIDUAL PAYMENTS TABLE */
+
+.bulk-details-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  scrollbar-width: thin;
+}
+
+.bulk-details-section .bulk-details-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.bulk-details-section .bulk-details-table thead th {
+  padding: 14px 16px;
+  border: none;
+  background: var(--glass-hover);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bulk-details-section .bulk-details-table tbody td {
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.bulk-details-section .bulk-details-payment-row {
+  background: var(--color-surface);
+  transition: background 0.15s ease;
+}
+
+.bulk-details-section .bulk-details-payment-row:hover {
+  background: var(--glass-field);
+}
+
+.bulk-details-section
+  .bulk-details-table
+  thead
+  th:last-child,
+.bulk-details-section
+  .bulk-details-table
+  .bulk-details-payment-action {
+  text-align: center;
+}
+
+/* RECIPIENT INFORMATION */
+
+.bulk-details-recipient {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+  gap: 5px;
+  min-width: 140px;
 }
 
-.bulk-details-meta-item:last-child {
-  grid-column: 1 / -1;
-}
-
-.bulk-details-meta-item span {
-  font-size: 12px;
-  color: var(--color-muted);
-}
-
-.bulk-details-meta-item strong {
+.bulk-details-section .bulk-details-recipient-name {
+  color: var(--color-text);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.bulk-transaction-reference {
-  word-break: break-all;
+.bulk-details-section .bulk-details-recipient-account {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
-/* RECEIPT ACTIONS */
+/* PAYMENT AMOUNTS */
+
+.bulk-details-section
+  .bulk-details-table
+  .bulk-details-payment-value {
+  color: var(--color-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bulk-details-section
+  .bulk-details-table
+  .bulk-details-payment-fee {
+  color: var(--color-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.bulk-details-section
+  .bulk-details-table
+  .bulk-details-payment-debit {
+  color: var(--color-primary);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* PAYMENT STATUS */
+
+.bulk-details-section .bulk-details-payment-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  background: var(--glass-control);
+  color: var(--color-success);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bulk-details-payment-status svg {
+  flex-shrink: 0;
+}
+
+/* EXPAND PAYMENT DETAILS BUTTON */
+
+.bulk-details-section .bulk-payment-expand-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--glass-control);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.bulk-details-section .bulk-payment-expand-button:hover,
+.bulk-details-section .bulk-payment-expand-button.is-expanded {
+  background: var(--glass-pressed);
+}
+
+.bulk-payment-expand-icon {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.bulk-payment-expand-button.is-expanded
+  .bulk-payment-expand-icon {
+  transform: rotate(180deg);
+}
+
+/* EXPANDABLE TRANSACTION INFORMATION */
+
+.bulk-details-section .bulk-details-expanded-row[hidden] {
+  display: none;
+}
+
+.bulk-details-section
+  .bulk-details-table
+  .bulk-details-expanded-row
+  > td {
+  padding: 0 16px 16px;
+  background: var(--color-surface);
+}
+
+.bulk-details-section .bulk-details-payment-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 16px;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--glass-field);
+}
+
+.bulk-details-payment-meta .bulk-details-meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+
+.bulk-details-meta-item > .bulk-details-meta-label {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.bulk-details-meta-item > .bulk-details-meta-value {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.bulk-details-meta-item > .bulk-transaction-reference {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* TABLE TOTALS */
+
+.bulk-details-section .bulk-details-table tfoot th,
+.bulk-details-section .bulk-details-table tfoot td {
+  padding: 16px;
+  border: none;
+  background: var(--glass-hover);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bulk-details-section
+  .bulk-details-table-total
+  > td:nth-child(4) {
+  font-weight: 750;
+}
+
+.bulk-details-section
+  .bulk-details-table-total
+  > td:last-child {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* PAGE ACTIONS */
 
 .bulk-details-actions {
   display: flex;
-  justify-content: center;
-  margin-top: 28px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0;
 }
 
-.bulk-details-done-button {
-  width: 100%;
-  min-height: 48px;
+.bulk-details-section .bulk-details-done-button {
+  min-width: 120px;
 }
 
-/* RESPONSIVENESS */
+/* DOWNLOAD ERROR */
 
-@media (max-width: 768px) {
-  .bulk-details-section {
-    padding: 18px;
-    border-radius: 18px;
+.bulk-details-download-error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: #fcebec;
+  color: var(--color-error);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.bulk-details-section button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(180, 236, 121, 0.65);
+}
+
+/* CONTAINER RESPONSIVENESS */
+
+@container (max-width: 900px) {
+  .bulk-details-summary-grid {
+    gap: 12px;
   }
 
-  .bulk-details-header {
-    padding: 18px 0 26px;
-  }
-
-  .bulk-details-success-icon {
-    width: 68px;
-    height: 68px;
-  }
-
-  .bulk-details-title {
-    font-size: 21px;
-  }
-
-  .bulk-details-description {
-    font-size: 13px;
-  }
-
-  .bulk-details-information {
-    padding: 18px;
+  .bulk-details-summary-card {
+    min-height: 120px;
+    padding: 16px;
     gap: 16px;
   }
 
-  .bulk-details-row {
-    font-size: 12px;
+  .bulk-details-summary-header {
+    gap: 8px;
   }
 
-  .bulk-details-total strong {
-    font-size: 18px;
+  .bulk-details-summary-icon {
+    width: 36px;
+    height: 36px;
   }
 
-  .bulk-details-payment-card {
-    padding: 16px;
-  }
-
-  .bulk-details-recipient-name,
-  .bulk-details-payment-amount strong {
-    font-size: 14px;
-  }
-
-  .bulk-details-payment-meta {
-    gap: 14px;
-  }
-
-  .bulk-details-payments-title {
-    font-size: 15px;
+  .bulk-details-information-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 
-@media (max-width: 380px) {
-  .bulk-details-payment-main {
-    flex-direction: column;
+@container (max-width: 620px) {
+  .bulk-details-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .bulk-details-payment-amount {
+  .bulk-details-summary-debit {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .bulk-details-summary-card {
+    min-height: 116px;
+  }
+
+  .bulk-details-section .bulk-details-summary-value {
+    font-size: 21px;
+  }
+
+  .bulk-details-section
+    .bulk-details-summary-debit
+    .bulk-details-summary-value {
+    font-size: 27px;
+  }
+
+  .bulk-details-information,
+  .bulk-details-payments {
+    padding: 16px;
+  }
+
+  .bulk-details-information-grid {
+    padding: 14px;
+    gap: 18px;
+  }
+
+  .bulk-details-header {
     align-items: flex-start;
-    text-align: left;
   }
 
-  .bulk-details-payment-meta {
+  .bulk-details-section .bulk-details-title {
+    font-size: 19px;
+  }
+
+  .bulk-details-section .bulk-details-description {
+    font-size: 12px;
+  }
+}
+
+@container (max-width: 400px) {
+  .bulk-details-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bulk-details-section .bulk-details-download-button {
+    width: 100%;
+  }
+
+  .bulk-details-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .bulk-details-summary-card {
+    min-height: 110px;
+    padding: 14px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+
+  .bulk-details-summary-label {
+    font-size: 11px;
+  }
+
+  .bulk-details-summary-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .bulk-details-summary-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .bulk-details-section .bulk-details-summary-value {
+    font-size: 18px;
+  }
+
+  .bulk-details-information-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .bulk-details-information,
+  .bulk-details-payments {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .bulk-details-section .bulk-details-payments-title,
+  .bulk-details-section .bulk-details-section-title {
+    font-size: 15px;
+  }
+
+  .bulk-details-payments-description {
+    font-size: 12px;
+  }
+
+  .bulk-details-section .bulk-details-done-button {
+    width: 100%;
+  }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+  .bulk-details-section {
+    gap: 16px;
+  }
+
+  .bulk-details-section .bulk-details-back-button,
+  .bulk-details-section .bulk-details-download-button,
+  .bulk-details-section .bulk-details-done-button {
+    min-height: 44px;
+  }
+
+  .bulk-details-section .bulk-payment-expand-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bulk-details-section .bulk-details-table thead th,
+  .bulk-details-section .bulk-details-table tbody td,
+  .bulk-details-section .bulk-details-table tfoot td,
+  .bulk-details-section .bulk-details-table tfoot th {
+    padding: 12px;
+  }
+
+  .bulk-details-success-banner {
+    padding: 14px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .bulk-details-section button,
+  .bulk-details-payment-row,
+  .bulk-payment-expand-icon {
+    transition: none;
   }
 }

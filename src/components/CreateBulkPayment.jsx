@@ -10,6 +10,25 @@ import { delay } from "../utils/delay";
 
 import "./CreateBulkPayment.css";
 
+// DISPLAY CURRENCY AMOUNT
+
+function BulkCurrencyAmount({ amount }) {
+  const formattedAmount = formatCurrency(Math.abs(amount))
+    .replace("₦", "")
+    .trim();
+
+  return (
+    <span className="bulk-currency-amount">
+      <span className="bulk-currency-symbol">
+        {amount < 0 ? "-₦" : "₦"}
+      </span>
+      <span className="bulk-currency-value">
+        {formattedAmount}
+      </span>
+    </span>
+  );
+}
+
 function createPayment() {
   return {
     id: crypto.randomUUID(),
@@ -458,17 +477,23 @@ function CreateBulkPayment({ account, onCancel, onSuccess }) {
 
             <div className="bulk-total-row">
               <span>Total Amount</span>
-              <strong>{formatCurrency(totalAmount)}</strong>
+              <strong>
+                <BulkCurrencyAmount amount={totalAmount} />
+              </strong>
             </div>
 
             <div className="bulk-total-row">
               <span>Transaction Fees</span>
-              <strong>{formatCurrency(totalFees)}</strong>
+              <strong>
+                <BulkCurrencyAmount amount={totalFees} />
+              </strong>
             </div>
 
             <div className="bulk-total-row bulk-total-final">
               <span>Total Deduction</span>
-              <strong>{formatCurrency(totalDebit)}</strong>
+              <strong>
+                <BulkCurrencyAmount amount={totalDebit} />
+              </strong>
             </div>
           </div>
 
@@ -518,11 +543,16 @@ function CreateBulkPayment({ account, onCancel, onSuccess }) {
 
                 <div className="bulk-review-amount">
                   <strong>
-                    {formatCurrency(payment.amount)}
+                    <BulkCurrencyAmount
+                      amount={payment.amount}
+                    />
                   </strong>
 
                   <span className="bulk-review-fee">
-                    Fee: {formatCurrency(payment.fee)}
+                    Fee:{" "}
+                    <BulkCurrencyAmount
+                      amount={payment.fee}
+                    />
                   </span>
                 </div>
               </article>
@@ -538,21 +568,27 @@ function CreateBulkPayment({ account, onCancel, onSuccess }) {
             <div className="bulk-total-row">
               <span>Total Amount</span>
               <strong>
-                {formatCurrency(review.totalAmount)}
+                <BulkCurrencyAmount
+                  amount={review.totalAmount}
+                />
               </strong>
             </div>
 
             <div className="bulk-total-row">
               <span>Transaction Fees</span>
               <strong>
-                {formatCurrency(review.totalFees)}
+                <BulkCurrencyAmount
+                  amount={review.totalFees}
+                />
               </strong>
             </div>
 
             <div className="bulk-total-row bulk-total-final">
               <span>Total Deduction</span>
               <strong>
-                {formatCurrency(review.totalDebit)}
+                <BulkCurrencyAmount
+                  amount={review.totalDebit}
+                />
               </strong>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Plus,
   UsersRound,
@@ -17,6 +17,8 @@ import BulkPaymentDetails from "./BulkPaymentDetails";
 
 import "./BulkPaymentsPage.css";
 
+// FORMAT DATE
+
 function formatDate(date) {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
@@ -26,13 +28,33 @@ function formatDate(date) {
   }).format(new Date(date));
 }
 
+// DISPLAY CURRENCY AMOUNT
+
+function BulkCurrencyAmount({ amount }) {
+  const formattedAmount = formatCurrency(
+    Math.abs(amount),
+  )
+    .replace("₦", "")
+    .trim();
+
+  return (
+    <span className="bulk-currency-amount">
+      <span className="bulk-currency-symbol">
+        {amount < 0 ? "-₦" : "₦"}
+      </span>
+
+      <span className="bulk-currency-value">
+        {formattedAmount}
+      </span>
+    </span>
+  );
+}
+
 function BulkPaymentsPage() {
   const { user } = useAuth();
   const { getAccount, getBulkPayments } = useAccounts();
 
-  const [selectedBatch, setSelectedBatch] = useState(null);
-  const [isCreatingBatch, setIsCreatingBatch] = useState(false);
-  const [isNewBatch, setIsNewBatch] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const account = getAccount(user.accountNumber);
 
@@ -50,10 +72,52 @@ function BulkPaymentsPage() {
     (a, b) => new Date(b.date) - new Date(a.date),
   );
 
+  // URL VIEW PARAMETERS
+
+  const view = searchParams.get("view");
+  const batchId = searchParams.get("batch");
+
+  const isCreatingBatch =
+    view === "create" && !isRestricted;
+
+  const selectedBatch = batches.find(
+    (batch) => batch.id === batchId,
+  );
+
+  const isNewBatch =
+    Boolean(selectedBatch) && view === "success";
+
+  // UPDATE URL VIEW
+
+  function updateView(
+    { view = null, batch = null } = {},
+    replace = false,
+  ) {
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+
+        params.delete("view");
+        params.delete("batch");
+
+        if (view) {
+          params.set("view", view);
+        }
+
+        if (batch) {
+          params.set("batch", batch);
+        }
+
+        return params;
+      },
+      { replace },
+    );
+  }
+
   // CALCULATE SUMMARY STATISTICS
 
-  const totalPaid = batches.reduce(
-    (total, batch) => total + batch.totalAmount,
+  const totalDebited = batches.reduce(
+    (total, batch) => total + batch.totalDebit,
     0,
   );
 
@@ -68,9 +132,10 @@ function BulkPaymentsPage() {
 
   const summaryCards = [
     {
-      label: "Total Amount Paid",
-      value: formatCurrency(totalPaid),
+      label: "Total Amount Debited",
+      value: totalDebited,
       icon: Wallet,
+      isCurrency: true,
     },
     {
       label: "Total Payments",
@@ -89,38 +154,41 @@ function BulkPaymentsPage() {
   function handleCreateBatch() {
     if (isRestricted) return;
 
-    setSelectedBatch(null);
-    setIsNewBatch(false);
-    setIsCreatingBatch(true);
+    updateView({
+      view: "create",
+    });
   }
 
   // CANCEL BATCH CREATION
 
   function handleCancelBatch() {
-    setIsCreatingBatch(false);
+    updateView({}, true);
   }
 
   // HANDLE SUCCESSFUL BULK PAYMENT
 
   function handleBatchSuccess(batch) {
-    setIsCreatingBatch(false);
-    setSelectedBatch(batch);
-    setIsNewBatch(true);
+    updateView(
+      {
+        view: "success",
+        batch: batch.id,
+      },
+      true,
+    );
   }
 
   // VIEW EXISTING PAYMENT BATCH
 
   function handleViewBatch(batch) {
-    setIsCreatingBatch(false);
-    setSelectedBatch(batch);
-    setIsNewBatch(false);
+    updateView({
+      batch: batch.id,
+    });
   }
 
   // CLOSE BATCH DETAILS
 
   function handleCloseDetails() {
-    setSelectedBatch(null);
-    setIsNewBatch(false);
+    updateView({}, true);
   }
 
   return (
@@ -143,6 +211,17 @@ function BulkPaymentsPage() {
           </p>
         )}
 
+        {/* INVALID BATCH REFERENCE */}
+
+        {batchId && !selectedBatch && !isCreatingBatch && (
+          <p
+            className="feedback-message feedback-error"
+            role="alert"
+          >
+            Payment batch not found.
+          </p>
+        )}
+
         {/* CREATE PAYMENT BATCH */}
 
         {isCreatingBatch ? (
@@ -155,6 +234,7 @@ function BulkPaymentsPage() {
           /* PAYMENT BATCH DETAILS */
 
           <BulkPaymentDetails
+            key={selectedBatch.id}
             batch={selectedBatch}
             isNewBatch={isNewBatch}
             onClose={handleCloseDetails}
@@ -167,26 +247,42 @@ function BulkPaymentsPage() {
               className="bulk-payments-summary"
               aria-label="Bulk payment summary"
             >
-              {summaryCards.map(({ label, value, icon: Icon }) => (
-                <article
-                  className="bulk-summary-card"
-                  key={label}
-                >
-                  <span className="bulk-summary-icon">
-                    <Icon size={22} aria-hidden="true" />
-                  </span>
-
-                  <div className="bulk-summary-details">
-                    <span className="bulk-summary-label">
-                      {label}
+              {summaryCards.map(
+                ({
+                  label,
+                  value,
+                  icon: Icon,
+                  isCurrency,
+                }) => (
+                  <article
+                    className="bulk-summary-card"
+                    key={label}
+                  >
+                    <span className="bulk-summary-icon">
+                      <Icon
+                        size={22}
+                        aria-hidden="true"
+                      />
                     </span>
 
-                    <strong className="bulk-summary-value">
-                      {value}
-                    </strong>
-                  </div>
-                </article>
-              ))}
+                    <div className="bulk-summary-details">
+                      <span className="bulk-summary-label">
+                        {label}
+                      </span>
+
+                      <strong className="bulk-summary-value">
+                        {isCurrency ? (
+                          <BulkCurrencyAmount
+                            amount={value}
+                          />
+                        ) : (
+                          value
+                        )}
+                      </strong>
+                    </div>
+                  </article>
+                ),
+              )}
             </section>
 
             {/* PAYMENT HISTORY */}
@@ -219,7 +315,10 @@ function BulkPaymentsPage() {
               {batches.length === 0 ? (
                 <div className="bulk-payments-empty">
                   <span className="bulk-empty-icon">
-                    <UsersRound size={32} aria-hidden="true" />
+                    <UsersRound
+                      size={32}
+                      aria-hidden="true"
+                    />
                   </span>
 
                   <h3 className="bulk-empty-title">
@@ -251,7 +350,7 @@ function BulkPaymentsPage() {
                         <th>Batch Reference</th>
                         <th>Date</th>
                         <th>Payments</th>
-                        <th>Amount</th>
+                        <th>Total Debited</th>
                         <th>Status</th>
                         <th>Action</th>
                       </tr>
@@ -272,7 +371,9 @@ function BulkPaymentsPage() {
                           <td>{batch.paymentCount}</td>
 
                           <td className="bulk-payment-amount">
-                            {formatCurrency(batch.totalAmount)}
+                            <BulkCurrencyAmount
+                              amount={batch.totalDebit}
+                            />
                           </td>
 
                           <td>

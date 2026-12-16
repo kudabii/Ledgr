@@ -4,9 +4,11 @@ import { useInvoices } from "../context/InvoicesContext";
 import { useAccounts } from "../context/AccountsContext";
 import { useAuth } from "../context/AuthContext";
 import { formatCurrency } from "../utils/transactionUtils";
+
 import DashboardHeader from "./DashboardHeader";
 import CreateInvoice from "./CreateInvoice";
 import InvoiceDetails from "./InvoiceDetails";
+import Dropdown from "./Dropdown";
 
 import {
   Plus,
@@ -21,13 +23,19 @@ import {
   Eye,
 } from "lucide-react";
 
-const VALID_STATUSES = [
-  "all",
-  "pending",
-  "paid",
-  "overdue",
-  "cancelled",
+import "./InvoicesPage.css";
+
+const STATUS_OPTIONS = [
+  { value: "all", label: "All statuses" },
+  { value: "pending", label: "Pending" },
+  { value: "paid", label: "Paid" },
+  { value: "overdue", label: "Overdue" },
+  { value: "cancelled", label: "Cancelled" },
 ];
+
+const VALID_STATUSES = STATUS_OPTIONS.map(
+  (option) => option.value,
+);
 
 // FORMAT DATE
 
@@ -299,7 +307,9 @@ function InvoicesPage() {
             <section className="invoice-history">
               <div className="invoice-history-header">
                 <div className="invoice-history-heading">
-                  <h2 className="section-title">All invoices</h2>
+                  <h2 className="section-title">
+                    All invoices
+                  </h2>
 
                   <p className="invoice-history-description">
                     Manage and monitor your customer invoices.
@@ -335,20 +345,14 @@ function InvoicesPage() {
                   />
                 </div>
 
-                <select
-                  className="invoice-status-filter"
-                  aria-label="Filter invoices by status"
+                <Dropdown
+                  className="invoice-status-dropdown"
+                  options={STATUS_OPTIONS}
                   value={statusFilter}
-                  onChange={(event) =>
-                    setStatusFilter(event.target.value)
-                  }
-                >
-                  <option value="all">All statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="paid">Paid</option>
-                  <option value="overdue">Overdue</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
+                  onChange={setStatusFilter}
+                  ariaLabel="Filter invoices by status"
+                  placeholder="All statuses"
+                />
               </div>
 
               {/* INVOICE TABLE */}

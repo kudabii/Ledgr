@@ -27,6 +27,8 @@ import { delay } from "../utils/delay";
 import DashboardHeader from "./DashboardHeader";
 import Loader from "./Loader";
 import Toast from "./Toast";
+import DatePicker from "./DatePicker";
+import "./StatementsPage.css";
 
 // GET TODAY'S DATE
 
@@ -45,15 +47,12 @@ function getMonthStart() {
 // FORMAT STATEMENT PERIOD
 
 function formatPeriodDate(date) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString(
-    "en-NG",
-    {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "Africa/Lagos",
-    },
-  );
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  });
 }
 
 // STATEMENT SUMMARY CARD
@@ -62,14 +61,9 @@ function StatementSummaryCard({ label, amount, icon: Icon }) {
   return (
     <div className="statement-summary-card">
       <div className="statement-summary-card-header">
-        <span className="statement-summary-label">
-          {label}
-        </span>
+        <span className="statement-summary-label">{label}</span>
 
-        <Icon
-          className="statement-summary-icon"
-          size={20}
-        />
+        <Icon className="statement-summary-icon" size={20} />
       </div>
 
       <h3 className="statement-summary-amount">
@@ -109,10 +103,7 @@ function StatementPreview({ statement }) {
     <div className="statement-preview">
       <div className="statement-summary-grid">
         {summaryCards.map((card) => (
-          <StatementSummaryCard
-            key={card.label}
-            {...card}
-          />
+          <StatementSummaryCard key={card.label} {...card} />
         ))}
       </div>
 
@@ -130,10 +121,7 @@ function StatementPreview({ statement }) {
             </p>
           </div>
 
-          <FileText
-            className="statement-document-icon"
-            size={28}
-          />
+          <FileText className="statement-document-icon" size={28} />
         </header>
 
         {/* ACCOUNT INFORMATION */}
@@ -216,9 +204,7 @@ function StatementPreview({ statement }) {
                   {formatPeriodDate(statement.startDate)}
                 </td>
 
-                <td className="table-cell">
-                  Opening balance
-                </td>
+                <td className="table-cell">Opening balance</td>
 
                 <td className="table-cell">—</td>
                 <td className="table-cell">—</td>
@@ -241,9 +227,8 @@ function StatementPreview({ statement }) {
                   <td className="table-cell">
                     <div className="statement-transaction-description">
                       <span className="statement-transaction-name">
-                        {transactionLabels[
-                          transaction.transactionType
-                        ] || transaction.type}
+                        {transactionLabels[transaction.transactionType] ||
+                          transaction.type}
                       </span>
 
                       {(transaction.recipientName ||
@@ -343,8 +328,8 @@ function StatementPreview({ statement }) {
           </p>
 
           <p className="statement-document-notice">
-            This statement was generated electronically by
-            Ledgr for demonstration purposes.
+            This statement was generated electronically by Ledgr for
+            demonstration purposes.
           </p>
         </footer>
       </section>
@@ -477,9 +462,7 @@ function StatementsPage() {
 
       setStatement(result.statement);
     } catch {
-      setMessage(
-        "Unable to generate statement. Please try again.",
-      );
+      setMessage("Unable to generate statement. Please try again.");
       setMessageType("error");
     } finally {
       generationLock.current = false;
@@ -505,14 +488,12 @@ function StatementsPage() {
     try {
       await delay(500);
 
-      downloadStatementPdf(statement);
+      await downloadStatementPdf(statement);
 
       setMessage("Statement PDF generated. Download started.");
       setMessageType("success");
     } catch {
-      setMessage(
-        "Unable to download statement. Please try again.",
-      );
+      setMessage("Unable to download statement. Please try again.");
       setMessageType("error");
     } finally {
       downloadLock.current = false;
@@ -543,8 +524,7 @@ function StatementsPage() {
           </h2>
 
           <p className="statements-page-description">
-            Generate and download statements for your
-            preferred date range.
+            Generate and download statements for your preferred date range.
           </p>
         </div>
 
@@ -572,9 +552,7 @@ function StatementsPage() {
           )}
 
           <span className="statement-download-label">
-            {isDownloading
-              ? "Downloading..."
-              : "Download PDF"}
+            {isDownloading ? "Downloading..." : "Download PDF"}
           </span>
         </button>
       </div>
@@ -612,17 +590,14 @@ function StatementsPage() {
               Start date
             </label>
 
-            <input
-              className="form-input statement-date-input"
+            <DatePicker
               id="statement-start-date"
-              type="date"
+              className="statement-date-picker"
+              ariaLabel="Start date"
               value={startDate}
               max={endDate || today}
               disabled={isGenerating || isDownloading}
-              required
-              onChange={(event) =>
-                setStartDate(event.target.value)
-              }
+              onChange={setStartDate}
             />
           </div>
 
@@ -634,18 +609,15 @@ function StatementsPage() {
               End date
             </label>
 
-            <input
-              className="form-input statement-date-input"
+            <DatePicker
               id="statement-end-date"
-              type="date"
+              className="statement-date-picker"
+              ariaLabel="End date"
               value={endDate}
               min={startDate}
               max={today}
               disabled={isGenerating || isDownloading}
-              required
-              onChange={(event) =>
-                setEndDate(event.target.value)
-              }
+              onChange={setEndDate}
             />
           </div>
 
@@ -659,10 +631,7 @@ function StatementsPage() {
             }
           >
             {isGenerating ? (
-              <Loader
-                size={18}
-                text="Generating..."
-              />
+              <Loader size={18} text="Generating..." />
             ) : (
               <>
                 <FileText
@@ -691,12 +660,9 @@ function StatementsPage() {
       {/* STATEMENT PREVIEW */}
 
       {hasDateChanges && (
-        <p
-          className="statement-update-notice"
-          role="status"
-        >
-          Your selected dates have changed. Generate a new
-          statement to update the preview.
+        <p className="statement-update-notice" role="status">
+          Your selected dates have changed. Generate a new statement to update
+          the preview.
         </p>
       )}
 
@@ -721,8 +687,8 @@ function StatementsPage() {
             </h3>
 
             <p className="statement-empty-description">
-              Select a date range and generate a statement
-              to view your account activity and balances.
+              Select a date range and generate a statement to view your account
+              activity and balances.
             </p>
           </section>
         )}

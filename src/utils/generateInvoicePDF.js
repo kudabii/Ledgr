@@ -1,6 +1,8 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 
+import { registerPdfFonts } from "./pdfFonts";
+
 // LEDGR DESIGN SYSTEM
 
 const COLORS = {
@@ -15,42 +17,48 @@ const COLORS = {
   white: [255, 255, 255],
 };
 
-// FORMAT CURRENCY
+// CHECK CURRENCY SUPPORT
 
-function formatCurrency(amount) {
-  return Number(amount).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+function getCurrencySymbol(doc) {
+  const supportsNaira = ["normal", "bold"].every(
+    (fontStyle) => {
+      doc.setFont("Manrope", fontStyle);
+
+      const metadata = doc.getFont().metadata;
+
+      if (
+        typeof metadata?.characterToGlyph !== "function"
+      ) {
+        return false;
+      }
+
+      const glyph = metadata.characterToGlyph(
+        "₦".charCodeAt(0),
+      );
+
+      return Number.isInteger(glyph) && glyph > 0;
+    },
+  );
+
+  doc.setFont("Manrope", "normal");
+
+  return supportsNaira ? "₦" : "NGN";
 }
 
-// DRAW NAIRA SYMBOL
+// FORMAT CURRENCY
 
-function drawNairaSymbol(doc, x, y, fontSize, color) {
-  const height = fontSize * 0.352778 * 0.72;
-  const width = height * 0.72;
-  const top = y - height;
+function formatCurrency(amount, symbol) {
+  const value = Number(amount);
 
-  doc.setDrawColor(...color);
-  doc.setLineWidth(height * 0.085);
-
-  doc.line(x, y, x, top);
-  doc.line(x, top, x + width, y);
-  doc.line(x + width, y, x + width, top);
-
-  doc.line(
-    x - width * 0.2,
-    top + height * 0.4,
-    x + width * 1.2,
-    top + height * 0.4,
+  const formattedAmount = Math.abs(value).toLocaleString(
+    "en-NG",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
   );
 
-  doc.line(
-    x - width * 0.2,
-    top + height * 0.6,
-    x + width * 1.2,
-    top + height * 0.6,
-  );
+  return `${value < 0 ? "-" : ""}${symbol} ${formattedAmount}`;
 }
 
 // DRAW CURRENCY AMOUNT
@@ -61,45 +69,31 @@ function drawCurrency(
   x,
   y,
   {
+    symbol = "NGN",
     fontSize = 10,
     fontStyle = "normal",
     color = COLORS.text,
+    maxWidth = Infinity,
   } = {},
 ) {
-  const value = formatCurrency(Math.abs(amount));
+  const value = formatCurrency(amount, symbol);
 
-  doc.setFont("helvetica", fontStyle);
+  doc.setFont("Manrope", fontStyle);
   doc.setFontSize(fontSize);
-  doc.setTextColor(...color);
 
-  const symbolHeight = fontSize * 0.352778 * 0.72;
-  const symbolWidth = symbolHeight * 0.72;
-  const gap = fontSize * 0.045;
+  const textWidth = doc.getTextWidth(value);
 
-  const valueWidth = doc.getTextWidth(value);
+  if (textWidth > maxWidth) {
+    fontSize *= maxWidth / textWidth;
 
-  const totalWidth =
-    symbolWidth + gap + valueWidth;
-
-  const startX = x - totalWidth;
-
-  if (amount < 0) {
-    doc.text("-", startX - 2, y);
+    doc.setFontSize(fontSize);
   }
 
-  drawNairaSymbol(
-    doc,
-    startX,
-    y,
-    fontSize,
-    color,
-  );
+  doc.setTextColor(...color);
 
-  doc.text(
-    value,
-    startX + symbolWidth + gap,
-    y,
-  );
+  doc.text(value, x, y, {
+    align: "right",
+  });
 }
 
 // FORMAT DATE
@@ -122,7 +116,7 @@ function drawLogo(doc, x, y) {
   doc.rect(x + 3, y + 7, 6, 3, "F");
   doc.rect(x + 5, y, 4, 4.5, "F");
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(18);
   doc.setTextColor(...COLORS.primary);
 
@@ -131,12 +125,21 @@ function drawLogo(doc, x, y) {
 
 // GENERATE INVOICE PDF
 
-export default function generateInvoicePDF(invoice, account) {
+export default async function generateInvoicePDF(
+  invoice,
+  account,
+) {
   const doc = new jsPDF({
     orientation: "portrait",
     unit: "mm",
     format: "a4",
   });
+
+  // REGISTER PDF FONTS
+
+  await registerPdfFonts(doc);
+
+  const currencySymbol = getCurrencySymbol(doc);
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -166,7 +169,7 @@ export default function generateInvoicePDF(invoice, account) {
 
   drawLogo(doc, margin, y);
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(22);
   doc.setTextColor(...COLORS.primary);
 
@@ -176,7 +179,7 @@ export default function generateInvoicePDF(invoice, account) {
 
   y += 20;
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(10);
   doc.setTextColor(...COLORS.muted);
 
@@ -191,7 +194,7 @@ export default function generateInvoicePDF(invoice, account) {
 
   y += 7;
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(14);
   doc.setTextColor(...COLORS.text);
 
@@ -218,7 +221,7 @@ export default function generateInvoicePDF(invoice, account) {
     cancelled: "Cancelled",
   };
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(10);
 
   doc.setTextColor(
@@ -243,7 +246,7 @@ export default function generateInvoicePDF(invoice, account) {
 
   // BILLING INFORMATION
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(10);
   doc.setTextColor(...COLORS.muted);
 
@@ -262,7 +265,7 @@ export default function generateInvoicePDF(invoice, account) {
 
   y += 8;
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(12);
   doc.setTextColor(...COLORS.text);
 
@@ -273,7 +276,7 @@ export default function generateInvoicePDF(invoice, account) {
 
   doc.text(customerLines, margin, y);
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(10);
   doc.setTextColor(...COLORS.muted);
 
@@ -317,8 +320,8 @@ export default function generateInvoicePDF(invoice, account) {
     body: invoice.items.map((item) => [
       item.description,
       item.quantity,
-      formatCurrency(item.unitPrice),
-      formatCurrency(item.total),
+      formatCurrency(item.unitPrice, currencySymbol),
+      formatCurrency(item.total, currencySymbol),
     ]),
 
     margin: {
@@ -330,21 +333,27 @@ export default function generateInvoicePDF(invoice, account) {
 
     theme: "plain",
 
+    showHead: "everyPage",
+
     styles: {
-      font: "helvetica",
+      font: "Manrope",
+      fontStyle: "normal",
       fontSize: 10,
+
       cellPadding: {
         top: 4,
         right: 4,
         bottom: 4,
         left: 4,
       },
+
       textColor: COLORS.text,
       overflow: "linebreak",
       valign: "middle",
     },
 
     headStyles: {
+      font: "Manrope",
       fillColor: COLORS.primary,
       textColor: COLORS.white,
       fontStyle: "bold",
@@ -358,14 +367,17 @@ export default function generateInvoicePDF(invoice, account) {
       0: {
         cellWidth: "auto",
       },
+
       1: {
         cellWidth: 15,
         halign: "center",
       },
+
       2: {
         cellWidth: 40,
         halign: "right",
       },
+
       3: {
         cellWidth: 40,
         halign: "right",
@@ -376,46 +388,55 @@ export default function generateInvoicePDF(invoice, account) {
     rowPageBreak: "avoid",
 
     didParseCell(data) {
+      if (data.section === "head") {
+        if (data.column.index === 1) {
+          data.cell.styles.halign = "center";
+        }
+
+        if (data.column.index >= 2) {
+          data.cell.styles.halign = "right";
+        }
+
+        return;
+      }
+
       if (data.section !== "body") return;
+
+      // FIT MONETARY VALUES WITHIN TABLE CELLS
 
       if (
         data.column.index === 2 ||
         data.column.index === 3
       ) {
-        data.cell.text = [""];
+        const fontStyle =
+          data.column.index === 3
+            ? "bold"
+            : "normal";
+
+        const value = data.cell.text.join(" ");
+
+        const availableWidth = 32;
+
+        doc.setFont("Manrope", fontStyle);
+
+        let fontSize = 10;
+
+        doc.setFontSize(fontSize);
+
+        const textWidth = doc.getTextWidth(value);
+
+        if (textWidth > availableWidth) {
+          fontSize *= availableWidth / textWidth;
+        }
+
+        data.cell.styles.fontSize = fontSize;
+        data.cell.styles.fontStyle = fontStyle;
+        data.cell.styles.halign = "right";
       }
     },
 
     didDrawCell(data) {
       if (data.section !== "body") return;
-
-      const item = invoice.items[data.row.index];
-
-      if (!item) return;
-
-      if (
-        data.column.index === 2 ||
-        data.column.index === 3
-      ) {
-        const amount =
-          data.column.index === 2
-            ? item.unitPrice
-            : item.total;
-
-        drawCurrency(
-          doc,
-          amount,
-          data.cell.x + data.cell.width - 4,
-          data.cell.y + data.cell.height / 2 + 1.2,
-          {
-            fontSize: 10,
-            fontStyle:
-              data.column.index === 3
-                ? "bold"
-                : "normal",
-          },
-        );
-      }
 
       doc.setDrawColor(...COLORS.border);
       doc.setLineWidth(0.2);
@@ -441,7 +462,7 @@ export default function generateInvoicePDF(invoice, account) {
     ? 0
     : invoice.total;
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(11);
   doc.setTextColor(...COLORS.muted);
 
@@ -453,14 +474,16 @@ export default function generateInvoicePDF(invoice, account) {
     rightEdge,
     y,
     {
+      symbol: currencySymbol,
       fontSize: 11,
       color: COLORS.muted,
+      maxWidth: 50,
     },
   );
 
   y += 9;
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(11);
   doc.setTextColor(...COLORS.text);
 
@@ -472,8 +495,10 @@ export default function generateInvoicePDF(invoice, account) {
     rightEdge,
     y,
     {
+      symbol: currencySymbol,
       fontSize: 11,
       fontStyle: "bold",
+      maxWidth: 50,
     },
   );
 
@@ -493,7 +518,7 @@ export default function generateInvoicePDF(invoice, account) {
     "F",
   );
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(11);
   doc.setTextColor(...COLORS.primary);
 
@@ -509,9 +534,11 @@ export default function generateInvoicePDF(invoice, account) {
     rightEdge - 5,
     y + 10,
     {
+      symbol: currencySymbol,
       fontSize: 12,
       fontStyle: "bold",
       color: COLORS.primary,
+      maxWidth: 48,
     },
   );
 
@@ -529,7 +556,7 @@ export default function generateInvoicePDF(invoice, account) {
 
     ensureSpace(22);
 
-    doc.setFont("helvetica", "bold");
+    doc.setFont("Manrope", "bold");
     doc.setFontSize(12);
     doc.setTextColor(...COLORS.primary);
 
@@ -539,7 +566,7 @@ export default function generateInvoicePDF(invoice, account) {
 
     paymentFields.forEach(([label, value]) => {
       doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
+      doc.setFont("Manrope", "bold");
 
       const lines = doc.splitTextToSize(
         String(value),
@@ -548,10 +575,12 @@ export default function generateInvoicePDF(invoice, account) {
 
       ensureSpace(lines.length * 5 + 4);
 
+      doc.setFont("Manrope", "normal");
       doc.setTextColor(...COLORS.muted);
+
       doc.text(label, margin, y);
 
-      doc.setFont("helvetica", "bold");
+      doc.setFont("Manrope", "bold");
       doc.setTextColor(...COLORS.text);
 
       doc.text(lines, margin + 45, y);
@@ -561,7 +590,7 @@ export default function generateInvoicePDF(invoice, account) {
 
     // PAYMENT INSTRUCTIONS
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("Manrope", "normal");
     doc.setFontSize(10);
 
     const instructions = doc.splitTextToSize(
@@ -602,7 +631,7 @@ export default function generateInvoicePDF(invoice, account) {
   if (invoice.notes) {
     ensureSpace(20);
 
-    doc.setFont("helvetica", "bold");
+    doc.setFont("Manrope", "bold");
     doc.setFontSize(12);
     doc.setTextColor(...COLORS.primary);
 
@@ -610,7 +639,7 @@ export default function generateInvoicePDF(invoice, account) {
 
     y += 8;
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("Manrope", "normal");
     doc.setFontSize(10);
     doc.setTextColor(...COLORS.muted);
 
@@ -634,7 +663,7 @@ export default function generateInvoicePDF(invoice, account) {
 
   ensureSpace(12);
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(11);
   doc.setTextColor(...COLORS.primary);
 
@@ -661,7 +690,7 @@ export default function generateInvoicePDF(invoice, account) {
       pageHeight - 18,
     );
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("Manrope", "normal");
     doc.setFontSize(9);
     doc.setTextColor(...COLORS.muted);
 

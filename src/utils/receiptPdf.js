@@ -6,6 +6,8 @@ import {
   formatDate,
 } from "./transactionUtils";
 
+import { registerPdfFonts } from "./pdfFonts";
+
 // LEDGR DESIGN SYSTEM
 
 const COLORS = {
@@ -21,99 +23,48 @@ const PAGE_WIDTH = 148;
 const PAGE_HEIGHT = 210;
 const MARGIN = 12;
 
+// CHECK CURRENCY SUPPORT
+
+function getCurrencySymbol(doc) {
+  const supportsNaira = ["normal", "bold"].every(
+    (fontStyle) => {
+      doc.setFont("Manrope", fontStyle);
+
+      const metadata = doc.getFont().metadata;
+
+      if (
+        typeof metadata?.characterToGlyph !== "function"
+      ) {
+        return false;
+      }
+
+      const glyph = metadata.characterToGlyph(
+        "₦".charCodeAt(0),
+      );
+
+      return Number.isInteger(glyph) && glyph > 0;
+    },
+  );
+
+  doc.setFont("Manrope", "normal");
+
+  return supportsNaira ? "₦" : "NGN";
+}
+
 // FORMAT CURRENCY
 
-function formatPdfCurrency(amount) {
-  return Number(amount).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
+function formatPdfCurrency(amount, symbol) {
+  const value = Number(amount);
 
-// DRAW NAIRA SYMBOL
-
-function drawNairaSymbol(doc, x, y, fontSize, color) {
-  const height = fontSize * 0.352778 * 0.72;
-  const width = height * 0.72;
-  const top = y - height;
-
-  doc.setDrawColor(...color);
-  doc.setLineWidth(height * 0.085);
-
-  doc.line(x, y, x, top);
-  doc.line(x, top, x + width, y);
-  doc.line(x + width, y, x + width, top);
-
-  doc.line(
-    x - width * 0.2,
-    top + height * 0.4,
-    x + width * 1.2,
-    top + height * 0.4,
+  const formattedAmount = Math.abs(value).toLocaleString(
+    "en-NG",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
   );
 
-  doc.line(
-    x - width * 0.2,
-    top + height * 0.6,
-    x + width * 1.2,
-    top + height * 0.6,
-  );
-}
-
-// DRAW CURRENCY AMOUNT
-
-function drawCurrency(
-  doc,
-  amount,
-  x,
-  y,
-  {
-    fontSize = 10,
-    fontStyle = "normal",
-    align = "right",
-    color = COLORS.text,
-  } = {},
-) {
-  const value = formatPdfCurrency(Math.abs(amount));
-
-  doc.setFont("helvetica", fontStyle);
-  doc.setFontSize(fontSize);
-  doc.setTextColor(...color);
-
-  const symbolHeight = fontSize * 0.352778 * 0.72;
-  const symbolWidth = symbolHeight * 0.72;
-  const gap = fontSize * 0.045;
-  const valueWidth = doc.getTextWidth(value);
-
-  const totalWidth =
-    symbolWidth + gap + valueWidth;
-
-  let startX = x;
-
-  if (align === "center") {
-    startX = x - totalWidth / 2;
-  }
-
-  if (align === "right") {
-    startX = x - totalWidth;
-  }
-
-  if (amount < 0) {
-    doc.text("-", startX - 2, y);
-  }
-
-  drawNairaSymbol(
-    doc,
-    startX,
-    y,
-    fontSize,
-    color,
-  );
-
-  doc.text(
-    value,
-    startX + symbolWidth + gap,
-    y,
-  );
+  return `${value < 0 ? "-" : ""}${symbol} ${formattedAmount}`;
 }
 
 // DRAW LEDGR LOGO
@@ -125,7 +76,7 @@ function drawLogo(doc) {
   doc.rect(15, 19, 6, 3, "F");
   doc.rect(17, 12, 4, 4.5, "F");
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(18);
   doc.setTextColor(...COLORS.primary);
 
@@ -134,14 +85,26 @@ function drawLogo(doc) {
 
 // DRAW RECEIPT CONTENT
 
-function renderReceipt(transaction, height = PAGE_HEIGHT) {
+async function renderReceipt(
+  transaction,
+  height = PAGE_HEIGHT,
+) {
   const doc = new jsPDF({
-    orientation: height < PAGE_WIDTH
-      ? "landscape"
-      : "portrait",
+    orientation:
+      height < PAGE_WIDTH ? "landscape" : "portrait",
     unit: "mm",
     format: [PAGE_WIDTH, height],
   });
+
+  // REGISTER PDF FONTS
+
+  await registerPdfFonts(doc);
+
+  const currencySymbol = getCurrencySymbol(doc);
+
+  function formatCurrency(amount) {
+    return formatPdfCurrency(amount, currencySymbol);
+  }
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -188,7 +151,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
 
   drawLogo(doc);
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(10);
   doc.setTextColor(...COLORS.muted);
 
@@ -211,34 +174,50 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
 
   // TRANSACTION STATUS
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Manrope", "bold");
   doc.setFontSize(11);
   doc.setTextColor(...COLORS.success);
 
-  doc.text("Transaction successful", centerX, 40, {
-    align: "center",
-  });
+  doc.text(
+    "Transaction successful",
+    centerX,
+    40,
+    { align: "center" },
+  );
 
   // TRANSACTION AMOUNT
 
-  drawCurrency(
-    doc,
-    transaction.amount,
+  const formattedTotal = formatCurrency(total);
+
+  doc.setFont("Manrope", "bold");
+  doc.setFontSize(24);
+  doc.setTextColor(...COLORS.text);
+
+  let amountFontSize = 24;
+
+  while (
+    doc.getTextWidth(formattedTotal) > contentWidth &&
+    amountFontSize > 10
+  ) {
+    amountFontSize -= 0.5;
+    doc.setFontSize(amountFontSize);
+  }
+
+  doc.text(
+    formattedTotal,
     centerX,
     53,
-    {
-      fontSize: 24,
-      fontStyle: "bold",
-      align: "center",
-    },
+    { align: "center" },
   );
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(10);
   doc.setTextColor(...COLORS.muted);
 
   doc.text(
-    `${transactionLabel} - ${isCredit ? "Credit" : "Debit"}`,
+    `${transactionLabel} - ${
+      isCredit ? "Credit" : "Debit"
+    }`,
     centerX,
     62,
     { align: "center" },
@@ -249,7 +228,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
   // RECIPIENT OR SENDER CARD
 
   if (partyName || partyNumber || partyBank) {
-    doc.setFont("helvetica", "bold");
+    doc.setFont("Manrope", "bold");
     doc.setFontSize(12);
 
     const nameLines = partyName
@@ -259,7 +238,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
         )
       : [];
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("Manrope", "normal");
     doc.setFontSize(10);
 
     const accountDetails = [
@@ -293,7 +272,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
       "F",
     );
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("Manrope", "normal");
     doc.setFontSize(9);
     doc.setTextColor(...COLORS.muted);
 
@@ -306,7 +285,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
     let partyY = currentY + 13;
 
     if (nameLines.length) {
-      doc.setFont("helvetica", "bold");
+      doc.setFont("Manrope", "bold");
       doc.setFontSize(12);
       doc.setTextColor(...COLORS.text);
 
@@ -317,7 +296,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
     }
 
     if (accountLines.length) {
-      doc.setFont("helvetica", "normal");
+      doc.setFont("Manrope", "normal");
       doc.setFontSize(10);
       doc.setTextColor(...COLORS.muted);
 
@@ -334,16 +313,21 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
 
   const rows = [
     {
+      label: "Transaction amount",
+      value: formatCurrency(transaction.amount),
+      currency: true,
+    },
+    {
       label: "Transaction fee",
-      value: formatPdfCurrency(fee),
-      currency: fee,
+      value: formatCurrency(fee),
+      currency: true,
     },
     {
       label: isCredit
         ? "Total credited"
         : "Total deducted",
-      value: formatPdfCurrency(total),
-      currency: total,
+      value: formatCurrency(total),
+      currency: true,
       emphasized: true,
     },
     {
@@ -379,14 +363,17 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
     rowPageBreak: "avoid",
 
     styles: {
-      font: "helvetica",
+      font: "Manrope",
+      fontStyle: "normal",
       fontSize: 10,
+
       cellPadding: {
         top: 3.5,
         right: 0,
         bottom: 3.5,
         left: 0,
       },
+
       overflow: "linebreak",
       valign: "middle",
       textColor: COLORS.text,
@@ -398,6 +385,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
         cellWidth: 43,
         textColor: COLORS.muted,
       },
+
       1: {
         halign: "right",
         fontStyle: "normal",
@@ -418,36 +406,31 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
 
       if (
         data.column.index === 1 &&
-        row.currency !== undefined
+        row.currency
       ) {
-        data.cell.text = [""];
+        const availableWidth =
+          contentWidth - 43;
+
+        const fontStyle = row.emphasized
+          ? "bold"
+          : "normal";
+
+        doc.setFont("Manrope", fontStyle);
+
+        let fontSize = 10;
+
+        doc.setFontSize(fontSize);
+
+        while (
+          doc.getTextWidth(row.value) > availableWidth &&
+          fontSize > 6
+        ) {
+          fontSize -= 0.25;
+          doc.setFontSize(fontSize);
+        }
+
+        data.cell.styles.fontSize = fontSize;
       }
-    },
-
-    didDrawCell(data) {
-      if (
-        data.section !== "body" ||
-        data.column.index !== 1
-      ) {
-        return;
-      }
-
-      const row = rows[data.row.index];
-
-      if (!row || row.currency === undefined) return;
-
-      drawCurrency(
-        doc,
-        row.currency,
-        data.cell.x + data.cell.width,
-        data.cell.y + data.cell.height / 2 + 1.2,
-        {
-          fontSize: 10,
-          fontStyle: row.emphasized
-            ? "bold"
-            : "normal",
-        },
-      );
     },
   });
 
@@ -455,7 +438,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
 
   // TRANSACTION REFERENCE
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(9);
 
   const referenceLines = doc.splitTextToSize(
@@ -488,6 +471,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
 
   currentY += 7;
 
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(9);
   doc.setTextColor(...COLORS.muted);
 
@@ -512,7 +496,7 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
 
   // RECEIPT FOOTER
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Manrope", "normal");
   doc.setFontSize(8);
   doc.setTextColor(...COLORS.muted);
 
@@ -542,10 +526,10 @@ function renderReceipt(transaction, height = PAGE_HEIGHT) {
 
 // CREATE DYNAMIC RECEIPT DOCUMENT
 
-export function createReceiptPdf(transaction) {
+export async function createReceiptPdf(transaction) {
   // FIRST PASS: MEASURE RECEIPT CONTENT
 
-  const measured = renderReceipt(
+  const measured = await renderReceipt(
     transaction,
     PAGE_HEIGHT,
   );
@@ -569,7 +553,7 @@ export function createReceiptPdf(transaction) {
 
   // SECOND PASS: RENDER USING CORRECT DIMENSIONS
 
-  const resized = renderReceipt(
+  const resized = await renderReceipt(
     transaction,
     requiredHeight,
   );
@@ -594,8 +578,8 @@ function getReceiptFilename(transaction) {
 
 // DOWNLOAD RECEIPT
 
-export function downloadReceiptPdf(transaction) {
-  const doc = createReceiptPdf(transaction);
+export async function downloadReceiptPdf(transaction) {
+  const doc = await createReceiptPdf(transaction);
 
   doc.save(getReceiptFilename(transaction));
 }
@@ -603,7 +587,7 @@ export function downloadReceiptPdf(transaction) {
 // SHARE RECEIPT
 
 export async function shareReceiptPdf(transaction) {
-  const doc = createReceiptPdf(transaction);
+  const doc = await createReceiptPdf(transaction);
 
   const blob = doc.output("blob");
 

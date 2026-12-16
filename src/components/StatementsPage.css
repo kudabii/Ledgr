@@ -1,0 +1,313 @@
+/* STATEMENTS PAGE HEADING */
+
+.statements-page .statements-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.statements-page .statements-page-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.statements-page .statements-page-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.statements-page .statements-page-description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* STATEMENT PERIOD CARD */
+
+.dashboard-layout .statements-page .statement-filter-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  overflow: visible;
+}
+
+.statements-page .statement-filter-card:has(.date-picker-open) {
+  z-index: 60;
+}
+
+/* FILTER HEADING */
+
+.statements-page .statement-filter-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+}
+
+.statements-page .statement-filter-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--color-primary);
+  stroke-width: 1.8;
+}
+
+.statements-page .statement-filter-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.statements-page .statement-filter-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.statements-page .statement-filter-description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* DATE FILTER FORM */
+
+.statements-page .statement-filter-form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    auto;
+  align-items: end;
+  gap: 14px;
+  margin: 0;
+  overflow: visible;
+}
+
+.statements-page .statement-date-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+.statements-page .statement-date-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+/* CUSTOM DATE PICKER */
+
+.statements-page .statement-date-picker {
+  width: 100%;
+  min-width: 0;
+}
+
+.statements-page
+  .statement-date-picker
+  .date-picker-trigger {
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.statements-page
+  .statement-date-picker
+  .date-picker-calendar {
+  top: calc(100% + 6px);
+  right: 0;
+}
+
+/* STATEMENT BUTTONS */
+
+.statements-page .statement-download-button,
+.statements-page .statement-generate-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  min-height: 44px;
+  padding: 10px 16px;
+  margin: 0;
+  background: var(--color-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statements-page
+  .statement-download-button:not(:disabled):hover,
+.statements-page
+  .statement-generate-button:not(:disabled):hover {
+  background: var(--color-primary-hover);
+  filter: none;
+}
+
+.statements-page .statement-download-button:disabled,
+.statements-page .statement-generate-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.statements-page .statement-download-button:focus-visible,
+.statements-page .statement-generate-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(22, 69, 29, 0.18);
+}
+
+.statements-page .statement-download-icon,
+.statements-page .statement-generate-icon {
+  flex-shrink: 0;
+}
+
+/* DATE VALIDATION */
+
+.statements-page .statement-date-error {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@container (max-width: 680px) {
+  .statements-page .statement-filter-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .statements-page .statement-generate-button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .dashboard-layout .statements-page .statement-filter-card {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .statements-page
+    .statement-date-group:first-child
+    .date-picker-calendar {
+    left: 0;
+    right: auto;
+  }
+}
+
+@container (max-width: 480px) {
+  .statements-page .statements-page-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin: 16px 0;
+  }
+
+  .statements-page .statements-page-title {
+    font-size: 22px;
+  }
+
+  .statements-page .statement-download-button {
+    width: 100%;
+  }
+
+  .dashboard-layout .statements-page .statement-filter-card {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .statements-page .statement-filter-heading {
+    gap: 10px;
+  }
+
+  .statements-page .statement-filter-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .statements-page
+    .statement-date-group
+    .date-picker-calendar,
+  .statements-page
+    .statement-date-group:first-child
+    .date-picker-calendar {
+    left: auto;
+    right: 0;
+    max-width: 100%;
+  }
+
+  .statements-page
+    .statement-date-picker
+    .date-picker-trigger {
+    font-size: 14px;
+  }
+}
+
+/* MOBILE FALLBACK */
+
+@media (max-width: 600px) {
+  .statements-page .statements-page-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .statements-page .statement-filter-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .statements-page .statement-download-button,
+  .statements-page .statement-generate-button {
+    width: 100%;
+  }
+
+  .statements-page
+    .statement-date-group
+    .date-picker-calendar,
+  .statements-page
+    .statement-date-group:first-child
+    .date-picker-calendar {
+    left: auto;
+    right: 0;
+    max-width: 100%;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .statements-page .statement-download-button,
+  .statements-page .statement-generate-button {
+    transition: none;
+  }
+}

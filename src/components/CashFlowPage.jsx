@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -26,6 +26,8 @@ const periods = [
   { label: "All time", value: "all" },
 ];
 
+const validPeriods = periods.map((item) => item.value);
+
 // FORMAT CURRENCY
 
 function formatCurrency(amount) {
@@ -41,7 +43,27 @@ function CashFlowPage() {
   const { user } = useAuth();
   const { getAccount } = useAccounts();
 
-  const [period, setPeriod] = useState("30days");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // URL PERIOD FILTER
+
+  const periodParam = searchParams.get("period");
+
+  const period = validPeriods.includes(periodParam)
+    ? periodParam
+    : "30days";
+
+  function setPeriod(value) {
+    if (!validPeriods.includes(value)) return;
+
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+
+      params.set("period", value);
+
+      return params;
+    });
+  }
 
   const account = getAccount(user?.accountNumber);
 

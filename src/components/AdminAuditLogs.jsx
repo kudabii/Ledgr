@@ -11,39 +11,40 @@ import {
   Download,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
-  SlidersHorizontal,
   Eye,
   X,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import { useAudit } from "../context/AuditContext";
+import Dropdown from "./Dropdown";
 
 import "./AdminAuditLogs.css";
 
 const LOGS_PER_PAGE = 10;
 
-const CATEGORY_OPTIONS = [
-  { value: "all", label: "All categories" },
-  { value: "authentication", label: "Authentication" },
-  { value: "balance-adjustment", label: "Balance adjustments" },
-  { value: "account-status", label: "Account status" },
+const ACTIVITY_OPTIONS = [
+  { value: "all", label: "All activities" },
+  { value: "admin", label: "Admin activities" },
+  { value: "customer", label: "Customer activities" },
 ];
 
-const OUTCOME_OPTIONS = [
-  { value: "all", label: "All outcomes" },
-  { value: "success", label: "Successful" },
-  { value: "failed", label: "Failed" },
-  { value: "cancelled", label: "Cancelled" },
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
 ];
 
-const ROLE_OPTIONS = [
-  { value: "all", label: "All administrators" },
-  { value: "maker", label: "Admin" },
-  { value: "checker", label: "Senior Admin" },
-  { value: "unknown", label: "Unverified actor" },
-];
+const CATEGORY_LABELS = {
+  authentication: "Authentication",
+  "balance-adjustment": "Balance adjustments",
+  "account-status": "Account status",
+  transactions: "Transactions",
+  security: "Security",
+  profile: "Profile",
+  beneficiaries: "Beneficiaries",
+  "bulk-payments": "Bulk payments",
+  invoices: "Invoices",
+};
 
 const ACTION_LABELS = {
   "admin-login": "Admin login",
@@ -68,27 +69,70 @@ const ACTION_LABELS = {
 function formatAction(action) {
   return (
     ACTION_LABELS[action] ||
-    String(action || "Unknown action").replaceAll("-", " ")
+    String(action || "Unknown action")
+      .replaceAll("-", " ")
+      .replace(/^./, (character) => character.toUpperCase())
   );
 }
 
-// FORMAT ADMIN ROLE
+// FORMAT ACTOR ROLE
 
 function formatAdminRole(role) {
   if (role === "checker") return "Senior Admin";
   if (role === "maker") return "Admin";
+  if (role === "individual") return "Individual customer";
+  if (role === "business") return "Business customer";
+  if (role === "customer") return "Unverified customer";
 
   return "Unverified actor";
+}
+
+// GET AUDIT ACTOR
+
+function getActor(log) {
+  return log.actor || log.admin;
+}
+
+// GET ACTIVITY TYPE
+
+function getActivityType(log) {
+  const actor = getActor(log);
+
+  if (
+    actor?.type === "customer" ||
+    ["individual", "business", "customer"].includes(actor?.role)
+  ) {
+    return "customer";
+  }
+
+  if (
+    actor?.type === "admin" ||
+    ["maker", "checker", "admin"].includes(actor?.role) ||
+    log.admin
+  ) {
+    return "admin";
+  }
+
+  const action = String(log.action || "");
+
+  if (action.startsWith("customer-")) {
+    return "customer";
+  }
+
+  if (
+    action.startsWith("admin-") ||
+    action.startsWith("status-request-")
+  ) {
+    return "admin";
+  }
+
+  return "unknown";
 }
 
 // FORMAT CATEGORY
 
 function formatCategory(category) {
-  return (
-    CATEGORY_OPTIONS.find(
-      (option) => option.value === category,
-    )?.label || category
-  );
+  return CATEGORY_LABELS[category] || category;
 }
 
 // FORMAT DATE AND TIME
@@ -120,13 +164,9 @@ function getLocalDate(timestamp) {
 
   const year = date.getFullYear();
 
-  const month = String(
-    date.getMonth() + 1,
-  ).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
 
-  const day = String(
-    date.getDate(),
-  ).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 }
@@ -136,9 +176,7 @@ function getLocalDate(timestamp) {
 function formatDetailLabel(key) {
   return key
     .replace(/([A-Z])/g, " $1")
-    .replace(/^./, (character) =>
-      character.toUpperCase(),
-    );
+    .replace(/^./, (character) => character.toUpperCase());
 }
 
 // FORMAT DETAIL VALUE
@@ -171,9 +209,7 @@ function formatDetailValue(key, value) {
   }
 
   if (Array.isArray(value)) {
-    return value.length
-      ? value.join(", ")
-      : "None";
+    return value.length ? value.join(", ") : "None";
   }
 
   if (typeof value === "object") {
@@ -205,6 +241,8 @@ function escapeCsv(value) {
 // AUDIT LOG DETAILS
 
 function AuditLogDetails({ log, onClose }) {
+  const actor = getActor(log);
+
   return (
     <div className="audit-details">
       <div className="audit-details-header">
@@ -244,20 +282,18 @@ function AuditLogDetails({ log, onClose }) {
         </div>
 
         <div className="audit-detail-item">
-          <dt>Administrator</dt>
-          <dd>
-            {log.admin?.name || "Unknown administrator"}
-          </dd>
+          <dt>Performed by</dt>
+          <dd>{actor?.name || "Unknown actor"}</dd>
         </div>
 
         <div className="audit-detail-item">
-          <dt>Administrator ID</dt>
-          <dd>{log.admin?.id || "Not verified"}</dd>
+          <dt>Actor ID</dt>
+          <dd>{actor?.id || "Not verified"}</dd>
         </div>
 
         <div className="audit-detail-item">
           <dt>Role</dt>
-          <dd>{formatAdminRole(log.admin?.role)}</dd>
+          <dd>{formatAdminRole(actor?.role)}</dd>
         </div>
 
         <div className="audit-detail-item">
@@ -272,6 +308,7 @@ function AuditLogDetails({ log, onClose }) {
 
         <div className="audit-detail-item">
           <dt>Target reference</dt>
+
           <dd>
             {log.target?.accountNumber ||
               log.target?.id ||
@@ -332,9 +369,6 @@ export default function AdminAuditLogs() {
   const [selectedLogId, setSelectedLogId] =
     useState(null);
 
-  const [showFilters, setShowFilters] =
-    useState(false);
-
   // ADMINISTRATOR PERMISSIONS
 
   const isAdmin =
@@ -355,14 +389,11 @@ export default function AdminAuditLogs() {
     }
 
     return auditLogs.filter(
-      (log) => log.admin?.id === user.id,
+      (log) =>
+        log.actor?.type === "customer" ||
+        getActor(log)?.id === user.id,
     );
-  }, [
-    auditLogs,
-    isAdmin,
-    isChecker,
-    user?.id,
-  ]);
+  }, [auditLogs, isAdmin, isChecker, user?.id]);
 
   const selectedLog =
     accessibleLogs.find(
@@ -373,40 +404,19 @@ export default function AdminAuditLogs() {
 
   const search = searchParams.get("search") || "";
 
-  const categoryParam =
-    searchParams.get("category") || "all";
+  const activityParam =
+    searchParams.get("activity") || "all";
 
-  const category = CATEGORY_OPTIONS.some(
-    (option) => option.value === categoryParam,
+  const activity = ACTIVITY_OPTIONS.some(
+    (option) => option.value === activityParam,
   )
-    ? categoryParam
+    ? activityParam
     : "all";
 
-  const outcomeParam =
-    searchParams.get("outcome") || "all";
-
-  const outcome = OUTCOME_OPTIONS.some(
-    (option) => option.value === outcomeParam,
-  )
-    ? outcomeParam
-    : "all";
-
-  const roleParam =
-    searchParams.get("role") || "all";
-
-  const role =
-    isChecker &&
-    ROLE_OPTIONS.some(
-      (option) => option.value === roleParam,
-    )
-      ? roleParam
-      : "all";
-
-  const startDate =
-    searchParams.get("startDate") || "";
-
-  const endDate =
-    searchParams.get("endDate") || "";
+  const sort =
+    searchParams.get("sort") === "oldest"
+      ? "oldest"
+      : "newest";
 
   const requestedPage = Math.max(
     1,
@@ -416,23 +426,12 @@ export default function AdminAuditLogs() {
     ) || 1,
   );
 
-  const invalidDateRange = Boolean(
-    startDate &&
-    endDate &&
-    startDate > endDate,
-  );
-
-  // ACTIVE FILTER COUNT
-
-  const activeFilterCount = [
-    category !== "all",
-    outcome !== "all",
-    isChecker && role !== "all",
-    Boolean(startDate || endDate),
-  ].filter(Boolean).length;
+  // CHECK ACTIVE FILTERS
 
   const hasActiveFilters =
-    activeFilterCount > 0;
+    Boolean(search.trim()) ||
+    activity !== "all" ||
+    sort !== "newest";
 
   // UPDATE URL FILTERS
 
@@ -447,12 +446,21 @@ export default function AdminAuditLogs() {
       (previous) => {
         const params = new URLSearchParams(previous);
 
+        [
+          "category",
+          "outcome",
+          "role",
+          "startDate",
+          "endDate",
+        ].forEach((key) => params.delete(key));
+
         Object.entries(updates).forEach(
           ([key, value]) => {
             if (
               value === "" ||
-              value === "all" ||
               value === null ||
+              (key === "activity" && value === "all") ||
+              (key === "sort" && value === "newest") ||
               (key === "page" && Number(value) === 1)
             ) {
               params.delete(key);
@@ -461,10 +469,6 @@ export default function AdminAuditLogs() {
             }
           },
         );
-
-        if (!isChecker) {
-          params.delete("role");
-        }
 
         if (resetPage) {
           params.delete("page");
@@ -476,27 +480,13 @@ export default function AdminAuditLogs() {
     );
   }
 
-  // RESET FILTERS
-
-  function resetFilters() {
-    updateFilters({
-      category: "all",
-      outcome: "all",
-      role: "all",
-      startDate: "",
-      endDate: "",
-      page: 1,
-    });
-  }
+  // RESET SEARCH AND FILTERS
 
   function clearSearchAndFilters() {
     updateFilters({
       search: "",
-      category: "all",
-      outcome: "all",
-      role: "all",
-      startDate: "",
-      endDate: "",
+      activity: "all",
+      sort: "newest",
       page: 1,
     });
   }
@@ -524,21 +514,21 @@ export default function AdminAuditLogs() {
     };
   }, [accessibleLogs]);
 
-  // FILTER ACCESSIBLE AUDIT RECORDS
+  // FILTER AND SORT AUDIT RECORDS
 
   const filteredLogs = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    if (invalidDateRange) return [];
-
     return accessibleLogs
       .filter((log) => {
+        const actor = getActor(log);
+
         const searchableValues = [
           log.id,
-          log.admin?.name,
-          log.admin?.username,
-          log.admin?.id,
-          formatAdminRole(log.admin?.role),
+          actor?.name,
+          actor?.username,
+          actor?.id,
+          formatAdminRole(actor?.role),
           log.target?.name,
           log.target?.accountNumber,
           log.target?.id,
@@ -546,6 +536,7 @@ export default function AdminAuditLogs() {
           formatAction(log.action),
           log.description,
           log.category,
+          formatCategory(log.category),
           log.outcome,
           JSON.stringify(log.details || {}),
         ];
@@ -558,65 +549,42 @@ export default function AdminAuditLogs() {
               .includes(query),
           );
 
-        const matchesCategory =
-          category === "all" ||
-          log.category === category;
+        const matchesActivity =
+          activity === "all" ||
+          getActivityType(log) === activity;
 
-        const matchesOutcome =
-          outcome === "all" ||
-          log.outcome === outcome;
-
-        const matchesRole =
-          role === "all" ||
-          (role === "unknown"
-            ? !["maker", "checker"].includes(
-                log.admin?.role,
-              )
-            : log.admin?.role === role);
-
-        const logDate = getLocalDate(
-          log.timestamp,
-        );
-
-        const matchesStartDate =
-          !startDate || logDate >= startDate;
-
-        const matchesEndDate =
-          !endDate ||
-          (logDate && logDate <= endDate);
-
-        return (
-          matchesSearch &&
-          matchesCategory &&
-          matchesOutcome &&
-          matchesRole &&
-          matchesStartDate &&
-          matchesEndDate
-        );
+        return matchesSearch && matchesActivity;
       })
-      .sort(
-        (first, second) =>
-          new Date(second.timestamp).getTime() -
-          new Date(first.timestamp).getTime(),
-      );
-  }, [
-    accessibleLogs,
-    search,
-    category,
-    outcome,
-    role,
-    startDate,
-    endDate,
-    invalidDateRange,
-  ]);
+      .sort((first, second) => {
+        const firstTime = new Date(
+          first.timestamp,
+        ).getTime();
+
+        const secondTime = new Date(
+          second.timestamp,
+        ).getTime();
+
+        if (Number.isNaN(firstTime)) {
+          return Number.isNaN(secondTime) ? 0 : 1;
+        }
+
+        if (Number.isNaN(secondTime)) {
+          return -1;
+        }
+
+        // NEWEST FIRST BY DEFAULT
+
+        return sort === "oldest"
+          ? firstTime - secondTime
+          : secondTime - firstTime;
+      });
+  }, [accessibleLogs, search, activity, sort]);
 
   // PAGINATION
 
   const totalPages = Math.max(
     1,
-    Math.ceil(
-      filteredLogs.length / LOGS_PER_PAGE,
-    ),
+    Math.ceil(filteredLogs.length / LOGS_PER_PAGE),
   );
 
   const currentPage = Math.min(
@@ -646,8 +614,8 @@ export default function AdminAuditLogs() {
     const headers = [
       "Audit Reference",
       "Timestamp",
-      "Administrator",
-      "Administrator ID",
+      "Performed by",
+      "Actor ID",
       "Username",
       "Role",
       "Action",
@@ -659,42 +627,41 @@ export default function AdminAuditLogs() {
       "Additional Details",
     ];
 
-    const rows = filteredLogs.map((log) => [
-      log.id,
-      log.timestamp,
-      log.admin?.name,
-      log.admin?.id,
-      log.admin?.username,
-      formatAdminRole(log.admin?.role),
-      formatAction(log.action),
-      formatCategory(log.category),
-      log.target?.name,
-      log.target?.accountNumber ||
-        log.target?.id,
-      log.outcome,
-      log.description,
-      JSON.stringify(log.details || {}),
-    ]);
+    const rows = filteredLogs.map((log) => {
+      const actor = getActor(log);
+
+      return [
+        log.id,
+        log.timestamp,
+        actor?.name,
+        actor?.id,
+        actor?.username,
+        formatAdminRole(actor?.role),
+        formatAction(log.action),
+        formatCategory(log.category),
+        log.target?.name,
+        log.target?.accountNumber || log.target?.id,
+        log.outcome,
+        log.description,
+        JSON.stringify(log.details || {}),
+      ];
+    });
 
     const csv = [headers, ...rows]
-      .map((row) =>
-        row.map(escapeCsv).join(","),
-      )
+      .map((row) => row.map(escapeCsv).join(","))
       .join("\r\n");
 
-    const blob = new Blob(
-      ["\uFEFF", csv],
-      {
-        type: "text/csv;charset=utf-8;",
-      },
-    );
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8;",
+    });
 
     const url = URL.createObjectURL(blob);
+
     const link = document.createElement("a");
 
     const exportScope = isChecker
-      ? "all-admins"
-      : "my-activity";
+      ? "all-actors"
+      : "customer-and-my-activity";
 
     link.href = url;
 
@@ -744,12 +711,7 @@ export default function AdminAuditLogs() {
   // PROTECT AUDIT LOGS PAGE
 
   if (!isAdmin) {
-    return (
-      <Navigate
-        to="/"
-        replace
-      />
-    );
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -770,8 +732,8 @@ export default function AdminAuditLogs() {
 
           <p className="audit-page-description">
             {isChecker
-              ? "Monitor administrative activities across Ledgr."
-              : "Monitor your administrative activities."}
+              ? "Monitor administrator and customer activities across Ledgr."
+              : "Monitor customer activities and your own administrative actions."}
           </p>
         </div>
 
@@ -798,14 +760,14 @@ export default function AdminAuditLogs() {
         <div className="audit-access-content">
           <strong className="audit-access-title">
             {isChecker
-              ? "Full administrative activity"
-              : "Your administrative activity"}
+              ? "Full audit activity"
+              : "Customer and your administrative activity"}
           </strong>
 
           <p className="audit-access-description">
             {isChecker
-              ? "You can view records from all administrators, including unverified attempts."
-              : "You can only view and export your own audit records."}
+              ? "You can view all administrator and customer records, including unverified attempts."
+              : "You can view and export customer records and your own administrative records."}
           </p>
         </div>
       </div>
@@ -885,211 +847,28 @@ export default function AdminAuditLogs() {
             />
           </div>
 
-          <button
-            type="button"
-            className={`audit-filter-toggle ${
-              showFilters || hasActiveFilters
-                ? "audit-filter-toggle-active"
-                : ""
-            }`}
-            aria-expanded={showFilters}
-            aria-controls="audit-filter-panel"
-            onClick={() =>
-              setShowFilters((previous) => !previous)
-            }
-          >
-            <SlidersHorizontal size={17} />
-
-            <span>Filters</span>
-
-            {hasActiveFilters && (
-              <span className="audit-active-filter-count">
-                {activeFilterCount}
-              </span>
-            )}
-
-            <ChevronDown
-              size={16}
-              className={`audit-filter-chevron ${
-                showFilters ? "audit-chevron-open" : ""
-              }`}
+          <div className="audit-toolbar-filters">
+            <Dropdown
+              className="audit-activity-select"
+              options={ACTIVITY_OPTIONS}
+              value={activity}
+              ariaLabel="Filter by activity type"
+              onChange={(value) =>
+                updateFilters({ activity: value })
+              }
             />
-          </button>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              className="audit-clear-filters"
-              onClick={resetFilters}
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
-
-        {/* COLLAPSIBLE FILTER PANEL */}
-
-        <div
-          id="audit-filter-panel"
-          className="audit-filter-panel"
-          hidden={!showFilters}
-        >
-          <div className="audit-filters">
-            <div className="audit-filter-field">
-              <label
-                htmlFor="audit-category"
-                className="audit-date-label"
-              >
-                Category
-              </label>
-
-              <select
-                id="audit-category"
-                className="form-input audit-filter-select"
-                value={category}
-                onChange={(event) =>
-                  updateFilters({
-                    category: event.target.value,
-                  })
-                }
-              >
-                {CATEGORY_OPTIONS.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="audit-filter-field">
-              <label
-                htmlFor="audit-outcome"
-                className="audit-date-label"
-              >
-                Outcome
-              </label>
-
-              <select
-                id="audit-outcome"
-                className="form-input audit-filter-select"
-                value={outcome}
-                onChange={(event) =>
-                  updateFilters({
-                    outcome: event.target.value,
-                  })
-                }
-              >
-                {OUTCOME_OPTIONS.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {isChecker && (
-              <div className="audit-filter-field">
-                <label
-                  htmlFor="audit-role"
-                  className="audit-date-label"
-                >
-                  Administrator
-                </label>
-
-                <select
-                  id="audit-role"
-                  className="form-input audit-filter-select"
-                  value={role}
-                  onChange={(event) =>
-                    updateFilters({
-                      role: event.target.value,
-                    })
-                  }
-                >
-                  {ROLE_OPTIONS.map((option) => (
-                    <option
-                      key={option.value}
-                      value={option.value}
-                    >
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
-
-          {/* DATE FILTERS */}
-
-          <div className="audit-date-filters">
-            <div className="audit-date-field">
-              <label
-                htmlFor="audit-start-date"
-                className="audit-date-label"
-              >
-                From
-              </label>
-
-              <input
-                id="audit-start-date"
-                type="date"
-                className="form-input audit-date-input"
-                value={startDate}
-                max={endDate || undefined}
-                onChange={(event) =>
-                  updateFilters({
-                    startDate: event.target.value,
-                  })
-                }
-              />
-            </div>
-
-            <div className="audit-date-field">
-              <label
-                htmlFor="audit-end-date"
-                className="audit-date-label"
-              >
-                To
-              </label>
-
-              <input
-                id="audit-end-date"
-                type="date"
-                className="form-input audit-date-input"
-                value={endDate}
-                min={startDate || undefined}
-                onChange={(event) =>
-                  updateFilters({
-                    endDate: event.target.value,
-                  })
-                }
-              />
-            </div>
-
-            <button
-              type="button"
-              className="audit-filter-done"
-              onClick={() => setShowFilters(false)}
-            >
-              Done
-            </button>
+            <Dropdown
+              className="audit-sort-select"
+              options={SORT_OPTIONS}
+              value={sort}
+              ariaLabel="Sort audit records"
+              onChange={(value) =>
+                updateFilters({ sort: value })
+              }
+            />
           </div>
         </div>
-
-        {invalidDateRange && (
-          <p
-            className="audit-filter-error"
-            role="alert"
-          >
-            The start date cannot be after the end date.
-          </p>
-        )}
 
         {/* AUDIT TABLE */}
 
@@ -1099,8 +878,18 @@ export default function AdminAuditLogs() {
               <table className="transaction-table audit-table">
                 <thead>
                   <tr>
-                    <th scope="col">Date & time</th>
-                    <th scope="col">Administrator</th>
+                    <th
+                      scope="col"
+                      aria-sort={
+                        sort === "oldest"
+                          ? "ascending"
+                          : "descending"
+                      }
+                    >
+                      Date & time
+                    </th>
+
+                    <th scope="col">Performed by</th>
                     <th scope="col">Action</th>
                     <th scope="col">Target</th>
                     <th scope="col">Outcome</th>
@@ -1109,91 +898,97 @@ export default function AdminAuditLogs() {
                 </thead>
 
                 <tbody>
-                  {paginatedLogs.map((log) => (
-                    <tr key={log.id}>
-                      <td className="audit-table-date">
-                        {formatAuditDate(log.timestamp)}
-                      </td>
+                  {paginatedLogs.map((log) => {
+                    const actor = getActor(log);
 
-                      <td>
-                        <div className="audit-admin-cell">
-                          <span className="audit-admin-name">
-                            {log.admin?.name ||
-                              "Unknown administrator"}
-                          </span>
+                    return (
+                      <tr key={log.id}>
+                        <td className="audit-table-date">
+                          {formatAuditDate(log.timestamp)}
+                        </td>
 
-                          <span className="audit-admin-role">
-                            {formatAdminRole(
-                              log.admin?.role,
-                            )}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td>
-                        <div className="audit-action-cell">
-                          <span className="audit-action-name">
-                            {formatAction(log.action)}
-                          </span>
-
-                          <span className="audit-action-category">
-                            {formatCategory(log.category)}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td>
-                        <div className="audit-target-cell">
-                          <span className="audit-target-name">
-                            {log.target?.name || "—"}
-                          </span>
-
-                          {log.target?.accountNumber && (
-                            <span className="audit-target-reference">
-                              {log.target.accountNumber}
+                        <td>
+                          <div className="audit-admin-cell">
+                            <span className="audit-admin-name">
+                              {actor?.name ||
+                                "Unknown actor"}
                             </span>
-                          )}
-                        </div>
-                      </td>
 
-                      <td>
-                        <span
-                          className={`audit-outcome audit-outcome-${log.outcome}`}
-                        >
-                          {log.outcome}
-                        </span>
-                      </td>
+                            <span className="audit-admin-role">
+                              {formatAdminRole(
+                                actor?.role,
+                              )}
+                            </span>
+                          </div>
+                        </td>
 
-                      <td>
-                        <button
-                          type="button"
-                          className="audit-view-button"
-                          aria-label={`View ${formatAction(
-                            log.action,
-                          )} record ${log.id}`}
-                          aria-expanded={
-                            selectedLogId === log.id
-                          }
-                          onClick={() =>
-                            setSelectedLogId(
+                        <td>
+                          <div className="audit-action-cell">
+                            <span className="audit-action-name">
+                              {formatAction(log.action)}
+                            </span>
+
+                            <span className="audit-action-category">
+                              {formatCategory(
+                                log.category,
+                              )}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td>
+                          <div className="audit-target-cell">
+                            <span className="audit-target-name">
+                              {log.target?.name || "—"}
+                            </span>
+
+                            {log.target?.accountNumber && (
+                              <span className="audit-target-reference">
+                                {log.target.accountNumber}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+
+                        <td>
+                          <span
+                            className={`audit-outcome audit-outcome-${log.outcome}`}
+                          >
+                            {log.outcome}
+                          </span>
+                        </td>
+
+                        <td>
+                          <button
+                            type="button"
+                            className="audit-view-button"
+                            aria-label={`View ${formatAction(
+                              log.action,
+                            )} record ${log.id}`}
+                            aria-expanded={
                               selectedLogId === log.id
-                                ? null
-                                : log.id,
-                            )
-                          }
-                        >
-                          <Eye size={17} />
+                            }
+                            onClick={() =>
+                              setSelectedLogId(
+                                selectedLogId === log.id
+                                  ? null
+                                  : log.id,
+                              )
+                            }
+                          >
+                            <Eye size={17} />
 
-                          <span>View</span>
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                            <span>View</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
 
-            {/* PAGINATION — MULTIPLE PAGES ONLY */}
+            {/* PAGINATION */}
 
             {totalPages > 1 && (
               <div className="audit-pagination">
@@ -1256,13 +1051,13 @@ export default function AdminAuditLogs() {
 
             <p className="audit-empty-description">
               {accessibleLogs.length
-                ? "Try adjusting your search or filters."
+                ? "Try adjusting your search or activity filter."
                 : isChecker
-                  ? "Administrative activities will appear here as they occur."
-                  : "Your administrative activities will appear here as they occur."}
+                  ? "Activities will appear here as they occur."
+                  : "Customer and your administrative activities will appear here as they occur."}
             </p>
 
-            {(search || hasActiveFilters) && (
+            {hasActiveFilters && (
               <button
                 type="button"
                 className="btn audit-empty-reset"

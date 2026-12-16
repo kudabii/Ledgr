@@ -1,0 +1,158 @@
+/* ========================================
+   ADMIN BALANCE ADJUSTMENT REASON
+======================================== */
+
+.admin-balance-modal {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-adjustment-reason-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-adjustment-reason-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--color-text);
+}
+
+.admin-adjustment-required {
+  color: var(--color-error);
+}
+
+/* REASON INPUT */
+
+.admin-balance-modal .admin-adjustment-reason-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 100px;
+  max-height: 200px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--glass-field, #f3f4f3);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+  box-shadow: none;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.admin-balance-modal .admin-adjustment-reason-input::placeholder {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.admin-balance-modal .admin-adjustment-reason-input:hover,
+.admin-balance-modal .admin-adjustment-reason-input:focus {
+  border-color: transparent;
+  background: var(--glass-field-hover, #eaf0e7);
+  outline: none;
+  box-shadow: none;
+}
+
+.admin-balance-modal .admin-adjustment-reason-input:focus-visible {
+  border-color: transparent;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.25);
+}
+
+.admin-balance-modal .admin-adjustment-reason-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  resize: none;
+}
+
+/* REASON FOOTER */
+
+.admin-adjustment-reason-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.admin-adjustment-reason-help {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.admin-adjustment-character-count {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* DISABLED CONFIRMATION BUTTON */
+
+.admin-balance-modal .admin-modal-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 768px) {
+  .admin-balance-modal {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .admin-balance-modal .admin-adjustment-reason-input {
+    min-height: 110px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-adjustment-reason-group {
+    gap: 6px;
+  }
+
+  .admin-balance-modal .admin-adjustment-reason-input {
+    padding: 12px;
+  }
+
+  .admin-adjustment-reason-footer {
+    gap: 8px;
+  }
+
+  .admin-adjustment-reason-help,
+  .admin-adjustment-character-count {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-balance-modal .admin-adjustment-reason-input {
+    transition: none;
+  }
+}

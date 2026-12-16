@@ -1,11 +1,6 @@
-import { useState, useId } from "react";
+import { useId } from "react";
 
-import {
-  parseCurrencyInput,
-  formatCurrencyInput,
-  formatCurrencyOnBlur,
-  currencyToWords,
-} from "../utils/currencyInput";
+import { currencyToWords } from "../utils/currencyInput";
 
 export default function CurrencyInput({
   value = "",
@@ -16,52 +11,130 @@ export default function CurrencyInput({
   placeholder = "0.00",
   ...props
 }) {
-  const [isFocused, setIsFocused] = useState(false);
-
   const wordsId = useId();
 
-  const rawValue = parseCurrencyInput(value);
+  // CONVERT AMOUNT TO KOBO
 
-  const displayValue = isFocused
-    ? formatCurrencyInput(rawValue)
-    : formatCurrencyOnBlur(rawValue);
+  const numericValue = Number(
+    String(value).replace(/,/g, ""),
+  );
 
-  const amountInWords = currencyToWords(rawValue);
+  const amountInKobo =
+    Number.isFinite(numericValue) && numericValue >= 0
+      ? Math.round(numericValue * 100)
+      : 0;
 
-  // HANDLE AMOUNT CHANGE
+  // FORMAT AMOUNT WITH FIXED DECIMAL PLACES
+
+  const displayValue = (amountInKobo / 100).toLocaleString(
+    "en-NG",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
+
+  const amountInWords =
+    amountInKobo > 0
+      ? currencyToWords((amountInKobo / 100).toFixed(2))
+      : "";
+
+  // KEEP CURSOR AT THE END
+
+  function moveCursorToEnd(input) {
+    const position = input.value.length;
+
+    input.setSelectionRange(position, position);
+  }
+
+  // HANDLE RIGHT-TO-LEFT CURRENCY INPUT
 
   function handleChange(event) {
-    const amount = parseCurrencyInput(event.target.value);
+    const digits = event.target.value.replace(/\D/g, "");
 
-    // ALLOW ONLY NUMBERS AND TWO DECIMAL PLACES
+    const kobo = Number(digits);
 
-    if (!/^\d*(\.\d{0,2})?$/.test(amount)) return;
+    if (!Number.isSafeInteger(kobo)) return;
 
-    onChange(amount);
+    const amount = (kobo / 100).toFixed(2);
+
+    onChange(kobo === 0 ? "" : amount);
   }
 
-  // HANDLE INPUT FOCUS
+  // HANDLE KEYBOARD INPUT
 
-  function handleFocus(event) {
-    setIsFocused(true);
+  function handleKeyDown(event) {
+    props.onKeyDown?.(event);
 
-    onFocus?.(event);
-  }
+    if (event.defaultPrevented) return;
 
-  // HANDLE INPUT BLUR
-
-  function handleBlur(event) {
-    setIsFocused(false);
-
-    const formattedAmount = formatCurrencyOnBlur(rawValue);
-
-    const normalizedAmount = parseCurrencyInput(formattedAmount);
-
-    if (normalizedAmount !== rawValue) {
-      onChange(normalizedAmount);
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
     }
 
-    onBlur?.(event);
+    if (
+      event.key === "." ||
+      event.key === "," ||
+      event.key === "-" ||
+      event.key === "+"
+    ) {
+      event.preventDefault();
+      return;
+    }
+
+    if (/^\d$/.test(event.key)) {
+      const input = event.currentTarget;
+
+      const hasFullSelection =
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length;
+
+      if (!hasFullSelection) {
+        moveCursorToEnd(input);
+      }
+    }
+
+    if (event.key === "Backspace") {
+      const input = event.currentTarget;
+
+      const hasFullSelection =
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length;
+
+      if (!hasFullSelection) {
+        moveCursorToEnd(input);
+      }
+    }
+  }
+
+  // HANDLE PASTED AMOUNTS
+
+  function handlePaste(event) {
+    event.preventDefault();
+
+    const pastedValue = event.clipboardData
+      .getData("text")
+      .trim()
+      .replace(/[₦,\s]/g, "");
+
+    if (!/^\d+(\.\d{1,2})?$/.test(pastedValue)) {
+      return;
+    }
+
+    const amount = Number(pastedValue);
+    const kobo = Math.round(amount * 100);
+
+    if (!Number.isSafeInteger(kobo)) return;
+
+    onChange(amount === 0 ? "" : amount.toFixed(2));
+  }
+
+  // HANDLE FOCUS
+
+  function handleFocus(event) {
+    moveCursorToEnd(event.currentTarget);
+
+    onFocus?.(event);
   }
 
   const describedBy = [
@@ -77,13 +150,15 @@ export default function CurrencyInput({
         {...props}
         className={`form-input currency-input ${className}`.trim()}
         type="text"
-        inputMode="decimal"
+        inputMode="numeric"
         autoComplete="off"
         placeholder={placeholder}
         value={displayValue}
         onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        onPaste={handlePaste}
         onFocus={handleFocus}
-        onBlur={handleBlur}
+        onBlur={onBlur}
         aria-describedby={describedBy || undefined}
       />
 

@@ -557,6 +557,7 @@ export function AccountsProvider({ children }) {
     type,
     source,
     admin = null,
+    reason = "",
   ) {
     const value = Number(amount);
 
@@ -595,6 +596,27 @@ export function AccountsProvider({ children }) {
         success: false,
         message: `Your account is ${account.status}`,
       };
+    }
+
+    // VALIDATE ADMIN BALANCE ADJUSTMENT REASON
+
+    const cleanReason =
+      typeof reason === "string" ? reason.trim() : "";
+
+    if (source === "admin") {
+      if (!cleanReason) {
+        return {
+          success: false,
+          message: "A reason is required for this balance adjustment",
+        };
+      }
+
+      if (cleanReason.length > 500) {
+        return {
+          success: false,
+          message: "Reason cannot exceed 500 characters",
+        };
+      }
     }
 
     const transactionType =
@@ -642,6 +664,16 @@ export function AccountsProvider({ children }) {
       total,
       date: new Date().toISOString(),
       source,
+
+      ...(source === "admin" && {
+        reason: cleanReason,
+        narration: cleanReason,
+        performedBy: {
+          id: admin?.id,
+          name: admin?.name,
+          role: admin?.adminRole,
+        },
+      }),
     };
 
     const updatedAccounts = accountsRef.current.map((item) => {
@@ -685,6 +717,7 @@ export function AccountsProvider({ children }) {
           fee,
           total,
           currency: "NGN",
+          reason: cleanReason,
           previousBalance: account.balance,
           newBalance: updatedAccount.balance,
         },
@@ -703,9 +736,16 @@ export function AccountsProvider({ children }) {
     };
 
     const notificationMessages = {
-      "admin-credit": `Your account has been credited with ${formattedAmount} by Ledgr.`,
-      "admin-debit": `Your account has been debited by ${formattedAmount} by Ledgr.`,
+      "admin-credit":
+        `Your account has been credited with ${formattedAmount} by Ledgr.\n\n` +
+        `Reason: ${cleanReason}`,
+
+      "admin-debit":
+        `Your account has been debited by ${formattedAmount} by Ledgr.\n\n` +
+        `Reason: ${cleanReason}`,
+
       deposit: `Your deposit of ${formattedAmount} was successful.`,
+
       withdraw: `Your withdrawal of ${formattedAmount} was successful.`,
     };
 
@@ -721,13 +761,19 @@ export function AccountsProvider({ children }) {
 
     // ADMIN NOTIFICATION
 
+    const adminNotificationMessage =
+      `${account.name}'s account was ${
+        type === "credit" ? "credited" : "debited"
+      } with ${formattedAmount}.`;
+
     addNotification({
       recipientId: "admin",
       type: transactionType,
       title: notificationTitles[transactionType],
-      message: `${account.name}'s account was ${
-        type === "credit" ? "credited" : "debited"
-      } with ${formattedAmount}.`,
+      message:
+        source === "admin"
+          ? `${adminNotificationMessage}\n\nReason: ${cleanReason}`
+          : adminNotificationMessage,
       reference: transaction.id,
     });
 
@@ -746,10 +792,14 @@ export function AccountsProvider({ children }) {
     type,
     source = "admin",
     admin = null,
+    reason = "",
   ) {
     const account = getAccount(accountNumber);
 
     const value = Number(amount);
+
+    const cleanReason =
+      typeof reason === "string" ? reason.trim() : "";
 
     const action =
       type === "credit" || type === "debit"
@@ -781,6 +831,9 @@ export function AccountsProvider({ children }) {
         details: {
           amount: Number.isFinite(value) ? value : null,
           currency: "NGN",
+          reason: isValidAdmin
+            ? cleanReason.slice(0, 500) || null
+            : null,
           previousBalance: account?.balance ?? null,
           newBalance: getAccount(accountNumber)?.balance ?? null,
         },
@@ -793,9 +846,7 @@ export function AccountsProvider({ children }) {
     }
 
     if (source !== "admin") {
-      return recordFailure(
-        "Customer transactions require PIN authorisation",
-      );
+      return recordFailure("Customer transactions require PIN authorisation");
     }
 
     // REQUIRE ADMINISTRATOR IDENTITY
@@ -806,12 +857,27 @@ export function AccountsProvider({ children }) {
       );
     }
 
+    // REQUIRE BALANCE ADJUSTMENT REASON
+
+    if (!cleanReason) {
+      return recordFailure(
+        "A reason is required for this balance adjustment",
+      );
+    }
+
+    if (cleanReason.length > 500) {
+      return recordFailure(
+        "Reason cannot exceed 500 characters",
+      );
+    }
+
     const result = applyBalanceUpdate(
       accountNumber,
       amount,
       type,
       "admin",
       admin,
+      cleanReason,
     );
 
     if (!result.success) {
@@ -1418,27 +1484,139 @@ export function AccountsProvider({ children }) {
     };
   }
 
+  // Audit customer operations without recording credentials or raw arguments.
+
+  function auditCustomerOperation(operation, action, category) {
+    return (...args) => {
+      const account = getAccount(args[0]);
+
+      const actor = {
+        name: account?.name,
+        accountNumber: args[0],
+        role: account?.type,
+      };
+
+      function record(result) {
+        const details = {};
+
+        if (result?.transaction) {
+          const { id, amount, fee, total } = result.transaction;
+
+          Object.assign(details, {
+            transactionId: id,
+            amount,
+            fee,
+            total,
+          });
+        }
+
+        if (result?.batch) {
+          details.batchId = result.batch.id;
+        }
+
+        logActivity({
+          actor,
+          action,
+          category,
+          target: {
+            type: "customer",
+            name: account?.name,
+            accountNumber: args[0],
+          },
+          outcome: result?.success ? "success" : "failed",
+          description: result?.success
+            ? "Customer operation completed"
+            : "Customer operation unsuccessful",
+          details,
+        });
+
+        return result;
+      }
+
+      const result = operation(...args);
+
+      return result && typeof result.then === "function"
+        ? result.then(record)
+        : record(result);
+    };
+  }
+
   return (
     <AccountsContext.Provider
       value={{
         accounts,
         getAccount,
         getBeneficiaries,
-        addBeneficiary,
-        removeBeneficiary,
+
+        addBeneficiary: auditCustomerOperation(
+          addBeneficiary,
+          "customer-add-beneficiary",
+          "beneficiaries",
+        ),
+
+        removeBeneficiary: auditCustomerOperation(
+          removeBeneficiary,
+          "customer-remove-beneficiary",
+          "beneficiaries",
+        ),
+
         updateBalance,
         updateAccountStatus,
-        updateAccountProfile,
-        updateAccountPassword,
+
+        updateAccountProfile: auditCustomerOperation(
+          updateAccountProfile,
+          "customer-update-account-profile",
+          "profile",
+        ),
+
+        updateAccountPassword: auditCustomerOperation(
+          updateAccountPassword,
+          "customer-update-account-password",
+          "security",
+        ),
+
         hasTransactionPin,
-        createTransactionPin,
+
+        createTransactionPin: auditCustomerOperation(
+          createTransactionPin,
+          "customer-create-transaction-pin",
+          "security",
+        ),
+
         verifyAccountPin,
-        changeTransactionPin,
-        deposit,
-        withdraw,
-        transfer,
+
+        changeTransactionPin: auditCustomerOperation(
+          changeTransactionPin,
+          "customer-change-transaction-pin",
+          "security",
+        ),
+
+        deposit: auditCustomerOperation(
+          deposit,
+          "customer-deposit",
+          "transactions",
+        ),
+
+        withdraw: auditCustomerOperation(
+          withdraw,
+          "customer-withdraw",
+          "transactions",
+        ),
+
+        transfer: auditCustomerOperation(
+          transfer,
+          "customer-transfer",
+          "transactions",
+        ),
+
         reviewBulkPayments,
-        bulkTransfer,
+
+        bulkTransfer: auditCustomerOperation(
+          bulkTransfer,
+          "customer-bulk-transfer",
+          "bulk-payments",
+        ),
+
         getBulkPayments,
       }}
     >

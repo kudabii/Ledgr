@@ -1,9 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useRef,
-} from "react";
+import { createContext, useContext, useState, useRef } from "react";
 
 import { useAccounts } from "./AccountsContext";
 import { useNotifications } from "./NotificationsContext";
@@ -60,17 +55,11 @@ function getSession() {
 // GET REMEMBERED IDENTIFIER
 
 function getRememberedIdentifier(type) {
-  const key =
-    type === "admin"
-      ? ADMIN_REMEMBER_KEY
-      : CUSTOMER_REMEMBER_KEY;
+  const key = type === "admin" ? ADMIN_REMEMBER_KEY : CUSTOMER_REMEMBER_KEY;
 
   const identifier = localStorage.getItem(key) || "";
 
-  if (
-    type === "customer" &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
-  ) {
+  if (type === "customer" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
     return "";
   }
 
@@ -79,15 +68,8 @@ function getRememberedIdentifier(type) {
 
 // SAVE REMEMBERED IDENTIFIER
 
-function saveRememberedIdentifier(
-  type,
-  identifier,
-  rememberMe,
-) {
-  const key =
-    type === "admin"
-      ? ADMIN_REMEMBER_KEY
-      : CUSTOMER_REMEMBER_KEY;
+function saveRememberedIdentifier(type, identifier, rememberMe) {
+  const key = type === "admin" ? ADMIN_REMEMBER_KEY : CUSTOMER_REMEMBER_KEY;
 
   if (rememberMe) {
     localStorage.setItem(key, identifier);
@@ -103,34 +85,25 @@ function generateResetCode() {
 
   crypto.getRandomValues(randomValue);
 
-  return String(
-    100000 + (randomValue[0] % 900000),
-  );
+  return String(100000 + (randomValue[0] % 900000));
 }
 
 // AUTH PROVIDER
 
 export function AuthProvider({ children }) {
-  const {
-    accounts,
-    getAccount,
-    updateAccountProfile,
-    updateAccountPassword,
-  } = useAccounts();
+  const { accounts, getAccount, updateAccountProfile, updateAccountPassword } =
+    useAccounts();
 
   const { addNotification } = useNotifications();
   const { logActivity } = useAudit();
 
   const [user, setUser] = useState(getSession);
 
-  const [adminAccounts, setAdminAccounts] =
-    useState(loadAdminAccounts);
+  const [adminAccounts, setAdminAccounts] = useState(loadAdminAccounts);
 
-  const [isAuthenticating, setIsAuthenticating] =
-    useState(false);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
 
-  const [isLoggingOut, setIsLoggingOut] =
-    useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const authLock = useRef(false);
 
@@ -138,16 +111,12 @@ export function AuthProvider({ children }) {
 
   const isAuthenticated = user !== null;
 
-  const isChecker =
-    user?.role === "admin" &&
-    user?.adminRole === "checker";
+  const isChecker = user?.role === "admin" && user?.adminRole === "checker";
 
   // GET CURRENT ADMINISTRATOR
 
   const adminAccount =
-    user?.role === "admin"
-      ? getAdminById(adminAccounts, user.id)
-      : null;
+    user?.role === "admin" ? getAdminById(adminAccounts, user.id) : null;
 
   // RECORD ADMIN AUTHENTICATION ACTIVITY
 
@@ -195,18 +164,25 @@ export function AuthProvider({ children }) {
 
   // RECORD ADMIN PASSWORD RECOVERY ACTIVITY
 
-  function logAdminRecovery(
-    request,
-    action,
-    outcome,
-    description,
-  ) {
+  function logAdminRecovery(request, action, outcome, description) {
+    if (request?.loginType === "customer") {
+      const account = getAccount(request.accountNumber);
+      logActivity({
+        actor: {
+          name: account?.name,
+          accountNumber: request.accountNumber,
+          role: account?.type,
+        },
+        action: action.replace(/^admin-/, "customer-"),
+        category: "security",
+        outcome,
+        description: "Customer password recovery: " + outcome,
+      });
+      return;
+    }
     if (request?.loginType !== "admin") return;
 
-    const account = getAdminById(
-      adminAccounts,
-      request.adminId,
-    );
+    const account = getAdminById(adminAccounts, request.adminId);
 
     logAdminAuth({
       admin: null,
@@ -227,11 +203,8 @@ export function AuthProvider({ children }) {
   // SAVE INDIVIDUAL ADMINISTRATOR ACCOUNT
 
   function saveAdminAccount(updatedAdmin) {
-    const updatedAccounts = adminAccounts.map(
-      (admin) =>
-        admin.id === updatedAdmin.id
-          ? updatedAdmin
-          : admin,
+    const updatedAccounts = adminAccounts.map((admin) =>
+      admin.id === updatedAdmin.id ? updatedAdmin : admin,
     );
 
     saveAdminAccounts(updatedAccounts);
@@ -245,14 +218,9 @@ export function AuthProvider({ children }) {
     sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(SESSION_KEY);
 
-    const storage = rememberMe
-      ? localStorage
-      : sessionStorage;
+    const storage = rememberMe ? localStorage : sessionStorage;
 
-    storage.setItem(
-      SESSION_KEY,
-      JSON.stringify(sessionUser),
-    );
+    storage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
 
     passwordResetRef.current = null;
 
@@ -262,19 +230,14 @@ export function AuthProvider({ children }) {
   // UPDATE CURRENT SESSION
 
   function updateSession(updatedUser) {
-    const rememberMe =
-      localStorage.getItem(SESSION_KEY) !== null;
+    const rememberMe = localStorage.getItem(SESSION_KEY) !== null;
 
     createSession(updatedUser, rememberMe);
   }
 
   // ADMIN LOGIN
 
-  async function loginAdmin(
-    username,
-    password,
-    rememberMe = false,
-  ) {
+  async function loginAdmin(username, password, rememberMe = false) {
     if (authLock.current) {
       return {
         success: false,
@@ -290,10 +253,7 @@ export function AuthProvider({ children }) {
     try {
       await delay(800);
 
-      account = getAdminByUsername(
-        adminAccounts,
-        username,
-      );
+      account = getAdminByUsername(adminAccounts, username);
 
       if (!account || account.password !== password) {
         logAdminAuth({
@@ -310,9 +270,7 @@ export function AuthProvider({ children }) {
             : null,
           details: {
             attemptedUsername:
-              typeof username === "string"
-                ? username.trim().slice(0, 100)
-                : "",
+              typeof username === "string" ? username.trim().slice(0, 100) : "",
           },
         });
 
@@ -324,11 +282,7 @@ export function AuthProvider({ children }) {
 
       const admin = createAdminSession(account);
 
-      saveRememberedIdentifier(
-        "admin",
-        account.username,
-        rememberMe,
-      );
+      saveRememberedIdentifier("admin", account.username, rememberMe);
 
       createSession(admin, rememberMe);
 
@@ -374,11 +328,7 @@ export function AuthProvider({ children }) {
 
   // CUSTOMER LOGIN
 
-  async function loginCustomer(
-    email,
-    password,
-    rememberMe = false,
-  ) {
+  async function loginCustomer(email, password, rememberMe = false) {
     if (authLock.current) {
       return {
         success: false,
@@ -393,9 +343,7 @@ export function AuthProvider({ children }) {
       await delay(800);
 
       const cleanEmail =
-        typeof email === "string"
-          ? email.trim().toLowerCase()
-          : "";
+        typeof email === "string" ? email.trim().toLowerCase() : "";
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
         return {
@@ -405,14 +353,11 @@ export function AuthProvider({ children }) {
       }
 
       const matchingAccounts = accounts.filter(
-        (account) =>
-          account.email?.trim().toLowerCase() === cleanEmail,
+        (account) => account.email?.trim().toLowerCase() === cleanEmail,
       );
 
       const account =
-        matchingAccounts.length === 1
-          ? matchingAccounts[0]
-          : null;
+        matchingAccounts.length === 1 ? matchingAccounts[0] : null;
 
       if (!account || account.password !== password) {
         return {
@@ -447,11 +392,7 @@ export function AuthProvider({ children }) {
         role: account.type,
       };
 
-      saveRememberedIdentifier(
-        "customer",
-        cleanEmail,
-        rememberMe,
-      );
+      saveRememberedIdentifier("customer", cleanEmail, rememberMe);
 
       createSession(customer, rememberMe);
 
@@ -473,9 +414,7 @@ export function AuthProvider({ children }) {
     if (!user) return null;
 
     if (user.role === "admin") {
-      return adminAccount
-        ? createAdminSession(adminAccount)
-        : null;
+      return adminAccount ? createAdminSession(adminAccount) : null;
     }
 
     const account = getAccount(user.accountNumber);
@@ -507,10 +446,7 @@ export function AuthProvider({ children }) {
     const phone = profile.phone?.trim() || "";
 
     if (name.length < 2) {
-      return adminActionFailure(
-        "admin-profile-update",
-        "Enter a valid name",
-      );
+      return adminActionFailure("admin-profile-update", "Enter a valid name");
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -545,8 +481,7 @@ export function AuthProvider({ children }) {
 
       const emailExists = adminAccounts.some(
         (admin) =>
-          admin.id !== user.id &&
-          admin.email?.trim().toLowerCase() === email,
+          admin.id !== user.id && admin.email?.trim().toLowerCase() === email,
       );
 
       if (emailExists) {
@@ -556,12 +491,8 @@ export function AuthProvider({ children }) {
         );
       }
 
-      const changedFields = Object.keys(
-        updatedProfile,
-      ).filter(
-        (field) =>
-          (adminAccount[field] || "") !==
-          updatedProfile[field],
+      const changedFields = Object.keys(updatedProfile).filter(
+        (field) => (adminAccount[field] || "") !== updatedProfile[field],
       );
 
       const updatedAdmin = {
@@ -571,9 +502,7 @@ export function AuthProvider({ children }) {
 
       saveAdminAccount(updatedAdmin);
 
-      updateSession(
-        createAdminSession(updatedAdmin),
-      );
+      updateSession(createAdminSession(updatedAdmin));
 
       logAdminAuth({
         admin: user,
@@ -593,8 +522,7 @@ export function AuthProvider({ children }) {
         recipientId: "admin",
         type: "profile-updated",
         title: "Profile updated",
-        message:
-          "Your administrator profile has been updated successfully.",
+        message: "Your administrator profile has been updated successfully.",
       });
 
       return {
@@ -621,10 +549,7 @@ export function AuthProvider({ children }) {
 
     // CUSTOMER PROFILE
 
-    const result = updateAccountProfile(
-      user.accountNumber,
-      updatedProfile,
-    );
+    const result = updateAccountProfile(user.accountNumber, updatedProfile);
 
     if (!result.success) {
       return result;
@@ -716,8 +641,7 @@ export function AuthProvider({ children }) {
         recipientId: "admin",
         type: "password-changed",
         title: "Password changed",
-        message:
-          "Your administrator password has been changed successfully.",
+        message: "Your administrator password has been changed successfully.",
       });
 
       return {
@@ -748,14 +672,9 @@ export function AuthProvider({ children }) {
     passwordResetRef.current = null;
 
     const cleanEmail =
-      typeof email === "string"
-        ? email.trim().toLowerCase()
-        : "";
+      typeof email === "string" ? email.trim().toLowerCase() : "";
 
-    if (
-      loginType !== "admin" &&
-      loginType !== "customer"
-    ) {
+    if (loginType !== "admin" && loginType !== "customer") {
       return {
         success: false,
         message: "Invalid account type",
@@ -773,8 +692,7 @@ export function AuthProvider({ children }) {
 
     if (loginType === "admin") {
       const matchingAdmins = adminAccounts.filter(
-        (admin) =>
-          admin.email?.trim().toLowerCase() === cleanEmail,
+        (admin) => admin.email?.trim().toLowerCase() === cleanEmail,
       );
 
       if (matchingAdmins.length === 1) {
@@ -782,8 +700,7 @@ export function AuthProvider({ children }) {
       }
     } else {
       const matchingAccounts = accounts.filter(
-        (item) =>
-          item.email?.trim().toLowerCase() === cleanEmail,
+        (item) => item.email?.trim().toLowerCase() === cleanEmail,
       );
 
       if (matchingAccounts.length === 1) {
@@ -823,8 +740,7 @@ export function AuthProvider({ children }) {
 
       return {
         success: false,
-        message:
-          "Your account is suspended. Please contact customer support.",
+        message: "Your account is suspended. Please contact customer support.",
       };
     }
 
@@ -837,8 +753,7 @@ export function AuthProvider({ children }) {
       loginType,
       email: cleanEmail,
 
-      adminId:
-        loginType === "admin" ? account.id : null,
+      adminId: loginType === "admin" ? account.id : null,
 
       accountNumber: account.accountNumber || null,
       originalPassword: account.password,
@@ -848,7 +763,7 @@ export function AuthProvider({ children }) {
       verified: false,
     };
 
-    if (loginType === "admin") {
+    {
       logAdminRecovery(
         passwordResetRef.current,
         "admin-password-reset-request",
@@ -871,11 +786,7 @@ export function AuthProvider({ children }) {
   function getValidResetRequest(requestId) {
     const request = passwordResetRef.current;
 
-    if (
-      user ||
-      !request ||
-      request.requestId !== requestId
-    ) {
+    if (user || !request || request.requestId !== requestId) {
       return {
         success: false,
         code: "RESET_INVALID",
@@ -896,8 +807,7 @@ export function AuthProvider({ children }) {
       return {
         success: false,
         code: "RESET_EXPIRED",
-        message:
-          "Your verification code has expired. Request a new code.",
+        message: "Your verification code has expired. Request a new code.",
       };
     }
 
@@ -925,10 +835,7 @@ export function AuthProvider({ children }) {
       };
     }
 
-    if (
-      typeof code !== "string" ||
-      !/^\d{6}$/.test(code)
-    ) {
+    if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
       return {
         success: false,
         message: "Enter the six-digit verification code",
@@ -938,8 +845,7 @@ export function AuthProvider({ children }) {
     if (request.code !== code) {
       request.attempts += 1;
 
-      const remainingAttempts =
-        MAX_RESET_ATTEMPTS - request.attempts;
+      const remainingAttempts = MAX_RESET_ATTEMPTS - request.attempts;
 
       logAdminRecovery(
         request,
@@ -956,8 +862,7 @@ export function AuthProvider({ children }) {
         return {
           success: false,
           code: "RESET_LOCKED",
-          message:
-            "Too many incorrect attempts. Request a new code.",
+          message: "Too many incorrect attempts. Request a new code.",
         };
       }
 
@@ -987,11 +892,7 @@ export function AuthProvider({ children }) {
 
   // RESET PASSWORD — DEMO ONLY
 
-  function resetPassword(
-    requestId,
-    newPassword,
-    confirmPassword,
-  ) {
+  function resetPassword(requestId, newPassword, confirmPassword) {
     const validation = getValidResetRequest(requestId);
 
     if (!validation.success) {
@@ -1021,8 +922,7 @@ export function AuthProvider({ children }) {
     ) {
       return {
         success: false,
-        message:
-          "Password must contain at least 8 characters",
+        message: "Password must contain at least 8 characters",
       };
     }
 
@@ -1035,10 +935,7 @@ export function AuthProvider({ children }) {
 
     const account =
       request.loginType === "admin"
-        ? getAdminById(
-            adminAccounts,
-            request.adminId,
-          )
+        ? getAdminById(adminAccounts, request.adminId)
         : getAccount(request.accountNumber);
 
     if (
@@ -1067,8 +964,7 @@ export function AuthProvider({ children }) {
     if (newPassword === account.password) {
       return {
         success: false,
-        message:
-          "New password must differ from your previous password",
+        message: "New password must differ from your previous password",
       };
     }
 
@@ -1091,8 +987,7 @@ export function AuthProvider({ children }) {
         recipientId: "admin",
         type: "password-changed",
         title: "Password reset",
-        message:
-          "Your administrator password has been reset successfully.",
+        message: "Your administrator password has been reset successfully.",
       });
     } else {
       // CUSTOMER PASSWORD RESET
@@ -1115,8 +1010,7 @@ export function AuthProvider({ children }) {
 
     return {
       success: true,
-      message:
-        "Password reset successfully. Log in with your new password.",
+      message: "Password reset successfully. Log in with your new password.",
     };
   }
 
@@ -1154,6 +1048,14 @@ export function AuthProvider({ children }) {
       passwordResetRef.current = null;
 
       setUser(null);
+      if (currentUser && currentUser.role !== "admin") {
+        logActivity({
+          actor: currentUser,
+          action: "customer-logout",
+          category: "authentication",
+          description: "Customer signed out",
+        });
+      }
 
       if (currentUser?.role === "admin") {
         logAdminAuth({
@@ -1173,6 +1075,40 @@ export function AuthProvider({ children }) {
     }
   }
 
+  async function auditedCustomerLogin(...args) {
+    const result = await loginCustomer(...args);
+    const account = accounts.find(
+      (item) =>
+        item.email?.trim().toLowerCase() ===
+        String(args[0] || "")
+          .trim()
+          .toLowerCase(),
+    );
+    logActivity({
+      actor: result.success
+        ? {
+            name: account?.name,
+            accountNumber: account?.accountNumber,
+            role: account?.type,
+          }
+        : { role: "customer" },
+      target: account
+        ? {
+            type: "customer",
+            name: account.name,
+            accountNumber: account.accountNumber,
+          }
+        : null,
+      action: "customer-login",
+      category: "authentication",
+      outcome: result.success ? "success" : "failed",
+      description: result.success
+        ? "Customer signed in"
+        : "Customer sign-in unsuccessful",
+    });
+    return result;
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -1182,7 +1118,7 @@ export function AuthProvider({ children }) {
         isLoggingOut,
         isChecker,
         loginAdmin,
-        loginCustomer,
+        loginCustomer: auditedCustomerLogin,
         getRememberedIdentifier,
         getProfile,
         updateProfile,

@@ -8,6 +8,9 @@ import { delay } from "../utils/delay";
 
 import Loader from "./Loader";
 import CurrencyInput from "./CurrencyInput";
+import "./AdminBalanceModal.css";
+
+const MAX_REASON_LENGTH = 500;
 
 function AdminBalanceModal({
   account,
@@ -19,6 +22,7 @@ function AdminBalanceModal({
   const { user } = useAuth();
 
   const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -31,6 +35,13 @@ function AdminBalanceModal({
     amount !== "" &&
     Number.isFinite(Number(amount)) &&
     Number(amount) > 0;
+
+  const isValidReason =
+    reason.trim().length > 0 &&
+    reason.trim().length <= MAX_REASON_LENGTH;
+
+  const canSubmit =
+    isValidAmount && isValidReason && !isProcessing;
 
   // OPEN MODAL
 
@@ -57,6 +68,11 @@ function AdminBalanceModal({
 
     if (transactionLock.current || !isValidAmount) return;
 
+    if (!isValidReason) {
+      setError("Please provide a reason for this balance adjustment.");
+      return;
+    }
+
     transactionLock.current = true;
     setIsProcessing(true);
     setError("");
@@ -70,6 +86,7 @@ function AdminBalanceModal({
         operation,
         "admin",
         user,
+        reason.trim(),
       );
 
       if (!result.success) {
@@ -170,6 +187,59 @@ function AdminBalanceModal({
           />
         </div>
 
+        {/* BALANCE ADJUSTMENT REASON */}
+
+        <div className="form-group admin-adjustment-reason-group">
+          <label
+            htmlFor="adminAdjustmentReason"
+            className="form-label admin-adjustment-reason-label"
+          >
+            {isCredit ? "Reason for credit" : "Reason for debit"}
+
+            <span
+              className="admin-adjustment-required"
+              aria-hidden="true"
+            >
+              *
+            </span>
+          </label>
+
+          <textarea
+            id="adminAdjustmentReason"
+            className="form-input admin-adjustment-reason-input"
+            placeholder={
+              isCredit
+                ? "Explain why this account is being credited..."
+                : "Explain why this account is being debited..."
+            }
+            value={reason}
+            rows={3}
+            maxLength={MAX_REASON_LENGTH}
+            disabled={isProcessing}
+            aria-describedby="admin-adjustment-reason-help"
+            onChange={(event) => {
+              setReason(event.target.value);
+              setError("");
+            }}
+            required
+          />
+
+          <div className="admin-adjustment-reason-footer">
+            <p
+              id="admin-adjustment-reason-help"
+              className="admin-adjustment-reason-help"
+            >
+              A reason is required for auditing purposes.
+            </p>
+
+            <span className="admin-adjustment-character-count">
+              {reason.length}/{MAX_REASON_LENGTH}
+            </span>
+          </div>
+        </div>
+
+        {/* ERROR FEEDBACK */}
+
         {error && (
           <p
             className="form-feedback text-error"
@@ -178,6 +248,8 @@ function AdminBalanceModal({
             {error}
           </p>
         )}
+
+        {/* MODAL ACTIONS */}
 
         <div className="form-actions admin-modal-actions">
           <button
@@ -194,7 +266,7 @@ function AdminBalanceModal({
             className={`btn btn-${operation} admin-modal-confirm ${
               isProcessing ? "btn-loading" : ""
             }`}
-            disabled={!isValidAmount || isProcessing}
+            disabled={!canSubmit}
           >
             {isProcessing ? (
               <Loader

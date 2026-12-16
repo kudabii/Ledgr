@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useRef } from "react";
 import { useAccounts } from "./AccountsContext";
 import { useAuth } from "./AuthContext";
+import { useAudit } from "./AuditContext";
 
 const InvoicesContext = createContext();
 
@@ -47,6 +48,7 @@ function getInvoiceStatus(invoice) {
 export function InvoicesProvider({ children }) {
   const { getAccount } = useAccounts();
   const { user } = useAuth();
+  const { logActivity } = useAudit();
 
   const [invoices, setInvoices] = useState(loadInvoices);
   const invoicesRef = useRef(invoices);
@@ -126,7 +128,9 @@ export function InvoicesProvider({ children }) {
       };
     }
 
-    const customerName = invoiceData.customerName?.trim() || "";
+    const customerName =
+      invoiceData.customerName?.trim() || "";
+
     const customerEmail =
       invoiceData.customerEmail?.trim().toLowerCase() || "";
 
@@ -312,8 +316,9 @@ export function InvoicesProvider({ children }) {
           : null,
     };
 
-    const updatedInvoices = invoicesRef.current.map((item) =>
-      item.id === invoiceId ? updatedInvoice : item,
+    const updatedInvoices = invoicesRef.current.map(
+      (item) =>
+        item.id === invoiceId ? updatedInvoice : item,
     );
 
     updateInvoices(updatedInvoices);
@@ -325,12 +330,63 @@ export function InvoicesProvider({ children }) {
     };
   }
 
+  // AUDIT INVOICE OPERATIONS
+
+  function auditInvoiceOperation(operation, action) {
+    return (...args) => {
+      const result = operation(...args);
+
+      if (user?.role === "business") {
+        const invoice = result.invoice;
+
+        logActivity({
+          actor: user,
+          action,
+          category: "invoices",
+
+          outcome: result.success
+            ? "success"
+            : "failed",
+
+          description: result.success
+            ? "Invoice operation completed"
+            : "Invoice operation unsuccessful",
+
+          target: invoice
+            ? {
+                type: "invoice",
+                id: invoice.id,
+                name: invoice.invoiceNumber,
+              }
+            : null,
+
+          details: invoice
+            ? {
+                total: invoice.total,
+                status: invoice.status,
+              }
+            : {},
+        });
+      }
+
+      return result;
+    };
+  }
+
   return (
     <InvoicesContext.Provider
       value={{
         getInvoices,
-        createInvoice,
-        updateInvoiceStatus,
+
+        createInvoice: auditInvoiceOperation(
+          createInvoice,
+          "customer-invoice-create",
+        ),
+
+        updateInvoiceStatus: auditInvoiceOperation(
+          updateInvoiceStatus,
+          "customer-invoice-status-update",
+        ),
       }}
     >
       {children}

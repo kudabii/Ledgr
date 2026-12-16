@@ -1,0 +1,335 @@
+/* ========================================
+   ADMIN TRANSACTION TABLE — DETAILS
+======================================== */
+
+.admin-transactions-page .admin-transaction-table {
+  min-width: 920px;
+}
+
+.admin-transactions-page .admin-transaction-details-cell {
+  white-space: nowrap;
+}
+
+/* VIEW TRANSACTION BUTTON */
+
+.admin-transaction-view-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--glass-control, #eef3eb);
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.admin-transaction-view-button:hover {
+  background: var(--glass-pressed, #dcebd5);
+}
+
+.admin-transaction-view-button.admin-transaction-view-active {
+  background: var(--color-accent);
+  color: var(--color-primary);
+}
+
+.admin-transaction-view-icon {
+  flex-shrink: 0;
+}
+
+.admin-transaction-row-selected > td {
+  background: #f1f6ed;
+}
+
+/* ========================================
+   TRANSACTION DETAILS SECTION
+======================================== */
+
+.admin-transaction-details {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 18px;
+  padding: 24px;
+  box-sizing: border-box;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* DETAILS HEADER */
+
+.admin-transaction-details-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-transaction-details-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.admin-transaction-details-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.admin-transaction-details-description {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* CLOSE DETAILS BUTTON */
+
+.admin-transaction-details-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--glass-control, #eef3eb);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.admin-transaction-details-close:hover {
+  background: var(--glass-pressed, #dcebd5);
+}
+
+/* ========================================
+   TRANSACTION INFORMATION GRID
+======================================== */
+
+.admin-transaction-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-transaction-detail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  background: var(--glass-field, #f3f4f3);
+}
+
+.admin-transaction-detail-item dt {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.admin-transaction-detail-item dd {
+  max-width: 100%;
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-transaction-detail-item
+  .admin-transaction-full-reference {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.admin-transaction-detail-item
+  .admin-transaction-direction-credit {
+  color: var(--color-success);
+}
+
+.admin-transaction-detail-item
+  .admin-transaction-direction-debit {
+  color: var(--color-error);
+}
+
+/* ========================================
+   ADJUSTMENT REASON AND NARRATION
+======================================== */
+
+.admin-transaction-reason-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: #e5efdf;
+}
+
+.admin-transaction-reason-title {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.admin-transaction-reason-text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-transaction-reason-unavailable {
+  color: var(--color-muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+.admin-transaction-view-button:focus-visible,
+.admin-transaction-details-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.3);
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 1200px) {
+  .admin-transaction-details {
+    padding: 20px;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .admin-transaction-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-transaction-details {
+    margin-top: 14px;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .admin-transaction-details-title {
+    font-size: 17px;
+  }
+
+  .admin-transaction-details-description {
+    font-size: 12px;
+  }
+
+  .admin-transaction-details-grid {
+    gap: 10px;
+  }
+
+  .admin-transaction-detail-item {
+    min-height: 72px;
+    padding: 12px;
+  }
+
+  .admin-transaction-view-button {
+    min-height: 44px;
+  }
+
+  .admin-transaction-details-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .admin-transaction-reason-section {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-transaction-details {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .admin-transaction-details-header {
+    gap: 10px;
+  }
+
+  .admin-transaction-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .admin-transaction-detail-item {
+    min-height: 66px;
+    padding: 12px;
+    gap: 5px;
+  }
+
+  .admin-transaction-detail-item dt {
+    font-size: 11px;
+  }
+
+  .admin-transaction-detail-item dd {
+    font-size: 13px;
+  }
+
+  .admin-transaction-reason-section {
+    padding: 12px;
+  }
+
+  .admin-transaction-reason-title {
+    font-size: 13px;
+  }
+
+  .admin-transaction-reason-text {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-transaction-view-button,
+  .admin-transaction-details-close {
+    transition: none;
+  }
+}

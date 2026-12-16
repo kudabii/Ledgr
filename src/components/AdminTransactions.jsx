@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Search,
   ChevronLeft,
   ChevronRight,
   ReceiptText,
+  Eye,
+  X,
 } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
@@ -26,6 +29,8 @@ import Dropdown from "./Dropdown";
 import DateRangeFilter from "./DateRangeFilter";
 import Loader from "./Loader";
 
+import "./AdminTransactions.css";
+
 const TRANSACTIONS_PER_PAGE = 10;
 
 const TRANSACTION_TYPE_OPTIONS = [
@@ -45,10 +50,192 @@ const VALID_PERIODS = [
   "custom",
 ];
 
+// CHECK IF TRANSACTION IS AN ADMIN ADJUSTMENT
+
+function isAdminAdjustment(transaction) {
+  return (
+    transaction.transactionType === "admin-credit" ||
+    transaction.transactionType === "admin-debit"
+  );
+}
+
+// TRANSACTION DETAILS
+
+function AdminTransactionDetails({ transaction, onClose }) {
+  const isAdjustment = isAdminAdjustment(transaction);
+
+  const reason = transaction.reason || transaction.narration;
+
+  const performedBy = transaction.performedBy;
+
+  return (
+    <section
+      className="admin-transaction-details"
+      aria-labelledby="admin-transaction-details-title"
+    >
+      <div className="admin-transaction-details-header">
+        <div className="admin-transaction-details-heading">
+          <h2
+            id="admin-transaction-details-title"
+            className="admin-transaction-details-title"
+          >
+            Transaction Details
+          </h2>
+
+          <p className="admin-transaction-details-description">
+            Review the information associated with this transaction.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="admin-transaction-details-close"
+          aria-label="Close transaction details"
+          onClick={onClose}
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+
+      <dl className="admin-transaction-details-grid">
+        <div className="admin-transaction-detail-item">
+          <dt>Transaction reference</dt>
+          <dd className="admin-transaction-full-reference">
+            {transaction.id}
+          </dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Customer</dt>
+          <dd>{transaction.customerName || "Not available"}</dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Account number</dt>
+          <dd>
+            {transaction.customerAccountNumber || "Not available"}
+          </dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Transaction type</dt>
+          <dd>
+            {transactionLabels[transaction.transactionType] ||
+              transaction.transactionType}
+          </dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Direction</dt>
+
+          <dd
+            className={`admin-transaction-direction admin-transaction-direction-${transaction.type}`}
+          >
+            {transaction.type === "credit" ? "Credit" : "Debit"}
+          </dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Amount</dt>
+          <dd>{formatCurrency(transaction.amount)}</dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Transaction fee</dt>
+          <dd>{formatCurrency(transaction.fee || 0)}</dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Total</dt>
+          <dd>
+            {formatCurrency(
+              transaction.total ??
+                (transaction.type === "credit"
+                  ? transaction.amount - (transaction.fee || 0)
+                  : transaction.amount + (transaction.fee || 0)),
+            )}
+          </dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Date</dt>
+          <dd>{formatDate(transaction.date)}</dd>
+        </div>
+
+        <div className="admin-transaction-detail-item">
+          <dt>Status</dt>
+
+          <dd>
+            <span className="admin-transaction-status">
+              Successful
+            </span>
+          </dd>
+        </div>
+
+        {isAdjustment && (
+          <>
+            <div className="admin-transaction-detail-item">
+              <dt>Performed by</dt>
+              <dd>
+                {performedBy?.name || "Not recorded"}
+              </dd>
+            </div>
+
+            <div className="admin-transaction-detail-item">
+              <dt>Administrator role</dt>
+              <dd>
+                {performedBy?.role === "checker"
+                  ? "Senior Administrator"
+                  : performedBy?.role === "maker"
+                    ? "Administrator"
+                    : "Not recorded"}
+              </dd>
+            </div>
+          </>
+        )}
+      </dl>
+
+      {isAdjustment ? (
+        <div className="admin-transaction-reason-section">
+          <h3 className="admin-transaction-reason-title">
+            {transaction.type === "credit"
+              ? "Reason for credit"
+              : "Reason for debit"}
+          </h3>
+
+          <p
+            className={`admin-transaction-reason-text ${
+              !reason ? "admin-transaction-reason-unavailable" : ""
+            }`}
+          >
+            {reason ||
+              "No reason was recorded for this transaction."}
+          </p>
+        </div>
+      ) : (
+        transaction.narration && (
+          <div className="admin-transaction-reason-section">
+            <h3 className="admin-transaction-reason-title">
+              Transaction narration
+            </h3>
+
+            <p className="admin-transaction-reason-text">
+              {transaction.narration}
+            </p>
+          </div>
+        )
+      )}
+    </section>
+  );
+}
+
 function AdminTransactions() {
   const { accounts } = useAccounts();
 
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const [selectedTransactionId, setSelectedTransactionId] =
+    useState(null);
 
   // URL FILTERS
 
@@ -81,6 +268,8 @@ function AdminTransactions() {
   // UPDATE URL FILTERS
 
   function updateFilters(updates, replace = false) {
+    setSelectedTransactionId(null);
+
     setSearchParams(
       (previous) => {
         const params = new URLSearchParams(previous);
@@ -153,6 +342,9 @@ function AdminTransactions() {
         transactionLabels[transaction.transactionType],
         transaction.type,
         transaction.amount,
+        transaction.reason,
+        transaction.narration,
+        transaction.performedBy?.name,
       ];
 
       const matchesSearch = searchableFields.some((field) =>
@@ -185,6 +377,18 @@ function AdminTransactions() {
     startIndex,
     startIndex + TRANSACTIONS_PER_PAGE,
   );
+
+  // SELECTED TRANSACTION
+
+  const selectedTransaction = paginatedTransactions.find(
+    (transaction) => transaction.id === selectedTransactionId,
+  );
+
+  function handleViewTransaction(transactionId) {
+    setSelectedTransactionId((previous) =>
+      previous === transactionId ? null : transactionId,
+    );
+  }
 
   const hasFilters =
     search !== "" ||
@@ -276,7 +480,7 @@ function AdminTransactions() {
             <input
               type="search"
               className="form-input admin-transaction-search"
-              placeholder="Search customer or reference"
+              placeholder="Search customer, reference or reason"
               aria-label="Search transactions"
               value={search}
               onChange={(event) => {
@@ -364,6 +568,7 @@ function AdminTransactions() {
                       <th className="table-heading">Fee</th>
                       <th className="table-heading">Date</th>
                       <th className="table-heading">Status</th>
+                      <th className="table-heading">Details</th>
                     </tr>
                   </thead>
 
@@ -371,7 +576,7 @@ function AdminTransactions() {
                     {paginatedTransactions.length === 0 ? (
                       <tr className="table-row">
                         <td
-                          colSpan={7}
+                          colSpan={8}
                           className="admin-transaction-empty-state"
                         >
                           {isIncompleteRange
@@ -383,7 +588,11 @@ function AdminTransactions() {
                       paginatedTransactions.map((transaction) => (
                         <tr
                           key={transaction.id}
-                          className="table-row admin-transaction-row"
+                          className={`table-row admin-transaction-row ${
+                            selectedTransactionId === transaction.id
+                              ? "admin-transaction-row-selected"
+                              : ""
+                          }`}
                         >
                           <td
                             className="table-cell admin-transaction-reference"
@@ -428,6 +637,36 @@ function AdminTransactions() {
                             <span className="admin-transaction-status">
                               Successful
                             </span>
+                          </td>
+
+                          <td className="table-cell admin-transaction-details-cell">
+                            <button
+                              type="button"
+                              className={`admin-transaction-view-button ${
+                                selectedTransactionId === transaction.id
+                                  ? "admin-transaction-view-active"
+                                  : ""
+                              }`}
+                              aria-label={`View transaction ${transaction.id
+                                .slice(0, 8)
+                                .toUpperCase()}`}
+                              aria-expanded={
+                                selectedTransactionId === transaction.id
+                              }
+                              onClick={() =>
+                                handleViewTransaction(transaction.id)
+                              }
+                            >
+                              <Eye
+                                size={15}
+                                className="admin-transaction-view-icon"
+                                aria-hidden="true"
+                              />
+
+                              <span className="admin-transaction-view-label">
+                                View
+                              </span>
+                            </button>
                           </td>
                         </tr>
                       ))
@@ -490,6 +729,15 @@ function AdminTransactions() {
           )}
         </div>
       </section>
+
+      {/* SELECTED TRANSACTION DETAILS */}
+
+      {selectedTransaction && !isSearching && (
+        <AdminTransactionDetails
+          transaction={selectedTransaction}
+          onClose={() => setSelectedTransactionId(null)}
+        />
+      )}
     </main>
   );
 }

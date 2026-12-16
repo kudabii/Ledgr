@@ -27,6 +27,7 @@ export function saveAuditLogs(logs) {
 
 export function createAuditLog({
   admin,
+  actor = null,
   action,
   category,
   target = null,
@@ -36,6 +37,14 @@ export function createAuditLog({
 }) {
   return {
     id: crypto.randomUUID(),
+
+    actor: actor ? {
+      type: "customer",
+      id: actor.id || actor.accountNumber || null,
+      name: actor.name || "Unverified customer",
+      role: actor.role || actor.type || "customer",
+      accountNumber: actor.accountNumber || null,
+    } : null,
 
     admin: {
       id: admin?.id || null,

@@ -74,7 +74,9 @@
   cursor: not-allowed;
 }
 
-/* ACCESS INFORMATION */
+/* ========================================
+   ACCESS INFORMATION
+======================================== */
 
 .audit-access-notice {
   display: flex;
@@ -201,6 +203,7 @@
   box-sizing: border-box;
   border-radius: 18px;
   background: var(--color-surface);
+  overflow: visible;
 }
 
 .audit-records-header {
@@ -236,19 +239,22 @@
    SEARCH AND FILTER TOOLBAR
 ======================================== */
 
-.audit-toolbar {
+.admin-audit-page .audit-toolbar {
+  position: relative;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
   min-width: 0;
+  overflow: visible;
 }
 
 /* SEARCH */
 
-.audit-search-wrapper {
+.admin-audit-page .audit-search-wrapper {
   position: relative;
-  flex: 1 1 240px;
+  flex: 1;
   width: 100%;
   max-width: 360px;
   min-width: 0;
@@ -264,18 +270,14 @@
   pointer-events: none;
 }
 
-/* SHARED FILTER INPUTS */
-
-.admin-audit-page .audit-search-input,
-.admin-audit-page .audit-filter-select,
-.admin-audit-page .audit-date-input {
+.dashboard-layout .admin-audit-page .audit-search-input {
   display: block;
   width: 100%;
   min-width: 0;
-  max-width: 100%;
   min-height: 42px;
+  height: 42px;
   margin: 0;
-  padding: 10px 13px;
+  padding: 10px 13px 10px 40px;
   box-sizing: border-box;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
@@ -290,152 +292,160 @@
     box-shadow 180ms ease;
 }
 
-.admin-audit-page .audit-search-input {
-  padding-left: 40px;
-}
-
 .audit-search-input::placeholder {
   color: var(--color-muted);
 }
 
-/* INPUT INTERACTION STATES */
-
-.admin-audit-page .audit-search-input:hover,
-.admin-audit-page .audit-filter-select:hover,
-.admin-audit-page .audit-date-input:hover {
-  background-color: var(--glass-field-hover, #eaf0e7);
-}
-
-.admin-audit-page .audit-search-input:focus,
-.admin-audit-page .audit-filter-select:focus,
-.admin-audit-page .audit-date-input:focus {
+.dashboard-layout
+  .admin-audit-page
+  .audit-search-input:hover,
+.dashboard-layout
+  .admin-audit-page
+  .audit-search-input:focus {
   outline: none;
   border-color: transparent;
   background-color: var(--glass-field-hover, #eaf0e7);
   box-shadow: none;
 }
 
-.admin-audit-page .audit-search-input:focus-visible,
-.admin-audit-page .audit-filter-select:focus-visible,
-.admin-audit-page .audit-date-input:focus-visible {
+.dashboard-layout
+  .admin-audit-page
+  .audit-search-input:focus-visible {
   outline: none;
   border-color: transparent;
   box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.25);
 }
 
-/* FILTER TOGGLE BUTTON */
+/* ========================================
+   CUSTOM DROPDOWNS
+======================================== */
 
-.audit-filter-toggle {
-  display: inline-flex;
+.admin-audit-page .audit-toolbar-filters {
+  display: flex;
   align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
+  overflow: visible;
+}
+
+.dashboard-layout .admin-audit-page .audit-activity-select,
+.dashboard-layout .admin-audit-page .audit-sort-select {
+  position: relative;
+  width: 180px;
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+/* DROPDOWN TRIGGER */
+
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
   min-height: 42px;
-  padding: 10px 14px;
-  border: none;
+  height: 42px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: var(--glass-control, #eef3eb);
   color: var(--color-primary);
   font-family: inherit;
   font-size: 13px;
-  font-weight: 650;
-  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.5;
+  box-shadow: none;
   cursor: pointer;
-  transition: background-color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
-.audit-filter-toggle:hover {
-  background-color: var(--glass-pressed, #dcebd5);
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-trigger:hover,
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-open
+  .dropdown-trigger {
+  background: var(--glass-pressed, #dcebd5);
+  border-color: transparent;
 }
 
-.audit-filter-toggle-active {
-  background-color: var(--color-accent);
+.admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-value {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.audit-filter-toggle-active:hover {
-  background-color: #a8df6e;
-}
+/* ROTATING CHEVRON */
 
-/* FILTER CHEVRON */
-
-.audit-filter-chevron {
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-chevron {
+  position: static;
+  display: block;
   flex-shrink: 0;
-  margin-left: 2px;
-  transition: transform 180ms ease;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  color: var(--color-primary);
+  transform: rotate(0deg);
+  transform-origin: center;
+  transition: transform 200ms ease;
 }
 
-.audit-chevron-open {
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-open
+  .dropdown-chevron {
   transform: rotate(180deg);
 }
 
-/* ACTIVE FILTER COUNTER */
+/* DROPDOWN MENU */
 
-.audit-active-filter-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  box-sizing: border-box;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* CLEAR FILTERS */
-
-.audit-clear-filters {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 8px 10px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 180ms ease,
-    background-color 180ms ease;
-}
-
-.audit-clear-filters:hover {
-  background-color: var(--glass-field, #f3f4f3);
-  color: var(--color-primary);
-}
-
-/* ========================================
-   COLLAPSIBLE FILTER PANEL
-======================================== */
-
-.audit-filter-panel {
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 40;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-  padding: 16px;
+  gap: 3px;
+  width: 100%;
+  min-width: 100%;
+  max-height: 240px;
+  padding: 5px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border: 1px solid var(--color-border, #eeeeee);
   border-radius: var(--radius-md);
-  background: #f7f9f6;
-  animation: audit-panel-enter 160ms ease-out;
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  animation: audit-dropdown-enter 150ms ease-out;
 }
 
-/* KEEP THE PANEL HIDDEN WHEN COLLAPSED */
-
-.audit-filter-panel[hidden] {
-  display: none;
-}
-
-@keyframes audit-panel-enter {
+@keyframes audit-dropdown-enter {
   from {
     opacity: 0;
     transform: translateY(-4px);
@@ -447,106 +457,94 @@
   }
 }
 
-/* CATEGORY, OUTCOME AND ADMINISTRATOR */
+/* DROPDOWN OPTIONS */
 
-.audit-filters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: 12px;
-  min-width: 0;
-}
-
-.audit-maker-view .audit-filters {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.audit-filter-field,
-.audit-date-field {
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-option {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.audit-date-label {
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--color-muted);
-}
-
-/* NATIVE SELECT DROPDOWNS */
-
-.admin-audit-page select.audit-filter-select {
-  appearance: auto;
-  -webkit-appearance: auto;
-  -moz-appearance: auto;
-  padding-right: 12px;
-  background-image: none;
-  cursor: pointer;
-  text-overflow: ellipsis;
-}
-
-.audit-filter-select option {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-/* DATE FILTERS */
-
-.audit-date-filters {
-  display: grid;
-  grid-template-columns:
-    minmax(0, 1fr)
-    minmax(0, 1fr)
-    auto;
-  align-items: end;
-  gap: 12px;
-  min-width: 0;
-}
-
-.admin-audit-page .audit-date-input {
-  cursor: pointer;
-}
-
-.audit-date-input::-webkit-calendar-picker-indicator {
-  opacity: 0.65;
-  cursor: pointer;
-}
-
-/* DONE BUTTON */
-
-.audit-filter-done {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 10px 22px;
-  border: none;
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color 180ms ease;
-}
-
-.audit-filter-done:hover {
-  background-color: #205c2a;
-}
-
-/* FILTER VALIDATION */
-
-.audit-filter-error {
-  margin: 0;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
   padding: 10px 12px;
+  box-sizing: border-box;
+  border: none;
   border-radius: var(--radius-sm);
-  background: #fcebed;
-  color: var(--color-error);
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
   font-size: 12px;
+  font-weight: 550;
   line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-option:hover {
+  background: var(--glass-field-hover, #eaf0e7);
+}
+
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-option-selected,
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-option-selected:hover {
+  background: var(--glass-pressed, #dcebd5);
+  color: var(--color-primary);
+  font-weight: 650;
+}
+
+.admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-check-icon {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--color-primary);
+}
+
+/* DROPDOWN KEYBOARD FOCUS */
+
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-trigger:focus,
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-option:focus {
+  outline: none;
+  border-color: transparent;
+}
+
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-trigger:focus-visible,
+.dashboard-layout
+  .admin-audit-page
+  .audit-toolbar-filters
+  .dropdown-option:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.25);
 }
 
 /* ========================================
@@ -709,7 +707,7 @@
 }
 
 .audit-view-button:hover {
-  background-color: var(--glass-pressed, #dcebd5);
+  background: var(--glass-pressed, #dcebd5);
 }
 
 .audit-view-button[aria-expanded="true"] {
@@ -761,7 +759,7 @@
 }
 
 .audit-pagination-button:hover:not(:disabled) {
-  background-color: var(--glass-pressed, #dcebd5);
+  background: var(--glass-pressed, #dcebd5);
 }
 
 .audit-pagination-button:disabled {
@@ -837,7 +835,7 @@
 }
 
 .audit-empty-reset:hover {
-  background-color: var(--glass-pressed, #dcebd5);
+  background: var(--glass-pressed, #dcebd5);
 }
 
 /* ========================================
@@ -855,7 +853,19 @@
   box-sizing: border-box;
   border-radius: 18px;
   background: var(--color-surface);
-  animation: audit-panel-enter 180ms ease-out;
+  animation: audit-details-enter 180ms ease-out;
+}
+
+@keyframes audit-details-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .audit-details-header {
@@ -901,7 +911,7 @@
 }
 
 .audit-details-close:hover {
-  background-color: var(--glass-field-hover, #eaf0e7);
+  background: var(--glass-field-hover, #eaf0e7);
   color: var(--color-primary);
 }
 
@@ -971,7 +981,9 @@
   font-weight: 750;
 }
 
-/* PAGE FOOTER */
+/* ========================================
+   PAGE FOOTER
+======================================== */
 
 .audit-page-footer {
   display: flex;
@@ -1031,6 +1043,11 @@
   .audit-details-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .dashboard-layout .admin-audit-page .audit-activity-select,
+  .dashboard-layout .admin-audit-page .audit-sort-select {
+    width: 170px;
+  }
 }
 
 /* MOBILE AND SMALL TABLETS */
@@ -1075,48 +1092,54 @@
     gap: 14px;
   }
 
-  .audit-search-wrapper {
-    max-width: none;
-    flex: 1 1 160px;
+  .admin-audit-page .audit-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
   }
 
-  .admin-audit-page .audit-search-input,
-  .admin-audit-page .audit-filter-select,
-  .admin-audit-page .audit-date-input {
+  .admin-audit-page .audit-search-wrapper {
+    width: 100%;
+    max-width: none;
+    flex: none;
+  }
+
+  .admin-audit-page .audit-toolbar-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 10px;
+  }
+
+  .dashboard-layout .admin-audit-page .audit-search-input {
     min-height: 44px;
+    height: 44px;
     font-size: 16px;
   }
 
-  .audit-filter-toggle,
-  .audit-filter-done,
-  .audit-clear-filters,
-  .audit-view-button {
+  .dashboard-layout .admin-audit-page .audit-activity-select,
+  .dashboard-layout .admin-audit-page .audit-sort-select {
+    width: 100%;
+  }
+
+  .dashboard-layout
+    .admin-audit-page
+    .audit-toolbar-filters
+    .dropdown-trigger {
+    height: 44px;
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+
+  .dashboard-layout
+    .admin-audit-page
+    .audit-toolbar-filters
+    .dropdown-option {
     min-height: 44px;
   }
 
-  .audit-filter-panel {
-    padding: 12px;
-    gap: 12px;
-  }
-
-  .audit-filters,
-  .audit-maker-view .audit-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .audit-checker-view .audit-filter-field:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .audit-date-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .audit-filter-done {
-    grid-column: 1 / -1;
-    justify-self: end;
+  .audit-view-button {
+    min-height: 44px;
   }
 }
 
@@ -1214,18 +1237,15 @@
 
   /* COMPACT MOBILE TOOLBAR */
 
-  .audit-toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+  .admin-audit-page .audit-toolbar {
     gap: 8px;
   }
 
-  .audit-search-wrapper {
-    width: 100%;
-    max-width: none;
+  .admin-audit-page .audit-toolbar-filters {
+    gap: 8px;
   }
 
-  .admin-audit-page .audit-search-input {
+  .dashboard-layout .admin-audit-page .audit-search-input {
     padding-left: 36px;
   }
 
@@ -1235,49 +1255,13 @@
     height: 16px;
   }
 
-  .audit-filter-toggle {
-    padding: 10px;
-    gap: 6px;
+  .dashboard-layout
+    .admin-audit-page
+    .audit-toolbar-filters
+    .dropdown-trigger {
+    padding-inline: 12px;
+    gap: 8px;
     font-size: 12px;
-  }
-
-  .audit-filter-toggle > svg:first-child {
-    width: 15px;
-    height: 15px;
-  }
-
-  .audit-filter-chevron {
-    display: none;
-  }
-
-  .audit-clear-filters {
-    grid-column: 1 / -1;
-    justify-self: end;
-    min-height: 36px;
-    padding: 6px 8px;
-  }
-
-  /* EXPANDED MOBILE FILTERS */
-
-  .audit-filter-panel {
-    padding: 12px;
-    gap: 12px;
-  }
-
-  .audit-filters,
-  .audit-maker-view .audit-filters {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .audit-date-filters {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .audit-filter-done {
-    width: 100%;
-    justify-self: stretch;
   }
 
   /* PAGINATION */
@@ -1352,12 +1336,8 @@
     flex-wrap: wrap;
   }
 
-  .audit-toolbar {
+  .admin-audit-page .audit-toolbar-filters {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .audit-filter-toggle {
-    justify-self: start;
   }
 }
 

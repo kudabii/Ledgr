@@ -17,8 +17,7 @@ export function formatCurrency(amount) {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
-    .replace(/₦\s*/g, "₦\u202F");
-}
+    .replace(/₦\s*/g, "₦\u202F");}
 
 // FORMAT TRANSACTION DATE
 

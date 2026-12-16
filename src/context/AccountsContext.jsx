@@ -4,6 +4,7 @@ import { calculateTransactionFee } from "../utils/transactionFees";
 import { validateTransactionLimit } from "../utils/TransactionLimits";
 import { validateBulkPayments } from "../utils/bulkPayments";
 import { useNotifications } from "./NotificationsContext";
+import { useAudit } from "./AuditContext";
 
 import {
   isValidTransactionPin,
@@ -27,6 +28,7 @@ export function AccountsProvider({ children }) {
   const accountsRef = useRef(accounts);
 
   const { addNotification } = useNotifications();
+  const { logActivity } = useAudit();
 
   // UPDATE ACCOUNTS
 
@@ -549,7 +551,13 @@ export function AccountsProvider({ children }) {
 
   // APPLY BALANCE UPDATE
 
-  function applyBalanceUpdate(accountNumber, amount, type, source) {
+  function applyBalanceUpdate(
+    accountNumber,
+    amount,
+    type,
+    source,
+    admin = null,
+  ) {
     const value = Number(amount);
 
     if (!accountNumber) {
@@ -651,6 +659,38 @@ export function AccountsProvider({ children }) {
 
     updateAccounts(updatedAccounts);
 
+    // RECORD SUCCESSFUL ADMIN BALANCE ADJUSTMENT
+
+    if (source === "admin") {
+      const updatedAccount = getAccount(accountNumber);
+
+      logActivity({
+        admin,
+        action: transactionType,
+        category: "balance-adjustment",
+        outcome: "success",
+        description: `Administrator ${
+          type === "credit" ? "credited" : "debited"
+        } ${account.name}'s account with ${formatNotificationAmount(value)}`,
+        target: {
+          type: "customer",
+          id: accountNumber,
+          name: account.name,
+          accountNumber,
+        },
+        details: {
+          transactionId: transaction.id,
+          transactionType,
+          amount: value,
+          fee,
+          total,
+          currency: "NGN",
+          previousBalance: account.balance,
+          newBalance: updatedAccount.balance,
+        },
+      });
+    }
+
     // GENERATE BALANCE NOTIFICATIONS
 
     const formattedAmount = formatNotificationAmount(value);
@@ -700,15 +740,85 @@ export function AccountsProvider({ children }) {
 
   // ADMIN BALANCE UPDATE
 
-  function updateBalance(accountNumber, amount, type, source = "admin") {
-    if (source !== "admin") {
+  function updateBalance(
+    accountNumber,
+    amount,
+    type,
+    source = "admin",
+    admin = null,
+  ) {
+    const account = getAccount(accountNumber);
+
+    const value = Number(amount);
+
+    const action =
+      type === "credit" || type === "debit"
+        ? `admin-${type}`
+        : "admin-balance-adjustment";
+
+    const isValidAdmin =
+      admin?.role === "admin" &&
+      Boolean(admin.id) &&
+      ["maker", "checker"].includes(admin.adminRole);
+
+    const target = {
+      type: "customer",
+      id: accountNumber || null,
+      name: account?.name || "Unknown customer",
+      accountNumber: accountNumber || null,
+    };
+
+    // RECORD FAILED BALANCE ADJUSTMENT
+
+    function recordFailure(message) {
+      logActivity({
+        admin: isValidAdmin ? admin : null,
+        action,
+        category: "balance-adjustment",
+        outcome: "failed",
+        description: message,
+        target,
+        details: {
+          amount: Number.isFinite(value) ? value : null,
+          currency: "NGN",
+          previousBalance: account?.balance ?? null,
+          newBalance: getAccount(accountNumber)?.balance ?? null,
+        },
+      });
+
       return {
         success: false,
-        message: "Customer transactions require PIN authorisation",
+        message,
       };
     }
 
-    return applyBalanceUpdate(accountNumber, amount, type, "admin");
+    if (source !== "admin") {
+      return recordFailure(
+        "Customer transactions require PIN authorisation",
+      );
+    }
+
+    // REQUIRE ADMINISTRATOR IDENTITY
+
+    if (!isValidAdmin) {
+      return recordFailure(
+        "Only authorised administrators can adjust account balances",
+      );
+    }
+
+    const result = applyBalanceUpdate(
+      accountNumber,
+      amount,
+      type,
+      "admin",
+      admin,
+    );
+
+    if (!result.success) {
+      return recordFailure(result.message);
+    }
+
+    return result;
   }
 
   // DEPOSIT
@@ -1123,7 +1233,6 @@ export function AccountsProvider({ children }) {
     return account?.bulkPayments ?? [];
   }
 
-  // UPDATE ACCOUNT STATUS
   // UPDATE ACCOUNT STATUS — MAKER-CHECKER APPROVAL
 
   function updateAccountStatus(accountNumber, newStatus, approval = {}) {
@@ -1308,6 +1417,7 @@ export function AccountsProvider({ children }) {
       message: `${account.name}'s account is now ${newStatus}`,
     };
   }
+
   return (
     <AccountsContext.Provider
       value={{

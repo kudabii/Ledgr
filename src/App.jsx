@@ -35,6 +35,10 @@ const AdminApprovals = lazy(
   () => import("./components/AdminApprovals"),
 );
 
+const AdminAuditLogs = lazy(
+  () => import("./components/AdminAuditLogs"),
+);
+
 // LAZY-LOADED CUSTOMER PAGES
 
 const CustomerDashboard = lazy(
@@ -162,6 +166,24 @@ function App() {
               element={
                 user?.adminRole === "checker" ? (
                   <AdminApprovals />
+                ) : (
+                  <Navigate
+                    to="/admin/dashboard"
+                    replace
+                  />
+                )
+              }
+            />
+
+            {/* SHARED ADMIN AUDIT LOGS ROUTE */}
+
+            <Route
+              path="audit-logs"
+              element={
+                ["maker", "checker"].includes(
+                  user?.adminRole,
+                ) ? (
+                  <AdminAuditLogs />
                 ) : (
                   <Navigate
                     to="/admin/dashboard"

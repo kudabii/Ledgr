@@ -7,6 +7,7 @@ import {
 
 import { useAccounts } from "./AccountsContext";
 import { useNotifications } from "./NotificationsContext";
+import { useAudit } from "./AuditContext";
 import { delay } from "../utils/delay";
 
 import {
@@ -118,6 +119,7 @@ export function AuthProvider({ children }) {
   } = useAccounts();
 
   const { addNotification } = useNotifications();
+  const { logActivity } = useAudit();
 
   const [user, setUser] = useState(getSession);
 
@@ -146,6 +148,81 @@ export function AuthProvider({ children }) {
     user?.role === "admin"
       ? getAdminById(adminAccounts, user.id)
       : null;
+
+  // RECORD ADMIN AUTHENTICATION ACTIVITY
+
+  function logAdminAuth({
+    admin = null,
+    action,
+    outcome = "success",
+    description,
+    target = null,
+    details = {},
+  }) {
+    return logActivity({
+      admin,
+      action,
+      category: "authentication",
+      target,
+      outcome,
+      description,
+      details,
+    });
+  }
+
+  // RECORD FAILED AUTHENTICATED ADMIN ACTION
+
+  function adminActionFailure(action, message) {
+    if (user?.role === "admin") {
+      logAdminAuth({
+        admin: user,
+        action,
+        outcome: "failed",
+        description: message,
+        target: {
+          type: "admin",
+          id: user.id,
+          name: user.name,
+        },
+      });
+    }
+
+    return {
+      success: false,
+      message,
+    };
+  }
+
+  // RECORD ADMIN PASSWORD RECOVERY ACTIVITY
+
+  function logAdminRecovery(
+    request,
+    action,
+    outcome,
+    description,
+  ) {
+    if (request?.loginType !== "admin") return;
+
+    const account = getAdminById(
+      adminAccounts,
+      request.adminId,
+    );
+
+    logAdminAuth({
+      admin: null,
+      action,
+      outcome,
+      description,
+      target: {
+        type: "admin",
+        id: request.adminId,
+        name: account?.name || "Administrator",
+      },
+      details: {
+        source: "password-recovery",
+      },
+    });
+  }
 
   // SAVE INDIVIDUAL ADMINISTRATOR ACCOUNT
 
@@ -208,15 +285,37 @@ export function AuthProvider({ children }) {
     authLock.current = true;
     setIsAuthenticating(true);
 
+    let account = null;
+
     try {
       await delay(800);
 
-      const account = getAdminByUsername(
+      account = getAdminByUsername(
         adminAccounts,
         username,
       );
 
       if (!account || account.password !== password) {
+        logAdminAuth({
+          admin: null,
+          action: "admin-login",
+          outcome: "failed",
+          description: "Invalid administrator credentials",
+          target: account
+            ? {
+                type: "admin",
+                id: account.id,
+                name: account.name,
+              }
+            : null,
+          details: {
+            attemptedUsername:
+              typeof username === "string"
+                ? username.trim().slice(0, 100)
+                : "",
+          },
+        });
+
         return {
           success: false,
           message: "Wrong username or password",
@@ -233,8 +332,36 @@ export function AuthProvider({ children }) {
 
       createSession(admin, rememberMe);
 
+      logAdminAuth({
+        admin,
+        action: "admin-login",
+        description: "Administrator signed in successfully",
+        target: {
+          type: "admin",
+          id: admin.id,
+          name: admin.name,
+        },
+        details: {
+          rememberMe,
+        },
+      });
+
       return { success: true };
     } catch {
+      logAdminAuth({
+        admin: null,
+        action: "admin-login",
+        outcome: "failed",
+        description: "Administrator sign-in could not be completed",
+        target: account
+          ? {
+              type: "admin",
+              id: account.id,
+              name: account.name,
+            }
+          : null,
+      });
+
       return {
         success: false,
         message: "Unable to sign in. Please try again.",
@@ -380,24 +507,24 @@ export function AuthProvider({ children }) {
     const phone = profile.phone?.trim() || "";
 
     if (name.length < 2) {
-      return {
-        success: false,
-        message: "Enter a valid name",
-      };
+      return adminActionFailure(
+        "admin-profile-update",
+        "Enter a valid name",
+      );
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return {
-        success: false,
-        message: "Enter a valid email address",
-      };
+      return adminActionFailure(
+        "admin-profile-update",
+        "Enter a valid email address",
+      );
     }
 
     if (!/^\+?\d{10,15}$/.test(phone)) {
-      return {
-        success: false,
-        message: "Enter a valid phone number",
-      };
+      return adminActionFailure(
+        "admin-profile-update",
+        "Enter a valid phone number",
+      );
     }
 
     const updatedProfile = {
@@ -410,10 +537,10 @@ export function AuthProvider({ children }) {
 
     if (user.role === "admin") {
       if (!adminAccount) {
-        return {
-          success: false,
-          message: "Administrator account not found",
-        };
+        return adminActionFailure(
+          "admin-profile-update",
+          "Administrator account not found",
+        );
       }
 
       const emailExists = adminAccounts.some(
@@ -423,11 +550,19 @@ export function AuthProvider({ children }) {
       );
 
       if (emailExists) {
-        return {
-          success: false,
-          message: "This email address is already in use",
-        };
+        return adminActionFailure(
+          "admin-profile-update",
+          "This email address is already in use",
+        );
       }
+
+      const changedFields = Object.keys(
+        updatedProfile,
+      ).filter(
+        (field) =>
+          (adminAccount[field] || "") !==
+          updatedProfile[field],
+      );
 
       const updatedAdmin = {
         ...adminAccount,
@@ -439,6 +574,20 @@ export function AuthProvider({ children }) {
       updateSession(
         createAdminSession(updatedAdmin),
       );
+
+      logAdminAuth({
+        admin: user,
+        action: "admin-profile-update",
+        description: "Administrator profile updated",
+        target: {
+          type: "admin",
+          id: user.id,
+          name: user.name,
+        },
+        details: {
+          changedFields,
+        },
+      });
 
       addNotification({
         recipientId: "admin",
@@ -506,10 +655,10 @@ export function AuthProvider({ children }) {
     }
 
     if (!currentPassword) {
-      return {
-        success: false,
-        message: "Enter your current password",
-      };
+      return adminActionFailure(
+        "admin-password-change",
+        "Enter your current password",
+      );
     }
 
     if (
@@ -517,40 +666,50 @@ export function AuthProvider({ children }) {
       newPassword.length < 8 ||
       !newPassword.trim()
     ) {
-      return {
-        success: false,
-        message: "Password must contain at least 8 characters",
-      };
+      return adminActionFailure(
+        "admin-password-change",
+        "Password must contain at least 8 characters",
+      );
     }
 
     if (currentPassword === newPassword) {
-      return {
-        success: false,
-        message:
-          "New password must differ from your current password",
-      };
+      return adminActionFailure(
+        "admin-password-change",
+        "New password must differ from your current password",
+      );
     }
 
     // ADMIN PASSWORD
 
     if (user.role === "admin") {
       if (!adminAccount) {
-        return {
-          success: false,
-          message: "Administrator account not found",
-        };
+        return adminActionFailure(
+          "admin-password-change",
+          "Administrator account not found",
+        );
       }
 
       if (adminAccount.password !== currentPassword) {
-        return {
-          success: false,
-          message: "Current password is incorrect",
-        };
+        return adminActionFailure(
+          "admin-password-change",
+          "Current password is incorrect",
+        );
       }
 
       saveAdminAccount({
         ...adminAccount,
         password: newPassword,
+      });
+
+      logAdminAuth({
+        admin: user,
+        action: "admin-password-change",
+        description: "Administrator password changed successfully",
+        target: {
+          type: "admin",
+          id: user.id,
+          name: user.name,
+        },
       });
 
       addNotification({
@@ -633,6 +792,14 @@ export function AuthProvider({ children }) {
     }
 
     if (!account) {
+      if (loginType === "admin") {
+        logAdminAuth({
+          action: "admin-password-reset-request",
+          outcome: "failed",
+          description: "Administrator password recovery account not found",
+        });
+      }
+
       return {
         success: false,
         message:
@@ -641,6 +808,19 @@ export function AuthProvider({ children }) {
     }
 
     if (account.status === "suspended") {
+      if (loginType === "admin") {
+        logAdminAuth({
+          action: "admin-password-reset-request",
+          outcome: "failed",
+          description: "Password recovery denied for suspended account",
+          target: {
+            type: "admin",
+            id: account.id,
+            name: account.name,
+          },
+        });
+      }
+
       return {
         success: false,
         message:
@@ -667,6 +847,15 @@ export function AuthProvider({ children }) {
       attempts: 0,
       verified: false,
     };
+
+    if (loginType === "admin") {
+      logAdminRecovery(
+        passwordResetRef.current,
+        "admin-password-reset-request",
+        "success",
+        "Administrator password recovery requested",
+      );
+    }
 
     return {
       success: true,
@@ -695,6 +884,13 @@ export function AuthProvider({ children }) {
     }
 
     if (Date.now() >= request.expiresAt) {
+      logAdminRecovery(
+        request,
+        "admin-password-reset-expired",
+        "failed",
+        "Administrator password recovery request expired",
+      );
+
       passwordResetRef.current = null;
 
       return {
@@ -745,6 +941,15 @@ export function AuthProvider({ children }) {
       const remainingAttempts =
         MAX_RESET_ATTEMPTS - request.attempts;
 
+      logAdminRecovery(
+        request,
+        "admin-password-reset-verification",
+        "failed",
+        remainingAttempts <= 0
+          ? "Password recovery locked after too many incorrect attempts"
+          : "Incorrect password recovery verification code",
+      );
+
       if (remainingAttempts <= 0) {
         passwordResetRef.current = null;
 
@@ -766,6 +971,13 @@ export function AuthProvider({ children }) {
 
     request.verified = true;
     request.code = null;
+
+    logAdminRecovery(
+      request,
+      "admin-password-reset-verification",
+      "success",
+      "Administrator password recovery verification completed",
+    );
 
     return {
       success: true,
@@ -789,6 +1001,13 @@ export function AuthProvider({ children }) {
     const request = validation.request;
 
     if (!request.verified) {
+      logAdminRecovery(
+        request,
+        "admin-password-reset",
+        "failed",
+        "Password reset attempted before verification",
+      );
+
       return {
         success: false,
         message: "Verify your reset code first",
@@ -828,6 +1047,13 @@ export function AuthProvider({ children }) {
       account.password !== request.originalPassword ||
       account.status === "suspended"
     ) {
+      logAdminRecovery(
+        request,
+        "admin-password-reset",
+        "failed",
+        "Account information changed or recovery became unavailable",
+      );
+
       passwordResetRef.current = null;
 
       return {
@@ -853,6 +1079,13 @@ export function AuthProvider({ children }) {
         ...account,
         password: newPassword,
       });
+
+      logAdminRecovery(
+        request,
+        "admin-password-reset",
+        "success",
+        "Administrator password reset successfully",
+      );
 
       addNotification({
         recipientId: "admin",
@@ -890,6 +1123,15 @@ export function AuthProvider({ children }) {
   // CANCEL PASSWORD RESET
 
   function cancelPasswordReset() {
+    const request = passwordResetRef.current;
+
+    logAdminRecovery(
+      request,
+      "admin-password-reset-cancelled",
+      "cancelled",
+      "Administrator password recovery cancelled",
+    );
+
     passwordResetRef.current = null;
   }
 
@@ -901,6 +1143,8 @@ export function AuthProvider({ children }) {
     authLock.current = true;
     setIsLoggingOut(true);
 
+    const currentUser = user;
+
     try {
       await delay(500);
 
@@ -910,6 +1154,19 @@ export function AuthProvider({ children }) {
       passwordResetRef.current = null;
 
       setUser(null);
+
+      if (currentUser?.role === "admin") {
+        logAdminAuth({
+          admin: currentUser,
+          action: "admin-logout",
+          description: "Administrator signed out successfully",
+          target: {
+            type: "admin",
+            id: currentUser.id,
+            name: currentUser.name,
+          },
+        });
+      }
     } finally {
       authLock.current = false;
       setIsLoggingOut(false);

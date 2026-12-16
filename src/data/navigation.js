@@ -8,6 +8,7 @@ import {
   FileText,
   Settings,
   ShieldCheck,
+  ClipboardList,
 } from "lucide-react";
 
 // ADMIN NAVIGATION
@@ -43,6 +44,16 @@ const checkerNavigation = [
     label: "Approvals",
     path: "/admin/dashboard/approvals",
     icon: ShieldCheck,
+  },
+];
+
+// SHARED ADMIN AUDIT NAVIGATION
+
+const auditNavigation = [
+  {
+    label: "Audit Logs",
+    path: "/admin/dashboard/audit-logs",
+    icon: ClipboardList,
   },
 ];
 
@@ -106,8 +117,12 @@ export function getNavigation(role, adminRole) {
         ? [
             ...adminNavigation,
             ...checkerNavigation,
+            ...auditNavigation,
           ]
-        : adminNavigation;
+        : [
+            ...adminNavigation,
+            ...auditNavigation,
+          ];
 
     case "individual":
       return [

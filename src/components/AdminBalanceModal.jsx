@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { X, ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
+import { useAuth } from "../context/AuthContext";
 import { formatCurrency } from "../utils/transactionUtils";
 import { delay } from "../utils/delay";
 
@@ -15,6 +16,7 @@ function AdminBalanceModal({
   onSuccess,
 }) {
   const { updateBalance } = useAccounts();
+  const { user } = useAuth();
 
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
@@ -66,6 +68,8 @@ function AdminBalanceModal({
         account.accountNumber,
         amount,
         operation,
+        "admin",
+        user,
       );
 
       if (!result.success) {

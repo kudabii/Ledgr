@@ -7,6 +7,7 @@ import {
 
 import { useAuth } from "./AuthContext";
 import { useAccounts } from "./AccountsContext";
+import { useAudit } from "./AuditContext";
 
 import {
   loadApprovalRequests,
@@ -21,6 +22,8 @@ export function ApprovalsProvider({ children }) {
 
   const { getAccount, updateAccountStatus } = useAccounts();
 
+  const { logActivity } = useAudit();
+
   const [requests, setRequests] = useState(
     loadApprovalRequests,
   );
@@ -31,6 +34,81 @@ export function ApprovalsProvider({ children }) {
 
   const isChecker =
     isAdmin && user?.adminRole === "checker";
+
+  // RECORD APPROVAL ACTIVITY
+
+  function logApprovalActivity({
+    action,
+    outcome = "success",
+    description,
+    request = null,
+    accountNumber = null,
+    requestedStatus = null,
+    details = {},
+  }) {
+    const targetAccountNumber =
+      request?.accountNumber || accountNumber;
+
+    const account = targetAccountNumber
+      ? getAccount(targetAccountNumber)
+      : null;
+
+    return logActivity({
+      admin: isAdmin ? user : null,
+      action,
+      category: "account-status",
+      outcome,
+      description,
+
+      target: {
+        type: "customer",
+        id: targetAccountNumber || null,
+        name:
+          request?.accountName ||
+          account?.name ||
+          "Unknown customer",
+        accountNumber: targetAccountNumber || null,
+      },
+
+      details: {
+        approvalId: request?.id || null,
+
+        previousStatus:
+          request?.currentStatus ||
+          account?.status ||
+          null,
+
+        requestedStatus:
+          request?.requestedStatus ||
+          requestedStatus ||
+          null,
+
+        maker: request?.maker || null,
+
+        ...details,
+      },
+    });
+  }
+
+  // RECORD FAILED APPROVAL ACTIVITY
+
+  function approvalFailure(
+    action,
+    message,
+    context = {},
+  ) {
+    logApprovalActivity({
+      action,
+      outcome: "failed",
+      description: message,
+      ...context,
+    });
+
+    return {
+      success: false,
+      message,
+    };
+  }
 
   // UPDATE AND PERSIST REQUESTS
 
@@ -61,11 +139,17 @@ export function ApprovalsProvider({ children }) {
     requestedStatus,
     details = {},
   ) {
+    const auditContext = {
+      accountNumber,
+      requestedStatus,
+    };
+
     if (!isAdmin || !user.id) {
-      return {
-        success: false,
-        message: "Unauthorized administrator",
-      };
+      return approvalFailure(
+        "status-request-submitted",
+        "Unauthorized administrator",
+        auditContext,
+      );
     }
 
     const validStatuses = [
@@ -75,44 +159,48 @@ export function ApprovalsProvider({ children }) {
     ];
 
     if (!validStatuses.includes(requestedStatus)) {
-      return {
-        success: false,
-        message: "Invalid account status",
-      };
+      return approvalFailure(
+        "status-request-submitted",
+        "Invalid account status",
+        auditContext,
+      );
     }
 
     const account = getAccount(accountNumber);
 
     if (!account) {
-      return {
-        success: false,
-        message: "Account not found",
-      };
+      return approvalFailure(
+        "status-request-submitted",
+        "Account not found",
+        auditContext,
+      );
     }
 
     if (account.status === requestedStatus) {
-      return {
-        success: false,
-        message: `Account is already ${requestedStatus}`,
-      };
+      return approvalFailure(
+        "status-request-submitted",
+        `Account is already ${requestedStatus}`,
+        auditContext,
+      );
     }
 
     if (
       account.status !== "active" &&
       requestedStatus !== "active"
     ) {
-      return {
-        success: false,
-        message: "Restore the account to active first",
-      };
+      return approvalFailure(
+        "status-request-submitted",
+        "Restore the account to active first",
+        auditContext,
+      );
     }
 
     if (getPendingRequest(accountNumber)) {
-      return {
-        success: false,
-        message:
-          "This account already has a pending approval request.",
-      };
+      return approvalFailure(
+        "status-request-submitted",
+        "This account already has a pending approval request.",
+        auditContext,
+      );
     }
 
     const reason = String(details.reason ?? "").trim();
@@ -129,19 +217,19 @@ export function ApprovalsProvider({ children }) {
       requiresRestrictionDetails &&
       (!reason || !resolution)
     ) {
-      return {
-        success: false,
-        message:
-          "Provide a restriction reason and resolution instructions.",
-      };
+      return approvalFailure(
+        "status-request-submitted",
+        "Provide a restriction reason and resolution instructions.",
+        auditContext,
+      );
     }
 
     if (reason.length > 500 || resolution.length > 500) {
-      return {
-        success: false,
-        message:
-          "Reason and resolution cannot exceed 500 characters each.",
-      };
+      return approvalFailure(
+        "status-request-submitted",
+        "Reason and resolution cannot exceed 500 characters each.",
+        auditContext,
+      );
     }
 
     const request = createApprovalRequest({
@@ -156,6 +244,21 @@ export function ApprovalsProvider({ children }) {
       request,
       ...requestsRef.current,
     ]);
+
+    // RECORD SUCCESSFUL REQUEST SUBMISSION
+
+    logApprovalActivity({
+      action: "status-request-submitted",
+      description: `Administrator submitted a request to change ${account.name}'s account status from ${account.status} to ${requestedStatus}.`,
+      request,
+
+      details: {
+        approvalStatus: "pending",
+        reason,
+        resolution,
+        accountStatusChanged: false,
+      },
+    });
 
     return {
       success: true,
@@ -245,7 +348,20 @@ export function ApprovalsProvider({ children }) {
     const validation = validateReview(requestId);
 
     if (!validation.success) {
-      return validation;
+      const request = requestsRef.current.find(
+        (item) => item.id === requestId,
+      );
+
+      return approvalFailure(
+        "status-request-approved",
+        validation.message,
+        {
+          request,
+          details: {
+            approvalId: requestId,
+          },
+        },
+      );
     }
 
     const { request } = validation;
@@ -253,28 +369,34 @@ export function ApprovalsProvider({ children }) {
     const note = String(reviewNote ?? "").trim();
 
     if (note.length > 500) {
-      return {
-        success: false,
-        message:
-          "Review notes cannot exceed 500 characters.",
-      };
+      return approvalFailure(
+        "status-request-approved",
+        "Review notes cannot exceed 500 characters.",
+        { request },
+      );
     }
 
     const account = getAccount(request.accountNumber);
 
     if (!account) {
-      return {
-        success: false,
-        message: "Customer account no longer exists.",
-      };
+      return approvalFailure(
+        "status-request-approved",
+        "Customer account no longer exists.",
+        { request },
+      );
     }
 
     if (account.status !== request.currentStatus) {
-      return {
-        success: false,
-        message:
-          "The account status has changed since this request was submitted. Reject this request and submit a new one.",
-      };
+      return approvalFailure(
+        "status-request-approved",
+        "The account status has changed since this request was submitted. Reject this request and submit a new one.",
+        {
+          request,
+          details: {
+            actualAccountStatus: account.status,
+          },
+        },
+      );
     }
 
     const result = updateAccountStatus(
@@ -294,6 +416,13 @@ export function ApprovalsProvider({ children }) {
     );
 
     if (!result.success) {
+      logApprovalActivity({
+        action: "status-request-approved",
+        outcome: "failed",
+        description: result.message,
+        request,
+      });
+
       return result;
     }
 
@@ -302,6 +431,29 @@ export function ApprovalsProvider({ children }) {
       "approved",
       note,
     );
+
+    // RECORD SUCCESSFUL APPROVAL
+
+    logApprovalActivity({
+      action: "status-request-approved",
+      description: `Senior administrator approved the request to change ${account.name}'s account status from ${request.currentStatus} to ${request.requestedStatus}.`,
+      request,
+
+      details: {
+        approvalStatus: "approved",
+        newStatus: request.requestedStatus,
+        reason: request.reason,
+        resolution: request.resolution,
+        reviewNote: note,
+        accountStatusChanged: true,
+
+        checker: {
+          id: user.id,
+          name: user.name,
+          username: user.username,
+        },
+      },
+    });
 
     return {
       success: true,
@@ -316,25 +468,40 @@ export function ApprovalsProvider({ children }) {
     const validation = validateReview(requestId);
 
     if (!validation.success) {
-      return validation;
+      const request = requestsRef.current.find(
+        (item) => item.id === requestId,
+      );
+
+      return approvalFailure(
+        "status-request-rejected",
+        validation.message,
+        {
+          request,
+          details: {
+            approvalId: requestId,
+          },
+        },
+      );
     }
+
+    const { request } = validation;
 
     const note = String(reviewNote ?? "").trim();
 
     if (!note) {
-      return {
-        success: false,
-        message:
-          "Provide a reason for rejecting this request.",
-      };
+      return approvalFailure(
+        "status-request-rejected",
+        "Provide a reason for rejecting this request.",
+        { request },
+      );
     }
 
     if (note.length > 500) {
-      return {
-        success: false,
-        message:
-          "Rejection reason cannot exceed 500 characters.",
-      };
+      return approvalFailure(
+        "status-request-rejected",
+        "Rejection reason cannot exceed 500 characters.",
+        { request },
+      );
     }
 
     recordDecision(
@@ -342,6 +509,26 @@ export function ApprovalsProvider({ children }) {
       "rejected",
       note,
     );
+
+    // RECORD SUCCESSFUL REJECTION
+
+    logApprovalActivity({
+      action: "status-request-rejected",
+      description: "Senior administrator rejected an account status change request.",
+      request,
+
+      details: {
+        approvalStatus: "rejected",
+        reviewNote: note,
+        accountStatusChanged: false,
+
+        checker: {
+          id: user.id,
+          name: user.name,
+          username: user.username,
+        },
+      },
+    });
 
     return {
       success: true,

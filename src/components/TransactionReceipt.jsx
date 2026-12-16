@@ -97,13 +97,15 @@ function TransactionReceipt({
     ? transaction.senderBank
     : transaction.recipientBank;
 
-  const fee = transaction.fee ?? 0;
+  // CALCULATE TRANSACTION TOTAL INCLUDING FEES
+
+  const amount = Number(transaction.amount);
+  const fee = Number(transaction.fee ?? 0);
 
   const total =
-    transaction.total ??
-    (isCredit
-      ? transaction.amount - fee
-      : transaction.amount + fee);
+    Math.round(
+      (isCredit ? amount - fee : amount + fee) * 100,
+    ) / 100;
 
   const transactionLabel =
     transactionLabels[transaction.transactionType] ||
@@ -242,7 +244,7 @@ function TransactionReceipt({
         </div>
 
         <h2 className="receipt-amount">
-          <ReceiptAmount amount={transaction.amount} />
+          <ReceiptAmount amount={total} />
         </h2>
 
         <p className="receipt-transaction-description">
@@ -418,5 +420,4 @@ function TransactionReceipt({
     </section>
   );
 }
-
 export default TransactionReceipt;

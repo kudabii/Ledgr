@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   UsersRound,
-  ChevronDown,
   Download,
   Wallet,
   ReceiptText,
@@ -31,9 +30,7 @@ function formatDate(date) {
 // DISPLAY CURRENCY AMOUNT
 
 function BulkReceiptAmount({ amount }) {
-  const formattedAmount = formatCurrency(
-    Math.abs(amount),
-  )
+  const formattedAmount = formatCurrency(Math.abs(amount))
     .replace("₦", "")
     .trim();
 
@@ -53,100 +50,40 @@ function BulkReceiptAmount({ amount }) {
 // INDIVIDUAL PAYMENT ROW
 
 function BulkPaymentRow({ payment }) {
-  const [isExpanded, setIsExpanded] = useState(false);
-
   return (
-    <>
-      <tr className="bulk-details-payment-row">
-        <td>
-          <div className="bulk-details-recipient">
-            <strong className="bulk-details-recipient-name">
-              {payment.recipient}
-            </strong>
+    <tr className="bulk-details-payment-row">
+      <td className="bulk-details-recipient-cell">
+        <div className="bulk-details-recipient">
+          <strong className="bulk-details-recipient-name">
+            {payment.recipient}
+          </strong>
 
-            <span className="bulk-details-recipient-account">
-              {payment.recipientNumber} · Ledgr
-            </span>
-          </div>
-        </td>
-
-        <td className="bulk-details-payment-value">
-          <BulkReceiptAmount amount={payment.amount} />
-        </td>
-
-        <td className="bulk-details-payment-fee">
-          <BulkReceiptAmount amount={payment.fee} />
-        </td>
-
-        <td className="bulk-details-payment-debit">
-          <BulkReceiptAmount
-            amount={
-              Number(payment.amount) + Number(payment.fee)
-            }
-          />
-        </td>
-
-        <td>
-          <span className="bulk-details-payment-status">
-            <CheckCircle2 size={13} aria-hidden="true" />
-            Successful
+          <span className="bulk-details-recipient-account">
+            {payment.recipientNumber} · Ledgr
           </span>
-        </td>
+        </div>
+      </td>
 
-        <td className="bulk-details-payment-action">
-          <button
-            className={`bulk-payment-expand-button ${
-              isExpanded ? "is-expanded" : ""
-            }`}
-            type="button"
-            aria-expanded={isExpanded}
-            aria-controls={`payment-details-${payment.id}`}
-            aria-label={`${
-              isExpanded ? "Hide" : "View"
-            } payment details for ${payment.recipient}`}
-            onClick={() => setIsExpanded((prev) => !prev)}
-          >
-            <ChevronDown
-              className="bulk-payment-expand-icon"
-              size={18}
-              aria-hidden="true"
-            />
-          </button>
-        </td>
-      </tr>
+      <td className="bulk-details-payment-narration">
+        {payment.narration || "—"}
+      </td>
 
-      {/* EXPANDABLE TRANSACTION DETAILS */}
+      <td className="bulk-details-payment-value">
+        <BulkReceiptAmount amount={payment.amount} />
+      </td>
 
-      <tr
-        className="bulk-details-expanded-row"
-        id={`payment-details-${payment.id}`}
-        hidden={!isExpanded}
-      >
-        <td colSpan={6}>
-          <div className="bulk-details-payment-meta">
-            <div className="bulk-details-meta-item">
-              <span className="bulk-details-meta-label">
-                Narration
-              </span>
+      <td className="bulk-details-payment-fee">
+        <BulkReceiptAmount amount={payment.fee} />
+      </td>
 
-              <strong className="bulk-details-meta-value">
-                {payment.narration || "—"}
-              </strong>
-            </div>
-
-            <div className="bulk-details-meta-item">
-              <span className="bulk-details-meta-label">
-                Transaction Reference
-              </span>
-
-              <strong className="bulk-details-meta-value bulk-transaction-reference">
-                {payment.id}
-              </strong>
-            </div>
-          </div>
-        </td>
-      </tr>
-    </>
+      <td className="bulk-details-payment-debit">
+        <BulkReceiptAmount
+          amount={
+            Number(payment.amount) + Number(payment.fee)
+          }
+        />
+      </td>
+    </tr>
   );
 }
 
@@ -391,10 +328,6 @@ function BulkPaymentDetails({
               <h3 className="bulk-details-payments-title">
                 Individual Payments
               </h3>
-
-              <span className="bulk-details-payment-count">
-                {batch.paymentCount}
-              </span>
             </div>
 
             <p className="bulk-details-payments-description">
@@ -409,11 +342,10 @@ function BulkPaymentDetails({
             <thead>
               <tr>
                 <th scope="col">Recipient</th>
+                <th scope="col">Narration</th>
                 <th scope="col">Amount</th>
                 <th scope="col">Fee</th>
                 <th scope="col">Total Debited</th>
-                <th scope="col">Status</th>
-                <th scope="col">Action</th>
               </tr>
             </thead>
 
@@ -428,7 +360,9 @@ function BulkPaymentDetails({
 
             <tfoot>
               <tr className="bulk-details-table-total">
-                <th scope="row">Total</th>
+                <th scope="row" colSpan={2}>
+                  Total
+                </th>
 
                 <td>
                   <BulkReceiptAmount
@@ -443,13 +377,18 @@ function BulkPaymentDetails({
                 </td>
 
                 <td>
-                  <BulkReceiptAmount
-                    amount={batch.totalDebit}
-                  />
-                </td>
+                  <div className="bulk-details-footer-debit">
+                    <BulkReceiptAmount
+                      amount={batch.totalDebit}
+                    />
 
-                <td colSpan={2}>
-                  {batch.paymentCount} payments
+                    <span className="bulk-details-footer-count">
+                      {batch.paymentCount}{" "}
+                      {batch.paymentCount === 1
+                        ? "payment"
+                        : "payments"}
+                    </span>
+                  </div>
                 </td>
               </tr>
             </tfoot>

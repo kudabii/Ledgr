@@ -10,6 +10,7 @@ import {
 import useDebounce from "../hooks/useDebounce";
 import Loader from "./Loader";
 import Dropdown from "./Dropdown";
+import DatePicker from "./DatePicker";
 import TransactionReceiptModal from "./TransactionReceiptModal";
 
 import {
@@ -187,12 +188,12 @@ function TransactionHistory({ transactions = [] }) {
 
   // UPDATE DATE FILTERS
 
-  function handleStartDateChange(event) {
-    updateFilter("from", event.target.value);
+  function handleStartDateChange(value) {
+    updateFilter("from", value);
   }
 
-  function handleEndDateChange(event) {
-    updateFilter("to", event.target.value);
+  function handleEndDateChange(value) {
+    updateFilter("to", value);
   }
 
   // RESET FILTERS
@@ -302,6 +303,8 @@ function TransactionHistory({ transactions = [] }) {
               />
             </div>
 
+            {/* DATE FILTERS */}
+
             <div className="transaction-date-filters">
               <div className="transaction-date-filter-group">
                 <label
@@ -311,13 +314,13 @@ function TransactionHistory({ transactions = [] }) {
                   From
                 </label>
 
-                <input
-                  className="form-input transaction-date-filter-input"
+                <DatePicker
                   id="history-start-date"
-                  type="date"
+                  className="transaction-date-picker"
                   value={startDate}
                   max={endDate || today}
                   onChange={handleStartDateChange}
+                  ariaLabel="Filter transactions from date"
                 />
               </div>
 
@@ -329,14 +332,14 @@ function TransactionHistory({ transactions = [] }) {
                   To
                 </label>
 
-                <input
-                  className="form-input transaction-date-filter-input"
+                <DatePicker
                   id="history-end-date"
-                  type="date"
+                  className="transaction-date-picker"
                   value={endDate}
                   min={startDate || undefined}
                   max={today}
                   onChange={handleEndDateChange}
+                  ariaLabel="Filter transactions to date"
                 />
               </div>
             </div>

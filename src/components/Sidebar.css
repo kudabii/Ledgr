@@ -655,3 +655,32 @@
     transition: none;
   }
 }
+
+/* LOGOUT BUTTON HOVER */
+
+.dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating
+  .sidebar-account-logout:hover {
+  background: rgba(239, 68, 68, 0.18);
+  color: #ff6b6b;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .sidebar.sidebar-floating
+  .sidebar-account-logout:hover svg {
+  color: #ff6b6b;
+}
+
+/* LOGOUT BUTTON — RED HOVER */
+
+.dashboard-layout .sidebar.sidebar-fixed
+  .sidebar-account-logout:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.18);
+  color: #f87171;
+}
+
+.dashboard-layout .sidebar.sidebar-fixed
+  .sidebar-account-logout:hover:not(:disabled) svg {
+  color: #f87171;
+  stroke: currentColor;
+}

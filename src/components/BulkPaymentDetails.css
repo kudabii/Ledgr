@@ -882,3 +882,314 @@
     transition: none;
   }
 }
+
+
+/* SIMPLIFIED INDIVIDUAL PAYMENTS TABLE */
+
+.bulk-details-section .bulk-details-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+/* COLUMN DISTRIBUTION */
+
+.bulk-details-table thead th:nth-child(1) {
+  width: 32%;
+}
+
+.bulk-details-table thead th:nth-child(2) {
+  width: 14%;
+}
+
+.bulk-details-table thead th:nth-child(3) {
+  width: 18%;
+}
+
+.bulk-details-table thead th:nth-child(4) {
+  width: 12%;
+}
+
+.bulk-details-table thead th:nth-child(5) {
+  width: 24%;
+}
+
+/* TABLE HEADER */
+
+.bulk-details-section .bulk-details-table thead th {
+  padding: 14px 18px;
+  background: var(--glass-hover);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bulk-details-table thead th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.bulk-details-table thead th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+/* PAYMENT ROWS */
+
+.bulk-details-section .bulk-details-table tbody td {
+  padding: 18px;
+  font-size: 13px;
+  vertical-align: middle;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bulk-details-section .bulk-details-payment-row {
+  background: var(--color-surface);
+  transition: background 0.2s ease;
+}
+
+.bulk-details-section .bulk-details-payment-row:hover {
+  background: var(--glass-field);
+}
+
+.bulk-details-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* RECIPIENT INFORMATION */
+
+.bulk-details-section .bulk-details-recipient {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bulk-details-section .bulk-details-recipient-name {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.bulk-details-section .bulk-details-recipient-account {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* NARRATION */
+
+.bulk-details-section .bulk-details-payment-narration {
+  max-width: 180px;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* PAYMENT AMOUNTS */
+
+.bulk-details-section .bulk-details-payment-value {
+  color: var(--color-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bulk-details-section .bulk-details-payment-fee {
+  color: var(--color-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.bulk-details-section .bulk-details-payment-debit {
+  color: var(--color-primary);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* TOTALS FOOTER */
+
+.bulk-details-section .bulk-details-table tfoot th,
+.bulk-details-section .bulk-details-table tfoot td {
+  padding: 18px;
+  background: var(--glass-hover);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.bulk-details-table tfoot th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.bulk-details-table tfoot td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.bulk-details-footer-debit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bulk-details-footer-count {
+  padding-left: 12px;
+  border-left: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* RESPONSIVENESS */
+
+@container (max-width: 900px) {
+  .bulk-details-footer-debit {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .bulk-details-footer-count {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .bulk-details-section .bulk-details-table thead th,
+  .bulk-details-section .bulk-details-table tbody td,
+  .bulk-details-section .bulk-details-table tfoot th,
+  .bulk-details-section .bulk-details-table tfoot td {
+    padding: 14px 12px;
+  }
+
+  .bulk-details-section .bulk-details-recipient-name {
+    font-size: 12px;
+  }
+
+  .bulk-details-section .bulk-details-recipient-account {
+    font-size: 11px;
+  }
+}
+
+.bulk-details-section .bulk-details-table thead th:last-child,
+.bulk-details-section .bulk-details-table tbody td:last-child,
+.bulk-details-section .bulk-details-table tfoot td:last-child {
+  text-align: left;
+}
+
+.bulk-details-section .bulk-details-footer-debit {
+  display: block;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.bulk-details-section .bulk-details-footer-debit
+  .bulk-receipt-currency {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.bulk-details-footer-count,
+.bulk-details-payment-count {
+  display: none;
+}
+
+.bulk-details-section .bulk-details-table thead th:last-child,
+.bulk-details-section .bulk-details-table tbody td:last-child,
+.bulk-details-section .bulk-details-table tfoot td:last-child {
+  text-align: right;
+}
+
+.bulk-details-section .bulk-details-footer-debit {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* COMPACT INDIVIDUAL PAYMENTS SECTION */
+
+.bulk-details-section .bulk-details-payments {
+  padding: 16px;
+  gap: 12px;
+}
+
+.bulk-details-section .bulk-details-payments-heading {
+  gap: 4px;
+}
+
+.bulk-details-section .bulk-details-payments-description {
+  font-size: 12px;
+}
+
+.bulk-details-section .bulk-details-table thead th {
+  padding: 10px 16px;
+}
+
+.bulk-details-section .bulk-details-table tbody td {
+  padding: 12px 16px;
+}
+
+.bulk-details-section .bulk-details-recipient {
+  gap: 3px;
+}
+
+.bulk-details-section .bulk-details-table tfoot th,
+.bulk-details-section .bulk-details-table tfoot td {
+  padding: 12px 16px;
+}
+
+/* BALANCED TABLE COLUMN SPACING */
+
+.bulk-details-section .bulk-details-table {
+  table-layout: fixed;
+}
+
+.bulk-details-table thead th:nth-child(1) {
+  width: 30%;
+}
+
+.bulk-details-table thead th:nth-child(2) {
+  width: 16%;
+}
+
+.bulk-details-table thead th:nth-child(3) {
+  width: 20%;
+}
+
+.bulk-details-table thead th:nth-child(4) {
+  width: 16%;
+}
+
+.bulk-details-table thead th:nth-child(5) {
+  width: 18%;
+}
+
+.bulk-details-section .bulk-details-table thead th:last-child,
+.bulk-details-section .bulk-details-table tbody td:last-child,
+.bulk-details-section .bulk-details-table tfoot td:last-child {
+  text-align: left;
+}
+
+.bulk-details-section .bulk-details-footer-debit {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}

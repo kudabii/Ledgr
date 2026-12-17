@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -59,173 +59,282 @@ function isAdminAdjustment(transaction) {
   );
 }
 
-// TRANSACTION DETAILS
+// TRANSACTION DETAILS MODAL
 
 function AdminTransactionDetails({ transaction, onClose }) {
+  const dialogRef = useRef(null);
+
   const isAdjustment = isAdminAdjustment(transaction);
+  const isCredit = transaction.type === "credit";
 
   const reason = transaction.reason || transaction.narration;
-
   const performedBy = transaction.performedBy;
 
+  const amount = Number(transaction.amount);
+  const fee = Number(transaction.fee ?? 0);
+
+  const total =
+    Math.round(
+      (isCredit ? amount - fee : amount + fee) * 100,
+    ) / 100;
+
+  const senderName =
+    transaction.senderName || transaction.sender;
+
+  const recipientName =
+    transaction.recipientName || transaction.recipient;
+
+  // OPEN MODAL AND RESTORE FOCUS ON CLOSE
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+
+    if (!dialog) return;
+
+    dialog.showModal();
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+
+      document.body.style.overflow = previousOverflow;
+
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus();
+      }
+    };
+  }, []);
+
   return (
-    <section
-      className="admin-transaction-details"
+    <dialog
+      ref={dialogRef}
+      className="admin-transaction-modal"
       aria-labelledby="admin-transaction-details-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
     >
-      <div className="admin-transaction-details-header">
-        <div className="admin-transaction-details-heading">
-          <h2
-            id="admin-transaction-details-title"
-            className="admin-transaction-details-title"
+      <section className="admin-transaction-details">
+        <div className="admin-transaction-details-header">
+          <div className="admin-transaction-details-heading">
+            <h2
+              id="admin-transaction-details-title"
+              className="admin-transaction-details-title"
+            >
+              Transaction Details
+            </h2>
+
+            <p className="admin-transaction-details-description">
+              Review the information associated with this
+              transaction.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="admin-transaction-details-close"
+            aria-label="Close transaction details"
+            onClick={onClose}
+            autoFocus
           >
-            Transaction Details
-          </h2>
-
-          <p className="admin-transaction-details-description">
-            Review the information associated with this transaction.
-          </p>
+            <X size={20} aria-hidden="true" />
+          </button>
         </div>
 
-        <button
-          type="button"
-          className="admin-transaction-details-close"
-          aria-label="Close transaction details"
-          onClick={onClose}
-        >
-          <X size={20} aria-hidden="true" />
-        </button>
-      </div>
+        {/* TRANSACTION SUMMARY */}
 
-      <dl className="admin-transaction-details-grid">
-        <div className="admin-transaction-detail-item">
-          <dt>Transaction reference</dt>
-          <dd className="admin-transaction-full-reference">
-            {transaction.id}
-          </dd>
+        <div className="admin-transaction-modal-summary">
+          <span className="admin-transaction-modal-summary-label">
+            Transaction amount
+          </span>
+
+          <strong className="admin-transaction-modal-amount">
+            {formatCurrency(amount)}
+          </strong>
+
+          <span className="admin-transaction-status">
+            Successful
+          </span>
         </div>
 
-        <div className="admin-transaction-detail-item">
-          <dt>Customer</dt>
-          <dd>{transaction.customerName || "Not available"}</dd>
-        </div>
+        {/* TRANSACTION INFORMATION */}
 
-        <div className="admin-transaction-detail-item">
-          <dt>Account number</dt>
-          <dd>
-            {transaction.customerAccountNumber || "Not available"}
-          </dd>
-        </div>
+        <dl className="admin-transaction-details-grid">
+          <div className="admin-transaction-detail-item">
+            <dt>Customer</dt>
+            <dd>
+              {transaction.customerName || "Not available"}
+            </dd>
+          </div>
 
-        <div className="admin-transaction-detail-item">
-          <dt>Transaction type</dt>
-          <dd>
-            {transactionLabels[transaction.transactionType] ||
-              transaction.transactionType}
-          </dd>
-        </div>
+          <div className="admin-transaction-detail-item">
+            <dt>Account number</dt>
+            <dd>
+              {transaction.customerAccountNumber ||
+                "Not available"}
+            </dd>
+          </div>
 
-        <div className="admin-transaction-detail-item">
-          <dt>Direction</dt>
+          <div className="admin-transaction-detail-item">
+            <dt>Transaction type</dt>
+            <dd>
+              {transactionLabels[transaction.transactionType] ||
+                transaction.transactionType}
+            </dd>
+          </div>
 
-          <dd
-            className={`admin-transaction-direction admin-transaction-direction-${transaction.type}`}
-          >
-            {transaction.type === "credit" ? "Credit" : "Debit"}
-          </dd>
-        </div>
+          <div className="admin-transaction-detail-item">
+            <dt>Direction</dt>
 
-        <div className="admin-transaction-detail-item">
-          <dt>Amount</dt>
-          <dd>{formatCurrency(transaction.amount)}</dd>
-        </div>
+            <dd
+              className={`admin-transaction-direction admin-transaction-direction-${transaction.type}`}
+            >
+              {isCredit ? "Credit" : "Debit"}
+            </dd>
+          </div>
 
-        <div className="admin-transaction-detail-item">
-          <dt>Transaction fee</dt>
-          <dd>{formatCurrency(transaction.fee || 0)}</dd>
-        </div>
-
-        <div className="admin-transaction-detail-item">
-          <dt>Total</dt>
-          <dd>
-            {formatCurrency(
-              transaction.total ??
-                (transaction.type === "credit"
-                  ? transaction.amount - (transaction.fee || 0)
-                  : transaction.amount + (transaction.fee || 0)),
-            )}
-          </dd>
-        </div>
-
-        <div className="admin-transaction-detail-item">
-          <dt>Date</dt>
-          <dd>{formatDate(transaction.date)}</dd>
-        </div>
-
-        <div className="admin-transaction-detail-item">
-          <dt>Status</dt>
-
-          <dd>
-            <span className="admin-transaction-status">
-              Successful
-            </span>
-          </dd>
-        </div>
-
-        {isAdjustment && (
-          <>
+          {senderName && (
             <div className="admin-transaction-detail-item">
-              <dt>Performed by</dt>
-              <dd>
-                {performedBy?.name || "Not recorded"}
-              </dd>
-            </div>
+              <dt>Sender</dt>
 
+              <dd>{senderName}</dd>
+
+              {transaction.senderNumber && (
+                <dd className="admin-transaction-party-number">
+                  {transaction.senderNumber}
+                </dd>
+              )}
+            </div>
+          )}
+
+          {recipientName && (
             <div className="admin-transaction-detail-item">
-              <dt>Administrator role</dt>
-              <dd>
-                {performedBy?.role === "checker"
-                  ? "Senior Administrator"
-                  : performedBy?.role === "maker"
-                    ? "Administrator"
-                    : "Not recorded"}
-              </dd>
+              <dt>Recipient</dt>
+
+              <dd>{recipientName}</dd>
+
+              {transaction.recipientNumber && (
+                <dd className="admin-transaction-party-number">
+                  {transaction.recipientNumber}
+                </dd>
+              )}
             </div>
-          </>
-        )}
-      </dl>
+          )}
 
-      {isAdjustment ? (
-        <div className="admin-transaction-reason-section">
-          <h3 className="admin-transaction-reason-title">
-            {transaction.type === "credit"
-              ? "Reason for credit"
-              : "Reason for debit"}
-          </h3>
+          <div className="admin-transaction-detail-item">
+            <dt>Transaction fee</dt>
+            <dd>{formatCurrency(fee)}</dd>
+          </div>
 
-          <p
-            className={`admin-transaction-reason-text ${
-              !reason ? "admin-transaction-reason-unavailable" : ""
-            }`}
-          >
-            {reason ||
-              "No reason was recorded for this transaction."}
-          </p>
-        </div>
-      ) : (
-        transaction.narration && (
+          <div className="admin-transaction-detail-item">
+            <dt>
+              {isCredit ? "Total credited" : "Total deducted"}
+            </dt>
+
+            <dd className="admin-transaction-total-value">
+              {formatCurrency(total)}
+            </dd>
+          </div>
+
+          <div className="admin-transaction-detail-item">
+            <dt>Date and time</dt>
+            <dd>{formatDate(transaction.date)}</dd>
+          </div>
+
+          {isAdjustment && (
+            <>
+              <div className="admin-transaction-detail-item">
+                <dt>Performed by</dt>
+
+                <dd>
+                  {performedBy?.name || "Not recorded"}
+                </dd>
+              </div>
+
+              <div className="admin-transaction-detail-item">
+                <dt>Administrator role</dt>
+
+                <dd>
+                  {performedBy?.role === "checker"
+                    ? "Senior Administrator"
+                    : performedBy?.role === "maker"
+                      ? "Administrator"
+                      : "Not recorded"}
+                </dd>
+              </div>
+            </>
+          )}
+        </dl>
+
+        {/* REASON OR NARRATION */}
+
+        {isAdjustment ? (
+          <div className="admin-transaction-reason-section">
+            <h3 className="admin-transaction-reason-title">
+              {isCredit
+                ? "Reason for credit"
+                : "Reason for debit"}
+            </h3>
+
+            <p
+              className={`admin-transaction-reason-text ${
+                !reason
+                  ? "admin-transaction-reason-unavailable"
+                  : ""
+              }`}
+            >
+              {reason ||
+                "No reason was recorded for this transaction."}
+            </p>
+          </div>
+        ) : (
           <div className="admin-transaction-reason-section">
             <h3 className="admin-transaction-reason-title">
               Transaction narration
             </h3>
 
             <p className="admin-transaction-reason-text">
-              {transaction.narration}
+              {transaction.narration || "—"}
             </p>
           </div>
-        )
-      )}
-    </section>
+        )}
+
+        {/* TRANSACTION REFERENCE */}
+
+        <div className="admin-transaction-modal-reference">
+          <span className="admin-transaction-reference-label">
+            Transaction reference
+          </span>
+
+          <span className="admin-transaction-full-reference">
+            {transaction.id}
+          </span>
+        </div>
+
+        {/* MODAL ACTIONS */}
+
+        <div className="admin-transaction-modal-actions">
+          <button
+            type="button"
+            className="btn btn-primary admin-transaction-modal-done"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
+      </section>
+    </dialog>
   );
 }
 
@@ -385,9 +494,11 @@ function AdminTransactions() {
   );
 
   function handleViewTransaction(transactionId) {
-    setSelectedTransactionId((previous) =>
-      previous === transactionId ? null : transactionId,
-    );
+    setSelectedTransactionId(transactionId);
+  }
+
+  function handleCloseTransaction() {
+    setSelectedTransactionId(null);
   }
 
   const hasFilters =
@@ -588,11 +699,7 @@ function AdminTransactions() {
                       paginatedTransactions.map((transaction) => (
                         <tr
                           key={transaction.id}
-                          className={`table-row admin-transaction-row ${
-                            selectedTransactionId === transaction.id
-                              ? "admin-transaction-row-selected"
-                              : ""
-                          }`}
+                          className="table-row admin-transaction-row"
                         >
                           <td
                             className="table-cell admin-transaction-reference"
@@ -642,17 +749,11 @@ function AdminTransactions() {
                           <td className="table-cell admin-transaction-details-cell">
                             <button
                               type="button"
-                              className={`admin-transaction-view-button ${
-                                selectedTransactionId === transaction.id
-                                  ? "admin-transaction-view-active"
-                                  : ""
-                              }`}
+                              className="admin-transaction-view-button"
+                              aria-haspopup="dialog"
                               aria-label={`View transaction ${transaction.id
                                 .slice(0, 8)
                                 .toUpperCase()}`}
-                              aria-expanded={
-                                selectedTransactionId === transaction.id
-                              }
                               onClick={() =>
                                 handleViewTransaction(transaction.id)
                               }
@@ -730,12 +831,13 @@ function AdminTransactions() {
         </div>
       </section>
 
-      {/* SELECTED TRANSACTION DETAILS */}
+      {/* TRANSACTION DETAILS MODAL */}
 
       {selectedTransaction && !isSearching && (
         <AdminTransactionDetails
+          key={selectedTransaction.id}
           transaction={selectedTransaction}
-          onClose={() => setSelectedTransactionId(null)}
+          onClose={handleCloseTransaction}
         />
       )}
     </main>

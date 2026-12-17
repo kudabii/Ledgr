@@ -25,6 +25,8 @@ import RevenueTrendChart from "../components/RevenueTrendChart";
 import AccountActivityChart from "../components/AccountActivityChart";
 import TransactionBreakdownChart from "../components/TransactionBreakdownChart";
 
+import "./AdminAnalytics.css";
+
 export default function AdminAnalytics() {
   const { accounts } = useAccounts();
 

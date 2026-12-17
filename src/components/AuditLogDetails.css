@@ -1,0 +1,352 @@
+/* AUDIT RECORD MODAL */
+
+dialog.audit-record-modal {
+  position: fixed;
+  inset: 0;
+  width: min(460px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  border: none;
+  outline: none;
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  font-family: inherit;
+}
+
+dialog.audit-record-modal::-webkit-scrollbar {
+  display: none;
+}
+
+dialog.audit-record-modal:focus,
+dialog.audit-record-modal:focus-visible {
+  outline: none;
+}
+
+dialog.audit-record-modal::backdrop {
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(4px);
+}
+
+/* MODAL CONTENT */
+
+.audit-record-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 18px 22px;
+  box-sizing: border-box;
+}
+
+/* MODAL HEADER */
+
+.audit-record-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.audit-record-modal-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* CLOSE BUTTON */
+
+dialog.audit-record-modal button.audit-record-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-primary);
+  outline: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    transform 120ms ease;
+}
+
+dialog.audit-record-modal button.audit-record-modal-close svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+dialog.audit-record-modal button.audit-record-modal-close:hover {
+  background: var(--glass-pressed);
+  color: var(--color-primary);
+}
+
+dialog.audit-record-modal button.audit-record-modal-close:focus-visible {
+  background: var(--glass-control);
+  outline: none;
+  box-shadow: none;
+}
+
+dialog.audit-record-modal button.audit-record-modal-close:active {
+  background: var(--color-accent);
+  color: var(--color-primary);
+  transform: scale(0.92);
+}
+
+/* ACTIVITY SUMMARY */
+
+.audit-record-modal-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.audit-record-modal-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.audit-record-modal-label {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.audit-record-modal-action {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* OUTCOME */
+
+.audit-record-modal .audit-outcome {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.audit-record-modal .audit-outcome-success {
+  background: #e5f3e9;
+  color: var(--color-success);
+}
+
+.audit-record-modal .audit-outcome-failed {
+  background: #fce8e8;
+  color: var(--color-error);
+}
+
+/* AUDIT DETAIL ROWS */
+
+.audit-record-modal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.audit-record-modal-row {
+  display: grid;
+  grid-template-columns: auto minmax(8px, 1fr) minmax(0, auto);
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+/* DASHED CONNECTORS */
+
+.audit-record-modal-row::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1;
+  border-bottom: 1px dashed #c9ceca;
+}
+
+/* DETAIL LABELS */
+
+.audit-record-modal-row dt {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* DETAIL VALUES */
+
+.audit-record-modal-row dd {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  max-width: 210px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.6;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* DESCRIPTION AND ADDITIONAL INFORMATION */
+
+.audit-record-modal-description,
+.audit-record-modal-additional {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  background: transparent;
+}
+
+.audit-record-modal-section-title {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.audit-record-modal-description-text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* AUDIT REFERENCE */
+
+.audit-record-modal-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 10px 0 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  background: transparent;
+}
+
+.audit-record-modal-reference-label {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.audit-record-modal-reference-value {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+  dialog.audit-record-modal {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 32px);
+    border-radius: 18px;
+  }
+
+  .audit-record-modal-content {
+    padding: 16px 18px;
+    gap: 10px;
+  }
+
+  .audit-record-modal-title {
+    font-size: 17px;
+  }
+
+  .audit-record-modal-action {
+    font-size: 19px;
+  }
+
+  .audit-record-modal-row {
+    grid-template-columns:
+      minmax(0, auto)
+      minmax(6px, 1fr)
+      minmax(0, auto);
+    gap: 6px;
+    padding: 4px 0;
+  }
+
+  .audit-record-modal-row dt {
+    font-size: 11px;
+  }
+
+  .audit-record-modal-row dd {
+    max-width: 150px;
+    font-size: 12px;
+  }
+
+  dialog.audit-record-modal button.audit-record-modal-close {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.audit-record-modal button.audit-record-modal-close {
+    transition: none;
+  }
+
+  dialog.audit-record-modal button.audit-record-modal-close:active {
+    transform: none;
+  }
+}

@@ -12,12 +12,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  X,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import { useAudit } from "../context/AuditContext";
+
 import Dropdown from "./Dropdown";
+import AuditLogDetails from "./AuditLogDetails";
 
 import "./AdminAuditLogs.css";
 
@@ -238,125 +239,6 @@ function escapeCsv(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-// AUDIT LOG DETAILS
-
-function AuditLogDetails({ log, onClose }) {
-  const actor = getActor(log);
-
-  return (
-    <div className="audit-details">
-      <div className="audit-details-header">
-        <div className="audit-details-heading">
-          <h2 className="audit-details-title">
-            Audit record details
-          </h2>
-
-          <p className="audit-details-subtitle">
-            {formatAction(log.action)}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="audit-details-close"
-          aria-label="Close audit record details"
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-      </div>
-
-      <div className="audit-details-description">
-        <p>{log.description}</p>
-      </div>
-
-      <dl className="audit-details-grid">
-        <div className="audit-detail-item">
-          <dt>Audit reference</dt>
-          <dd>{log.id}</dd>
-        </div>
-
-        <div className="audit-detail-item">
-          <dt>Date and time</dt>
-          <dd>{formatAuditDate(log.timestamp)}</dd>
-        </div>
-
-        <div className="audit-detail-item">
-          <dt>Performed by</dt>
-          <dd>{actor?.name || "Unknown actor"}</dd>
-        </div>
-
-        <div className="audit-detail-item">
-          <dt>Actor ID</dt>
-          <dd>{actor?.id || "Not verified"}</dd>
-        </div>
-
-        <div className="audit-detail-item">
-          <dt>Role</dt>
-          <dd>{formatAdminRole(actor?.role)}</dd>
-        </div>
-
-        <div className="audit-detail-item">
-          <dt>Category</dt>
-          <dd>{formatCategory(log.category)}</dd>
-        </div>
-
-        <div className="audit-detail-item">
-          <dt>Target</dt>
-          <dd>{log.target?.name || "Not specified"}</dd>
-        </div>
-
-        <div className="audit-detail-item">
-          <dt>Target reference</dt>
-
-          <dd>
-            {log.target?.accountNumber ||
-              log.target?.id ||
-              "Not specified"}
-          </dd>
-        </div>
-
-        <div className="audit-detail-item">
-          <dt>Outcome</dt>
-
-          <dd>
-            <span
-              className={`audit-outcome audit-outcome-${log.outcome}`}
-            >
-              {log.outcome}
-            </span>
-          </dd>
-        </div>
-      </dl>
-
-      {Object.keys(log.details || {}).length > 0 && (
-        <section className="audit-additional-details">
-          <h3 className="audit-additional-title">
-            Additional information
-          </h3>
-
-          <dl className="audit-details-grid">
-            {Object.entries(log.details).map(
-              ([key, value]) => (
-                <div
-                  key={key}
-                  className="audit-detail-item"
-                >
-                  <dt>{formatDetailLabel(key)}</dt>
-
-                  <dd>
-                    {formatDetailValue(key, value)}
-                  </dd>
-                </div>
-              ),
-            )}
-          </dl>
-        </section>
-      )}
-    </div>
-  );
-}
-
 // ADMIN AUDIT LOGS PAGE
 
 export default function AdminAuditLogs() {
@@ -395,10 +277,20 @@ export default function AdminAuditLogs() {
     );
   }, [auditLogs, isAdmin, isChecker, user?.id]);
 
+  // SELECTED AUDIT RECORD
+
   const selectedLog =
     accessibleLogs.find(
       (log) => log.id === selectedLogId,
     ) || null;
+
+  function handleViewLog(logId) {
+    setSelectedLogId(logId);
+  }
+
+  function handleCloseLog() {
+    setSelectedLogId(null);
+  }
 
   // URL FILTERS
 
@@ -962,21 +854,18 @@ export default function AdminAuditLogs() {
                           <button
                             type="button"
                             className="audit-view-button"
+                            aria-haspopup="dialog"
                             aria-label={`View ${formatAction(
                               log.action,
                             )} record ${log.id}`}
-                            aria-expanded={
-                              selectedLogId === log.id
-                            }
                             onClick={() =>
-                              setSelectedLogId(
-                                selectedLogId === log.id
-                                  ? null
-                                  : log.id,
-                              )
+                              handleViewLog(log.id)
                             }
                           >
-                            <Eye size={17} />
+                            <Eye
+                              size={17}
+                              aria-hidden="true"
+                            />
 
                             <span>View</span>
                           </button>
@@ -1070,14 +959,7 @@ export default function AdminAuditLogs() {
         )}
       </section>
 
-      {/* SELECTED AUDIT RECORD */}
-
-      {selectedLog && (
-        <AuditLogDetails
-          log={selectedLog}
-          onClose={() => setSelectedLogId(null)}
-        />
-      )}
+      {/* AUDIT PAGE FOOTER */}
 
       <footer className="audit-page-footer">
         <ShieldCheck size={15} />
@@ -1088,6 +970,22 @@ export default function AdminAuditLogs() {
           in your browser.
         </p>
       </footer>
+
+      {/* AUDIT RECORD DETAILS MODAL */}
+
+      {selectedLog && (
+        <AuditLogDetails
+          key={selectedLog.id}
+          log={selectedLog}
+          onClose={handleCloseLog}
+          formatAction={formatAction}
+          formatAdminRole={formatAdminRole}
+          formatAuditDate={formatAuditDate}
+          formatCategory={formatCategory}
+          formatDetailLabel={formatDetailLabel}
+          formatDetailValue={formatDetailValue}
+        />
+      )}
     </main>
   );
 }

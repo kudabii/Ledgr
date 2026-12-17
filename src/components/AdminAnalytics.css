@@ -1,0 +1,14 @@
+/* ANALYTICS SUMMARY CARD ICONS */
+
+.dashboard-layout .admin-analytics-page .analytics-card-icon {
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--glass-control);
+  color: var(--color-primary);
+  box-shadow: none;
+}

@@ -1,5 +1,5 @@
 /* ========================================
-   ADMIN TRANSACTION TABLE — DETAILS
+   ADMIN TRANSACTION TABLE
 ======================================== */
 
 .admin-transactions-page .admin-transaction-table {
@@ -51,181 +51,373 @@
 }
 
 /* ========================================
-   TRANSACTION DETAILS SECTION
+   TRANSACTION DETAILS MODAL
 ======================================== */
 
-.admin-transaction-details {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  width: 100%;
-  min-width: 0;
-  margin-top: 18px;
-  padding: 24px;
-  box-sizing: border-box;
-  border-radius: var(--radius-lg);
+dialog.admin-transaction-modal {
+  position: fixed;
+  inset: 0;
+  width: min(460px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  border: none;
+  outline: none;
+  border-radius: 20px;
   background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  scrollbar-width: none;
 }
 
-/* DETAILS HEADER */
-
-.admin-transaction-details-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+dialog.admin-transaction-modal:focus,
+dialog.admin-transaction-modal:focus-visible {
+  outline: none;
 }
 
-.admin-transaction-details-heading {
+dialog.admin-transaction-modal::backdrop {
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(4px);
+}
+
+/* MODAL CONTENT */
+
+.admin-transaction-modal .admin-transaction-details {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 22px;
+  border: none;
+  border-radius: 0;
+  background: var(--color-surface);
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+/* ========================================
+   MODAL HEADER
+======================================== */
+
+.admin-transaction-modal .admin-transaction-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-transaction-modal .admin-transaction-details-heading {
   min-width: 0;
 }
 
-.admin-transaction-details-title {
+.admin-transaction-modal .admin-transaction-details-title {
   margin: 0;
   color: var(--color-text);
   font-size: 18px;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.4;
 }
 
-.admin-transaction-details-description {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.6;
+.admin-transaction-modal .admin-transaction-details-description {
+  display: none;
 }
 
-/* CLOSE DETAILS BUTTON */
+/* CLOSE BUTTON */
 
-.admin-transaction-details-close {
+.admin-transaction-modal .admin-transaction-details-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
   padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--glass-control, #eef3eb);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
   color: var(--color-primary);
+  box-shadow: none;
+  outline: none;
   cursor: pointer;
-  transition: background-color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
-.admin-transaction-details-close:hover {
-  background: var(--glass-pressed, #dcebd5);
+.admin-transaction-modal .admin-transaction-details-close svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+.admin-transaction-modal .admin-transaction-details-close:focus {
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+.admin-transaction-modal .admin-transaction-details-close:hover {
+  background: var(--glass-control);
+  color: var(--color-primary);
+  box-shadow: none;
+}
+
+.admin-transaction-modal .admin-transaction-details-close:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background: var(--glass-control);
 }
 
 /* ========================================
-   TRANSACTION INFORMATION GRID
+   AMOUNT AND STATUS
 ======================================== */
 
-.admin-transaction-details-grid {
+.admin-transaction-modal .admin-transaction-modal-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0 0 10px;
   margin: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
 }
 
-.admin-transaction-detail-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 76px;
-  padding: 14px 16px;
-  box-sizing: border-box;
-  border-radius: var(--radius-md);
-  background: var(--glass-field, #f3f4f3);
-}
-
-.admin-transaction-detail-item dt {
-  margin: 0;
+.admin-transaction-modal .admin-transaction-modal-summary-label {
+  grid-column: 1;
+  grid-row: 1;
   color: var(--color-muted);
   font-size: 12px;
-  font-weight: 550;
-  line-height: 1.5;
+  font-weight: 400;
 }
 
-.admin-transaction-detail-item dd {
-  max-width: 100%;
-  margin: 0;
+.admin-transaction-modal .admin-transaction-modal-amount {
+  grid-column: 1;
+  grid-row: 2;
   color: var(--color-text);
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.6;
+  font-size: clamp(22px, 5vw, 27px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+  font-variant-numeric: proportional-nums;
   overflow-wrap: anywhere;
 }
 
-.admin-transaction-detail-item
-  .admin-transaction-full-reference {
+.admin-transaction-modal
+  .admin-transaction-modal-summary
+  .admin-transaction-status {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  background: var(--glass-control);
+  color: var(--color-success);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ========================================
+   TRANSACTION DETAIL ROWS
+======================================== */
+
+.admin-transaction-modal .admin-transaction-details-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.admin-transaction-modal .admin-transaction-detail-item {
+  display: grid;
+  grid-template-columns: auto minmax(8px, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+/* DASHED CONNECTORS */
+
+.admin-transaction-modal .admin-transaction-detail-item::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1;
+  border-bottom: 1px dashed #c9ceca;
+}
+
+/* DETAIL LABELS */
+
+.admin-transaction-modal .admin-transaction-detail-item dt {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  color: var(--color-muted);
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* DETAIL VALUES */
+
+.admin-transaction-modal .admin-transaction-detail-item dd {
+  grid-column: 3;
+  min-width: 0;
+  max-width: 190px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.6;
+  text-align: right;
   overflow-wrap: anywhere;
 }
 
-.admin-transaction-detail-item
+.admin-transaction-modal
+  .admin-transaction-detail-item
+  dd:first-of-type {
+  grid-row: 1;
+}
+
+.admin-transaction-modal
+  .admin-transaction-detail-item
+  .admin-transaction-party-number {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.admin-transaction-modal
+  .admin-transaction-detail-item
   .admin-transaction-direction-credit {
   color: var(--color-success);
 }
 
-.admin-transaction-detail-item
+.admin-transaction-modal
+  .admin-transaction-detail-item
   .admin-transaction-direction-debit {
   color: var(--color-error);
 }
 
+.admin-transaction-modal
+  .admin-transaction-detail-item
+  .admin-transaction-total-value {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
 /* ========================================
-   ADJUSTMENT REASON AND NARRATION
+   ADMIN REASON AND NARRATION
 ======================================== */
 
-.admin-transaction-reason-section {
+.admin-transaction-modal .admin-transaction-reason-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
   min-width: 0;
-  padding: 18px;
-  border-radius: var(--radius-md);
-  background: #e5efdf;
+  margin: 0;
+  padding: 8px 0 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-.admin-transaction-reason-title {
+.admin-transaction-modal .admin-transaction-reason-title {
   margin: 0;
-  color: var(--color-primary);
-  font-size: 14px;
-  font-weight: 750;
-  line-height: 1.5;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.admin-transaction-reason-text {
+.admin-transaction-modal .admin-transaction-reason-text {
   margin: 0;
+  padding: 0;
   color: var(--color-text);
   font-size: 13px;
   font-weight: 500;
-  line-height: 1.8;
+  line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.admin-transaction-reason-unavailable {
+.admin-transaction-modal .admin-transaction-reason-unavailable {
   color: var(--color-muted);
-  font-style: italic;
+}
+
+/* ========================================
+   TRANSACTION REFERENCE
+======================================== */
+
+.admin-transaction-modal .admin-transaction-modal-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 0 0;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  background: transparent;
+}
+
+.admin-transaction-modal .admin-transaction-reference-label {
+  color: var(--color-muted);
+  font-size: 11px;
   font-weight: 400;
+}
+
+.admin-transaction-modal .admin-transaction-full-reference {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* HIDE REDUNDANT CLOSE BUTTON */
+
+.admin-transaction-modal .admin-transaction-modal-actions {
+  display: none;
 }
 
 /* ========================================
    ACCESSIBILITY
 ======================================== */
 
-.admin-transaction-view-button:focus-visible,
-.admin-transaction-details-close:focus-visible {
+.admin-transaction-view-button:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.3);
 }
@@ -234,102 +426,90 @@
    RESPONSIVE DESIGN
 ======================================== */
 
-@media (max-width: 1200px) {
-  .admin-transaction-details {
-    padding: 20px;
-    gap: 18px;
-  }
-}
-
-@media (max-width: 1024px) {
-  .admin-transaction-details-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 768px) {
-  .admin-transaction-details {
-    margin-top: 14px;
-    padding: 16px;
-    gap: 16px;
-  }
-
-  .admin-transaction-details-title {
-    font-size: 17px;
-  }
-
-  .admin-transaction-details-description {
-    font-size: 12px;
-  }
-
-  .admin-transaction-details-grid {
-    gap: 10px;
-  }
-
-  .admin-transaction-detail-item {
-    min-height: 72px;
-    padding: 12px;
-  }
-
   .admin-transaction-view-button {
     min-height: 44px;
-  }
-
-  .admin-transaction-details-close {
-    width: 44px;
-    height: 44px;
-  }
-
-  .admin-transaction-reason-section {
-    padding: 14px;
   }
 }
 
 @media (max-width: 480px) {
-  .admin-transaction-details {
-    padding: 12px;
-    gap: 14px;
+  dialog.admin-transaction-modal {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 32px);
+    border-radius: 18px;
   }
 
-  .admin-transaction-details-header {
+  .admin-transaction-modal .admin-transaction-details {
+    padding: 16px 18px;
     gap: 10px;
   }
 
-  .admin-transaction-details-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+  .admin-transaction-modal .admin-transaction-details-title {
+    font-size: 17px;
   }
 
-  .admin-transaction-detail-item {
-    min-height: 66px;
-    padding: 12px;
-    gap: 5px;
+  .admin-transaction-modal .admin-transaction-detail-item {
+    grid-template-columns:
+      minmax(0, auto)
+      minmax(6px, 1fr)
+      minmax(0, auto);
+    gap: 6px;
+    padding: 4px 0;
   }
 
-  .admin-transaction-detail-item dt {
+  .admin-transaction-modal .admin-transaction-detail-item dt {
     font-size: 11px;
   }
 
-  .admin-transaction-detail-item dd {
-    font-size: 13px;
-  }
-
-  .admin-transaction-reason-section {
-    padding: 12px;
-  }
-
-  .admin-transaction-reason-title {
-    font-size: 13px;
-  }
-
-  .admin-transaction-reason-text {
+  .admin-transaction-modal .admin-transaction-detail-item dd {
+    max-width: 150px;
     font-size: 12px;
+  }
+
+  .admin-transaction-modal .admin-transaction-details-close {
+    width: 40px;
+    height: 40px;
   }
 }
 
+/* PREVENT CONTENT CLIPPING ON SHORT SCREENS */
+
+@media (max-height: 650px) {
+  dialog.admin-transaction-modal {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  dialog.admin-transaction-modal::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* REDUCED MOTION */
+
 @media (prefers-reduced-motion: reduce) {
   .admin-transaction-view-button,
-  .admin-transaction-details-close {
+  .admin-transaction-modal .admin-transaction-details-close {
     transition: none;
   }
+}
+
+dialog.admin-transaction-modal
+  button.admin-transaction-details-close:hover {
+  background: var(--glass-pressed, #dcebd5);
+  color: var(--color-primary);
+}
+
+dialog.admin-transaction-modal
+  button.admin-transaction-details-close:active {
+  background: var(--color-accent);
+  color: var(--color-primary);
+  transform: scale(0.92);
+}
+
+dialog.admin-transaction-modal
+  button.admin-transaction-details-close {
+  transition:
+    background-color 180ms ease,
+    transform 120ms ease;
 }

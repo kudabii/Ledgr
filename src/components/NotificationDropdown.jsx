@@ -16,8 +16,6 @@ import { useAuth } from "../context/AuthContext";
 import { useNotifications } from "../context/NotificationsContext";
 import "./NotificationDropdown.css";
 
-
-
 const notificationIcons = {
   deposit: ArrowDownLeft,
   withdraw: ArrowUpRight,
@@ -49,6 +47,7 @@ function NotificationDropdown() {
     getUnreadCount,
     markAsRead,
     markAllAsRead,
+    getPreferences,
   } = useNotifications();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -70,6 +69,13 @@ function NotificationDropdown() {
 
   const notifications = getNotifications(recipientId);
   const unreadCount = getUnreadCount(recipientId);
+
+  // GET NOTIFICATION PREFERENCES
+
+  const preferences = getPreferences(recipientId);
+
+  const showNotificationBadge =
+    preferences.showBadge && unreadCount > 0;
 
   const recentNotifications = notifications.slice(0, 5);
 
@@ -138,7 +144,11 @@ function NotificationDropdown() {
           isOpen ? "notification-button-open" : ""
         }`}
         onClick={() => setIsOpen((previous) => !previous)}
-        aria-label={`Notifications, ${unreadCount} unread`}
+        aria-label={
+          preferences.showBadge
+            ? `Notifications, ${unreadCount} unread`
+            : "Notifications"
+        }
         aria-expanded={isOpen}
         aria-controls={
           isOpen ? "notification-dropdown-menu" : undefined
@@ -150,7 +160,7 @@ function NotificationDropdown() {
           aria-hidden="true"
         />
 
-        {unreadCount > 0 && (
+        {showNotificationBadge && (
           <span
             className="notification-count"
             aria-hidden="true"

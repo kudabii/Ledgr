@@ -328,8 +328,7 @@ function StatementPreview({ statement }) {
           </p>
 
           <p className="statement-document-notice">
-            This statement was generated electronically by Ledgr for
-            demonstration purposes.
+            This statement was generated electronically by Ledgr.
           </p>
         </footer>
       </section>

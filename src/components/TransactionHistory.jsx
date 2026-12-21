@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   SearchX,
+  RotateCcw,
 } from "lucide-react";
 
 import useDebounce from "../hooks/useDebounce";
@@ -19,6 +20,8 @@ import {
   formatDate,
   sortTransactions,
 } from "../utils/transactionUtils";
+
+import "./TransactionHistory.css";
 
 const TRANSACTIONS_PER_PAGE = 10;
 
@@ -293,6 +296,8 @@ function TransactionHistory({ transactions = [] }) {
               </div>
             </div>
 
+            {/* TRANSACTION TYPE FILTER */}
+
             <div className="transaction-type-filter">
               <Dropdown
                 options={TRANSACTION_TYPES}
@@ -345,6 +350,8 @@ function TransactionHistory({ transactions = [] }) {
             </div>
           </div>
 
+          {/* FILTER RESULTS SUMMARY */}
+
           <div className="transaction-filter-summary">
             <p
               className="transaction-results-count"
@@ -357,14 +364,21 @@ function TransactionHistory({ transactions = [] }) {
 
             {hasActiveFilters && (
               <button
-                className="btn btn-secondary transaction-reset-filters"
+                className="transaction-reset-filters"
                 type="button"
                 onClick={handleResetFilters}
               >
-                Reset filters
+                <RotateCcw
+                  size={14}
+                  aria-hidden="true"
+                />
+
+                <span>Reset filters</span>
               </button>
             )}
           </div>
+
+          {/* DATE RANGE VALIDATION */}
 
           {isInvalidDateRange && (
             <p
@@ -411,14 +425,6 @@ function TransactionHistory({ transactions = [] }) {
             <p className="empty-state-description">
               Try adjusting your search or filters.
             </p>
-
-            <button
-              className="btn btn-secondary"
-              type="button"
-              onClick={handleResetFilters}
-            >
-              Reset filters
-            </button>
           </div>
         ) : (
           <>

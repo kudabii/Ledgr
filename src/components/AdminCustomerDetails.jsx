@@ -15,6 +15,7 @@ import {
   SearchX,
   ChevronLeft,
   ChevronRight,
+  RotateCcw,
 } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
@@ -37,6 +38,8 @@ import Toast from "./Toast";
 import Dropdown from "./Dropdown";
 import DateRangeFilter from "./DateRangeFilter";
 import Loader from "./Loader";
+
+import "./AdminCustomerDetails.css";
 
 const TRANSACTIONS_PER_PAGE = 10;
 
@@ -601,105 +604,115 @@ function AdminCustomerDetails() {
               View and filter this customer's transactions.
             </p>
           </div>
-
-          <span
-            className="customer-details-transaction-count"
-            aria-live="polite"
-          >
-            {isIncompleteRange
-              ? "Select a date range"
-              : `${filteredTransactions.length.toLocaleString()} ${
-                  filteredTransactions.length === 1
-                    ? "transaction"
-                    : "transactions"
-                }`}
-          </span>
         </div>
 
         {/* TRANSACTION FILTERS */}
 
-        <div className="customer-details-filters">
-          <div className="customer-details-search-wrapper">
-            {isSearching ? (
-              <Loader
-                size={18}
-                className="customer-details-search-icon search-loader"
-              />
-            ) : (
-              <Search
-                size={18}
-                className="customer-details-search-icon"
-                aria-hidden="true"
-              />
-            )}
+        <div className="customer-details-filter-controls">
+          <div className="customer-details-filters">
+            <div className="customer-details-search-wrapper">
+              {isSearching ? (
+                <Loader
+                  size={18}
+                  className="customer-details-search-icon search-loader"
+                />
+              ) : (
+                <Search
+                  size={18}
+                  className="customer-details-search-icon"
+                  aria-hidden="true"
+                />
+              )}
 
-            <input
-              type="search"
-              className="form-input customer-details-search-input"
-              placeholder="Search reference, type or amount"
-              aria-label="Search customer transactions"
-              value={search}
-              onChange={(event) => {
-                updateFilters(
-                  {
-                    search: event.target.value,
+              <input
+                type="search"
+                className="form-input customer-details-search-input"
+                placeholder="Search reference, type or amount"
+                aria-label="Search customer transactions"
+                value={search}
+                onChange={(event) => {
+                  updateFilters(
+                    {
+                      search: event.target.value,
+                      page: 1,
+                    },
+                    true,
+                  );
+                }}
+              />
+            </div>
+
+            <Dropdown
+              options={TRANSACTION_TYPE_OPTIONS}
+              value={transactionType}
+              className="customer-details-type-filter"
+              ariaLabel="Filter by transaction direction"
+              onChange={(value) => {
+                updateFilters({
+                  type: value,
+                  page: 1,
+                });
+              }}
+            />
+
+            <div className="customer-details-date-filter">
+              <DateRangeFilter
+                period={period}
+                startDate={startDate}
+                endDate={endDate}
+                onPeriodChange={(value) => {
+                  updateFilters({
+                    period: value,
+                    startDate: "",
+                    endDate: "",
                     page: 1,
-                  },
-                  true,
-                );
-              }}
-            />
+                  });
+                }}
+                onStartDateChange={(value) => {
+                  updateFilters({
+                    startDate: value,
+                    page: 1,
+                  });
+                }}
+                onEndDateChange={(value) => {
+                  updateFilters({
+                    endDate: value,
+                    page: 1,
+                  });
+                }}
+              />
+            </div>
           </div>
 
-          <Dropdown
-            options={TRANSACTION_TYPE_OPTIONS}
-            value={transactionType}
-            className="customer-details-type-filter"
-            ariaLabel="Filter by transaction direction"
-            onChange={(value) => {
-              updateFilters({
-                type: value,
-                page: 1,
-              });
-            }}
-          />
+          {/* FILTER RESULTS SUMMARY */}
 
-          <div className="customer-details-date-filter">
-            <DateRangeFilter
-              period={period}
-              startDate={startDate}
-              endDate={endDate}
-              onPeriodChange={(value) => {
-                updateFilters({
-                  period: value,
-                  startDate: "",
-                  endDate: "",
-                  page: 1,
-                });
-              }}
-              onStartDateChange={(value) => {
-                updateFilters({
-                  startDate: value,
-                  page: 1,
-                });
-              }}
-              onEndDateChange={(value) => {
-                updateFilters({
-                  endDate: value,
-                  page: 1,
-                });
-              }}
-            />
+          <div className="customer-details-filter-summary">
+            <span
+              className="customer-details-transaction-count"
+              aria-live="polite"
+            >
+              {isSearching
+                ? "Searching..."
+                : isIncompleteRange
+                  ? "Select a valid date range"
+                  : `${filteredTransactions.length.toLocaleString()} of ${transactions.length.toLocaleString()} transactions`}
+            </span>
+
+            {hasFilters && (
+              <button
+                type="button"
+                className="customer-details-reset-filters"
+                onClick={resetFilters}
+              >
+                <RotateCcw
+                  size={14}
+                  aria-hidden="true"
+                />
+
+                <span>Reset filters</span>
+              </button>
+            )}
           </div>
-
-          <button
-            type="button"
-            className="btn customer-details-reset-filters"
-            onClick={resetFilters}
-            disabled={!hasFilters}
-          >
-            Reset
-          </button>
         </div>
 
         {/* TRANSACTION RESULTS */}
@@ -762,16 +775,6 @@ function AdminCustomerDetails() {
                               ? "Try adjusting your search or filters."
                               : "Transactions will appear here when this account has financial activity."}
                         </p>
-
-                        {hasFilters && (
-                          <button
-                            type="button"
-                            className="btn customer-details-clear-filters"
-                            onClick={resetFilters}
-                          >
-                            Clear filters
-                          </button>
-                        )}
                       </div>
                     </td>
                   </tr>
@@ -842,45 +845,47 @@ function AdminCustomerDetails() {
               of {filteredTransactions.length} transactions
             </p>
 
-            <div className="customer-pagination-controls">
-              <button
-                type="button"
-                className="btn pagination-button"
-                disabled={activePage === 1 || isSearching}
-                onClick={() =>
-                  setCurrentPage(activePage - 1)
-                }
-              >
-                <ChevronLeft
-                  size={16}
-                  className="pagination-icon"
-                />
+            {totalPages > 1 && (
+              <div className="customer-pagination-controls">
+                <button
+                  type="button"
+                  className="btn pagination-button"
+                  disabled={activePage === 1 || isSearching}
+                  onClick={() =>
+                    setCurrentPage(activePage - 1)
+                  }
+                >
+                  <ChevronLeft
+                    size={16}
+                    className="pagination-icon"
+                  />
 
-                Previous
-              </button>
+                  Previous
+                </button>
 
-              <span className="customer-page-number">
-                Page {activePage} of {totalPages}
-              </span>
+                <span className="customer-page-number">
+                  Page {activePage} of {totalPages}
+                </span>
 
-              <button
-                type="button"
-                className="btn pagination-button"
-                disabled={
-                  activePage === totalPages || isSearching
-                }
-                onClick={() =>
-                  setCurrentPage(activePage + 1)
-                }
-              >
-                Next
+                <button
+                  type="button"
+                  className="btn pagination-button"
+                  disabled={
+                    activePage === totalPages || isSearching
+                  }
+                  onClick={() =>
+                    setCurrentPage(activePage + 1)
+                  }
+                >
+                  Next
 
-                <ChevronRight
-                  size={16}
-                  className="pagination-icon"
-                />
-              </button>
-            </div>
+                  <ChevronRight
+                    size={16}
+                    className="pagination-icon"
+                  />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

@@ -1,4 +1,6 @@
-/* CUSTOMER DETAILS PAGE */
+/* ========================================
+   CUSTOMER DETAILS PAGE
+======================================== */
 
 .dashboard-layout .admin-customer-details-page {
   display: flex;
@@ -8,7 +10,9 @@
   min-width: 0;
 }
 
-/* CUSTOMER PROFILE */
+/* ========================================
+   CUSTOMER PROFILE
+======================================== */
 
 .admin-customer-details-page .customer-profile-card {
   width: 100%;
@@ -20,12 +24,17 @@
   box-sizing: border-box;
 }
 
-.admin-customer-details-page .customer-profile-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 16px;
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-profile-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  margin: 0;
 }
 
 .admin-customer-details-page .customer-profile-identity {
@@ -107,30 +116,39 @@
   background: var(--glass-field-hover);
 }
 
-.admin-customer-details-page .customer-profile-copy-button:focus-visible {
+.admin-customer-details-page
+  .customer-profile-copy-button:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(22, 69, 29, 0.2);
 }
 
 /* PROFILE ACTIONS */
 
-.admin-customer-details-page .customer-profile-actions {
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-profile-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-shrink: 0;
+  width: auto;
+  min-width: 0;
+  height: auto;
   margin: 0;
+  padding: 0;
 }
 
 /* CUSTOMER CONTACT INFORMATION */
 
-.admin-customer-details-page .customer-profile-information {
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-profile-information {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   width: 100%;
-  margin-top: 24px;
-  padding-top: 20px;
+  margin-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -162,9 +180,13 @@
   overflow-wrap: anywhere;
 }
 
-/* FINANCIAL SUMMARY GRID */
+/* ========================================
+   FINANCIAL SUMMARY GRID
+======================================== */
 
-.dashboard-layout .admin-customer-details-page .customer-summary-grid {
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
@@ -223,7 +245,9 @@
   overflow-wrap: anywhere;
 }
 
-/* ACCOUNT RESTRICTION NOTICE */
+/* ========================================
+   ACCOUNT RESTRICTION NOTICE
+======================================== */
 
 .admin-customer-details-page .customer-restriction-notice {
   display: flex;
@@ -236,7 +260,8 @@
   color: var(--color-warning);
 }
 
-.admin-customer-details-page .customer-restriction-notice.restriction-suspended {
+.admin-customer-details-page
+  .customer-restriction-notice.restriction-suspended {
   background: #fdf0f1;
   border-color: #efd4d9;
   color: var(--color-error);
@@ -267,12 +292,14 @@
   white-space: pre-wrap;
 }
 
-/* TRANSACTION HISTORY */
+/* ========================================
+   TRANSACTION HISTORY
+======================================== */
 
 .admin-customer-details-page .customer-details-transactions {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
   min-width: 0;
   padding: 24px;
@@ -296,26 +323,42 @@
   gap: 6px;
 }
 
-.admin-customer-details-page .customer-details-transaction-count {
-  color: var(--color-muted);
-  font-size: 12px;
-}
+/* ========================================
+   TRANSACTION FILTER CONTROLS
+======================================== */
 
-/* TRANSACTION FILTERS */
-
-.admin-customer-details-page .customer-details-filters {
+.admin-customer-details-page .customer-details-filter-controls {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   width: 100%;
   min-width: 0;
 }
 
-.admin-customer-details-page .customer-details-search-wrapper {
-  position: relative;
-  flex: 1 1 240px;
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filters {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
   min-width: 0;
+  margin: 0;
+}
+
+/* SEARCH FIELD */
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-search-wrapper {
+  position: relative;
+  flex: 1 1 260px;
+  width: 100%;
+  max-width: 400px;
+  min-width: 0;
+  margin-right: auto;
 }
 
 .admin-customer-details-page .customer-details-search-icon {
@@ -323,65 +366,284 @@
   top: 50%;
   left: 14px;
   transform: translateY(-50%);
-  color: var(--color-muted);
+  color: var(--color-primary);
   pointer-events: none;
 }
 
-.admin-customer-details-page .customer-details-search-input {
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-search-input {
   width: 100%;
+  height: 44px;
   min-height: 44px;
-  padding: 12px 14px 12px 42px;
-  background: var(--glass-field);
-  border: none;
-  border-radius: var(--radius-md);
+  margin: 0;
+  padding: 10px 14px 10px 40px;
   box-sizing: border-box;
-}
-
-.admin-customer-details-page .customer-details-search-input:focus {
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--glass-control, #e5efdf);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 13px;
   outline: none;
-  border: none;
-  background: var(--glass-pressed);
+  box-shadow: none;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
-.admin-customer-details-page .customer-details-search-input:focus-visible {
-  box-shadow: 0 0 0 3px rgba(22, 69, 29, 0.15);
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-search-input:hover,
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-search-input:focus {
+  border-color: transparent;
+  background: var(--glass-pressed, #dcebd5);
+  outline: none;
+  box-shadow: none;
 }
 
-.admin-customer-details-page .customer-details-type-filter {
-  min-width: 150px;
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-search-input:focus-visible {
+  box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.25);
 }
+
+/* TRANSACTION TYPE FILTER */
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filters
+  > :not(.customer-details-search-wrapper):not(.customer-details-date-filter) {
+  flex: 0 0 190px;
+  width: 190px;
+  min-width: 190px;
+  max-width: 190px;
+}
+
+/* DATE RANGE FILTER */
 
 .admin-customer-details-page .customer-details-date-filter {
-  min-width: 0;
+  flex: 0 1 auto;
+  min-width: 190px;
   max-width: 100%;
 }
 
-.admin-customer-details-page .customer-details-reset-filters,
-.admin-customer-details-page .customer-details-clear-filters {
-  min-height: 42px;
-  padding: 10px 16px;
-  border: none;
+.admin-customer-details-page
+  .customer-details-date-filter
+  .dropdown {
+  width: 190px;
+  min-width: 190px;
+}
+
+/* DROPDOWN TRIGGERS */
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filters
+  .dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--glass-control);
+  background: var(--glass-control, #e5efdf);
   color: var(--color-primary);
+  font-family: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
+  box-shadow: none;
   cursor: pointer;
+  transition: background-color 180ms ease;
 }
 
-.admin-customer-details-page .customer-details-reset-filters:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filters
+  .dropdown-trigger:hover,
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filters
+  .dropdown-open
+  .dropdown-trigger {
+  background: var(--glass-pressed, #dcebd5);
 }
 
-/* TRANSACTION TABLE */
+.admin-customer-details-page
+  .customer-details-filters
+  .dropdown-value {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-customer-details-page
+  .customer-details-filters
+  .dropdown-chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filters
+  .dropdown-menu {
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filters
+  .dropdown-trigger:focus-visible {
+  outline: none;
+  border-color: transparent;
+  box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.25);
+}
+
+/* ========================================
+   FILTER RESULTS SUMMARY
+======================================== */
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+}
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-transaction-count {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ========================================
+   RESET FILTERS ACTION
+======================================== */
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filter-summary
+  .customer-details-reset-filters {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  min-height: 24px;
+  margin: 0 0 0 auto;
+  padding: 4px 0;
+  border: none;
+  border-radius: 4px;
+  outline: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    opacity 180ms ease,
+    transform 120ms ease;
+}
+
+.admin-customer-details-page
+  .customer-details-reset-filters svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+
+/* HOVER */
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filter-summary
+  .customer-details-reset-filters:hover {
+  background: transparent;
+  color: var(--color-primary-hover, #103516);
+  box-shadow: none;
+}
+
+.admin-customer-details-page
+  .customer-details-reset-filters:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-customer-details-page
+  .customer-details-reset-filters:hover svg {
+  transform: rotate(-25deg);
+}
+
+/* ACTIVE */
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filter-summary
+  .customer-details-reset-filters:active {
+  background: transparent;
+  opacity: 0.65;
+  transform: scale(0.97);
+}
+
+/* KEYBOARD FOCUS */
+
+.dashboard-layout
+  .admin-customer-details-page
+  .customer-details-filter-summary
+  .customer-details-reset-filters:focus-visible {
+  outline: none;
+  background: transparent;
+  box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.25);
+}
+
+/* ========================================
+   TRANSACTION TABLE
+======================================== */
 
 .admin-customer-details-page .customer-details-results {
   width: 100%;
   min-width: 0;
+  max-width: 100%;
 }
 
-.admin-customer-details-page .customer-details-results .table-wrapper {
+.admin-customer-details-page
+  .customer-details-results
+  .table-wrapper {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
@@ -424,7 +686,9 @@
   color: var(--color-error);
 }
 
-/* EMPTY STATE */
+/* ========================================
+   EMPTY STATE
+======================================== */
 
 .admin-customer-details-page .customer-details-empty {
   display: flex;
@@ -462,7 +726,9 @@
   line-height: 1.6;
 }
 
-/* PAGINATION */
+/* ========================================
+   PAGINATION
+======================================== */
 
 .admin-customer-details-page .customer-details-pagination {
   display: flex;
@@ -470,6 +736,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .admin-customer-details-page .customer-pagination-info {
@@ -489,10 +757,14 @@
   white-space: nowrap;
 }
 
-/* TABLET */
+/* ========================================
+   TABLET
+======================================== */
 
 @media (max-width: 1100px) {
-  .dashboard-layout .admin-customer-details-page .customer-summary-grid {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -501,7 +773,18 @@
   }
 }
 
-/* SMALL TABLET AND MOBILE */
+@media (max-width: 1024px) {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-search-wrapper {
+    flex: 1 1 220px;
+    max-width: 400px;
+  }
+}
+
+/* ========================================
+   SMALL TABLET AND MOBILE
+======================================== */
 
 @media (max-width: 768px) {
   .dashboard-layout .admin-customer-details-page {
@@ -513,17 +796,15 @@
     padding: 18px;
   }
 
-  .admin-customer-details-page .customer-profile-header {
-    align-items: flex-start;
-    flex-wrap: nowrap;
-    gap: 12px;
-  }
-
-  .admin-customer-details-page .customer-profile-information {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-profile-information {
     gap: 18px;
   }
 
-  .dashboard-layout .admin-customer-details-page .customer-summary-grid {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-summary-grid {
     gap: 12px;
   }
 
@@ -536,22 +817,81 @@
     font-size: 19px;
   }
 
-  .admin-customer-details-page .customer-details-search-wrapper {
-    flex-basis: 100%;
+  /* TRANSACTION FILTERS */
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px;
   }
 
-  .admin-customer-details-page .customer-details-search-input {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-search-wrapper {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    margin-right: 0;
+  }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-search-input {
     font-size: 16px;
+  }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-filters
+    > :not(.customer-details-search-wrapper):not(.customer-details-date-filter) {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .admin-customer-details-page .customer-details-date-filter {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-customer-details-page
+    .customer-details-date-filter
+    .dropdown {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-customer-details-page
+    .customer-details-date-filter:has(input, .date-picker) {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-filter-summary
+    .customer-details-reset-filters {
+    min-height: 44px;
   }
 }
 
-/* MOBILE */
+/* ========================================
+   MOBILE
+======================================== */
 
 @media (max-width: 480px) {
   .admin-customer-details-page .customer-profile-card,
   .admin-customer-details-page .customer-details-transactions {
     padding: 14px;
     border-radius: 16px;
+  }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-profile-header {
+    gap: 8px;
   }
 
   .admin-customer-details-page .customer-profile-identity {
@@ -578,18 +918,22 @@
     font-size: 12px;
   }
 
-  .admin-customer-details-page .customer-profile-information {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-profile-information {
     grid-template-columns: 1fr;
     gap: 16px;
-    margin-top: 18px;
-    padding-top: 16px;
+    margin-top: 16px;
+    padding-top: 14px;
   }
 
   .admin-customer-details-page .customer-profile-info-value {
     font-size: 13px;
   }
 
-  .dashboard-layout .admin-customer-details-page .customer-summary-grid {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-summary-grid {
     gap: 10px;
   }
 
@@ -618,11 +962,44 @@
     font-size: 16px;
   }
 
-  .admin-customer-details-page .customer-details-type-filter,
-  .admin-customer-details-page .customer-details-date-filter,
-  .admin-customer-details-page .customer-details-reset-filters {
-    width: 100%;
+  /* TRANSACTION FILTERS */
+
+  .admin-customer-details-page .customer-details-filter-controls {
+    gap: 8px;
   }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-filters
+    .dropdown-trigger {
+    padding-inline: 12px;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-filter-summary {
+    gap: 8px;
+  }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-transaction-count,
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-filter-summary
+    .customer-details-reset-filters {
+    font-size: 11px;
+  }
+
+  .admin-customer-details-page
+    .customer-details-reset-filters svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* PAGINATION */
 
   .admin-customer-details-page .customer-details-pagination {
     flex-direction: column;
@@ -636,140 +1013,92 @@
     gap: 8px;
   }
 
+  /* RESTRICTION NOTICE */
+
   .admin-customer-details-page .customer-restriction-notice {
     padding: 14px;
     gap: 10px;
   }
 }
 
-/* EXTRA SMALL MOBILE */
+/* ========================================
+   EXTRA SMALL MOBILE
+======================================== */
 
 @media (max-width: 360px) {
-  .dashboard-layout .admin-customer-details-page .customer-summary-grid {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-summary-grid {
     grid-template-columns: 1fr;
   }
 
   .admin-customer-details-page .customer-summary-value {
     font-size: 20px;
   }
-}
 
-/* TRANSACTION FILTER ALIGNMENT */
-
-.dashboard-layout .admin-customer-details-page
-.customer-details-filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px 180px auto;
-  align-items: center;
-  gap: 12px;
-}
-
-.customer-details-filters > * {
-  min-width: 0;
-  width: 100%;
-}
-
-.customer-details-filters .customer-details-reset-filters {
-  width: auto;
-  white-space: nowrap;
-}
-
-/* TABLET */
-
-@media (max-width: 1024px) {
-  .dashboard-layout .admin-customer-details-page
-  .customer-details-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* MOBILE */
+/* ========================================
+   REDUCED MOTION
+======================================== */
 
-@media (max-width: 600px) {
-  .dashboard-layout .admin-customer-details-page
-  .customer-details-filters {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .admin-customer-details-page .customer-profile-copy-button,
+  .admin-customer-details-page .customer-details-search-input,
+  .admin-customer-details-page .customer-details-reset-filters,
+  .admin-customer-details-page .customer-details-reset-filters svg,
+  .admin-customer-details-page .dropdown-trigger {
+    transition: none;
   }
 
-  .customer-details-filters .customer-details-reset-filters {
+  .admin-customer-details-page
+    .customer-details-reset-filters:active,
+  .admin-customer-details-page
+    .customer-details-reset-filters:hover svg {
+    transform: none;
+  }
+}
+
+/* FIX DESKTOP FILTER ALIGNMENT */
+
+@media (min-width: 769px) {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px 190px;
+    align-items: end;
+    gap: 12px;
+  }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-date-filter {
+    width: 190px;
+    min-width: 0;
+    max-width: 190px;
+    margin: 0;
+  }
+
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-date-filter > * {
     width: 100%;
-  }
-}
-
-/* CUSTOMER PROFILE ALIGNMENT */
-
-.dashboard-layout .admin-customer-details-page
-.customer-profile-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 12px;
-  min-height: 0;
-  height: auto;
-  padding: 0;
-  margin: 0;
-}
-
-.dashboard-layout .admin-customer-details-page
-.customer-profile-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  width: auto;
-  min-width: 0;
-  height: auto;
-  margin: 0;
-  padding: 0;
-}
-
-.dashboard-layout .admin-customer-details-page
-.customer-profile-information {
-  margin-top: 20px;
-  padding-top: 16px;
-}
-
-@media (max-width: 480px) {
-  .dashboard-layout .admin-customer-details-page
-  .customer-profile-header {
-    gap: 8px;
+    min-width: 0;
   }
 
-  .dashboard-layout .admin-customer-details-page
-  .customer-profile-information {
-    margin-top: 16px;
-    padding-top: 14px;
-  }
-}
+  /* Allow custom date controls additional space */
 
-/* TABLET AND MOBILE FILTER ALIGNMENT */
-
-@media (max-width: 1024px) {
-  .dashboard-layout .admin-customer-details-page
-  .customer-details-filters {
-    grid-template-columns:
-      minmax(0, 1fr)
-      minmax(0, 1fr)
-      auto;
-    gap: 10px;
-  }
-
-  .dashboard-layout .admin-customer-details-page
-  .customer-details-search-wrapper {
+  .dashboard-layout
+    .admin-customer-details-page
+    .customer-details-date-filter:has(input, .date-picker) {
     grid-column: 1 / -1;
-  }
-
-  .dashboard-layout .admin-customer-details-page
-  .customer-details-type-filter {
-    min-width: 0;
     width: 100%;
-  }
-
-  .dashboard-layout .admin-customer-details-page
-  .customer-details-reset-filters {
-    grid-column: auto;
-    width: auto;
-    min-width: 0;
-    padding: 10px 12px;
-    white-space: nowrap;
+    max-width: none;
   }
 }

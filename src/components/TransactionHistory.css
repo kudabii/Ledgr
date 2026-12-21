@@ -1,0 +1,244 @@
+/* ========================================
+   TRANSACTION HISTORY FILTERS
+======================================== */
+
+.dashboard-layout
+  .transaction-history
+  .transaction-history-filters {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* SEARCH */
+
+.transaction-history .transaction-search {
+  flex: 1 1 220px;
+  max-width: 400px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+/* TRANSACTION TYPE */
+
+.transaction-history .transaction-type-filter {
+  flex: 0 0 190px;
+  min-width: 0;
+}
+
+/* DATE FILTERS */
+
+.transaction-history .transaction-date-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.transaction-history .transaction-date-filter-group {
+  min-width: 0;
+}
+
+/* ========================================
+   FILTER RESULTS SUMMARY
+======================================== */
+
+.dashboard-layout
+  .transaction-history
+  .transaction-filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+}
+
+.transaction-history .transaction-results-count {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ========================================
+   RESET FILTERS ACTION
+======================================== */
+
+.dashboard-layout
+  .transaction-history
+  .transaction-filter-summary
+  .transaction-reset-filters {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  min-height: 24px;
+  margin: 0 0 0 auto;
+  padding: 4px 0;
+  border: none;
+  border-radius: 4px;
+  outline: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    opacity 180ms ease,
+    transform 120ms ease;
+}
+
+.transaction-history .transaction-reset-filters svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+
+/* HOVER */
+
+.dashboard-layout
+  .transaction-history
+  .transaction-filter-summary
+  .transaction-reset-filters:hover {
+  background: transparent;
+  color: var(--color-primary-hover, #103516);
+  box-shadow: none;
+}
+
+.transaction-history
+  .transaction-reset-filters:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.transaction-history
+  .transaction-reset-filters:hover svg {
+  transform: rotate(-25deg);
+}
+
+/* ACTIVE */
+
+.dashboard-layout
+  .transaction-history
+  .transaction-filter-summary
+  .transaction-reset-filters:active {
+  background: transparent;
+  opacity: 0.65;
+  transform: scale(0.97);
+}
+
+/* KEYBOARD FOCUS */
+
+.dashboard-layout
+  .transaction-history
+  .transaction-filter-summary
+  .transaction-reset-filters:focus-visible {
+  outline: none;
+  background: transparent;
+  box-shadow: 0 0 0 3px rgba(105, 155, 80, 0.25);
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 1024px) {
+  .transaction-history .transaction-search {
+    flex: 1 1 100%;
+    max-width: none;
+    margin-right: 0;
+  }
+
+  .transaction-history .transaction-type-filter {
+    flex: 1 1 160px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-layout
+    .transaction-history
+    .transaction-history-filters {
+    gap: 10px;
+  }
+
+  .transaction-history .transaction-type-filter {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .transaction-history .transaction-date-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1 1 100%;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .transaction-history .transaction-date-filter-group {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .transaction-history .transaction-date-picker {
+    width: 100%;
+  }
+
+  .dashboard-layout
+    .transaction-history
+    .transaction-filter-summary
+    .transaction-reset-filters {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-layout
+    .transaction-history
+    .transaction-filter-summary {
+    gap: 8px;
+  }
+
+  .transaction-history .transaction-results-count {
+    font-size: 11px;
+  }
+
+  .dashboard-layout
+    .transaction-history
+    .transaction-filter-summary
+    .transaction-reset-filters {
+    font-size: 11px;
+  }
+
+  .transaction-history .transaction-reset-filters svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .transaction-history .transaction-reset-filters,
+  .transaction-history .transaction-reset-filters svg {
+    transition: none;
+    transform: none;
+  }
+}

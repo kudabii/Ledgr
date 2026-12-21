@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+} from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
 import { useApprovals } from "../context/ApprovalsContext";
@@ -12,6 +17,8 @@ import AdminBalanceModal from "./AdminBalanceModal";
 import Toast from "./Toast";
 import Dropdown from "./Dropdown";
 import Loader from "./Loader";
+
+import "./AdminCustomers.css";
 
 const CUSTOMERS_PER_PAGE = 10;
 
@@ -217,81 +224,102 @@ function AdminCustomers() {
               Manage balances and account restrictions.
             </p>
           </div>
-
-          <span className="customer-count">
-            {accounts.length} customers
-          </span>
         </div>
 
-        {/* CUSTOMER FILTERS */}
+        {/* CUSTOMER FILTER CONTROLS */}
 
-        <div className="customer-filters">
-          <div className="customer-search-wrapper">
-            {isSearching ? (
-              <Loader
-                size={18}
-                className="customer-search-icon search-loader"
-              />
-            ) : (
-              <Search
-                size={18}
-                className="customer-search-icon"
-                aria-hidden="true"
-              />
-            )}
+        <div className="customer-filter-controls">
+          <div className="customer-filters">
+            <div className="customer-search-wrapper">
+              {isSearching ? (
+                <Loader
+                  size={18}
+                  className="customer-search-icon search-loader"
+                />
+              ) : (
+                <Search
+                  size={18}
+                  className="customer-search-icon"
+                  aria-hidden="true"
+                />
+              )}
 
-            <input
-              type="search"
-              className="form-input customer-search-input"
-              placeholder="Search name or account number"
-              aria-label="Search customers"
-              value={search}
-              onChange={(event) => {
-                updateFilters(
-                  {
-                    search: event.target.value,
+              <input
+                type="search"
+                className="form-input customer-search-input"
+                placeholder="Search name or account number"
+                aria-label="Search customers"
+                value={search}
+                onChange={(event) => {
+                  updateFilters(
+                    {
+                      search: event.target.value,
+                      page: 1,
+                    },
+                    true,
+                  );
+                }}
+              />
+            </div>
+
+            {/* ACCOUNT TYPE AND STATUS FILTERS */}
+
+            <div className="customer-filter-options">
+              <Dropdown
+                options={ACCOUNT_TYPE_OPTIONS}
+                value={accountType}
+                className="customer-type-filter"
+                ariaLabel="Filter by account type"
+                onChange={(value) => {
+                  updateFilters({
+                    type: value,
                     page: 1,
-                  },
-                  true,
-                );
-              }}
-            />
+                  });
+                }}
+              />
+
+              <Dropdown
+                options={ACCOUNT_STATUS_OPTIONS}
+                value={accountStatus}
+                className="customer-status-filter"
+                ariaLabel="Filter by account status"
+                onChange={(value) => {
+                  updateFilters({
+                    status: value,
+                    page: 1,
+                  });
+                }}
+              />
+            </div>
           </div>
 
-          <Dropdown
-            options={ACCOUNT_TYPE_OPTIONS}
-            value={accountType}
-            className="customer-type-filter"
-            ariaLabel="Filter by account type"
-            onChange={(value) => {
-              updateFilters({
-                type: value,
-                page: 1,
-              });
-            }}
-          />
+          {/* FILTER RESULTS SUMMARY */}
 
-          <Dropdown
-            options={ACCOUNT_STATUS_OPTIONS}
-            value={accountStatus}
-            className="customer-status-filter"
-            ariaLabel="Filter by account status"
-            onChange={(value) => {
-              updateFilters({
-                status: value,
-                page: 1,
-              });
-            }}
-          />
+          <div className="customer-filter-summary">
+            <span
+              className="customer-count"
+              aria-live="polite"
+            >
+              {isSearching
+                ? "Searching..."
+                : `${filteredCustomers.length} of ${accounts.length} customers`}
+            </span>
 
-          <button
-            type="button"
-            className="btn customer-reset-filters"
-            onClick={resetFilters}
-            disabled={!hasFilters}
-          >
-            Reset
-          </button>
+            {hasFilters && (
+              <button
+                type="button"
+                className="customer-reset-filters"
+                onClick={resetFilters}
+              >
+                <RotateCcw
+                  size={14}
+                  aria-hidden="true"
+                />
+
+                <span>Reset filters</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* CUSTOMER TABLE */}

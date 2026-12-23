@@ -61,15 +61,11 @@ export default function AdminAnalytics() {
   }
 
   function setPeriod(value) {
-    updateFilters({ period: value });
+    updateFilters({ period: value, startDate: "", endDate: "" });
   }
 
-  function setStartDate(value) {
-    updateFilters({ startDate: value });
-  }
-
-  function setEndDate(value) {
-    updateFilters({ endDate: value });
+  function setDateRange(startDate, endDate) {
+    updateFilters({ period: "custom", startDate, endDate });
   }
 
   // GET FILTERED TRANSACTIONS
@@ -158,8 +154,7 @@ export default function AdminAnalytics() {
           onPeriodChange={setPeriod}
           startDate={startDate}
           endDate={endDate}
-          onStartDateChange={setStartDate}
-          onEndDateChange={setEndDate}
+          onRangeChange={setDateRange}
         />
       </section>
 

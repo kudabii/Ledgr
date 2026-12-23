@@ -7,7 +7,7 @@ export default function AuditLogDetails({
   log,
   onClose,
   formatAction,
-  formatAdminRole,
+formatAdminRole,
   formatAuditDate,
   formatCategory,
   formatDetailLabel,

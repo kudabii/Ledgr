@@ -27,7 +27,7 @@ import { delay } from "../utils/delay";
 import DashboardHeader from "./DashboardHeader";
 import Loader from "./Loader";
 import Toast from "./Toast";
-import DatePicker from "./DatePicker";
+import DateRangePicker from "./DateRangePicker";
 import "./StatementsPage.css";
 
 // GET TODAY'S DATE
@@ -352,7 +352,6 @@ function StatementsPage() {
   const endDate =
     searchParams.get("endDate") ?? getToday();
 
-  const [statement, setStatement] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [message, setMessage] = useState("");
@@ -379,18 +378,8 @@ function StatementsPage() {
     });
   }
 
-  function setStartDate(value) {
-    updateDateFilters({
-      startDate: value,
-      endDate,
-    });
-  }
-
-  function setEndDate(value) {
-    updateDateFilters({
-      startDate,
-      endDate: value,
-    });
+  function setStatementRange(startDate, endDate) {
+    updateDateFilters({ startDate, endDate });
   }
 
   // VALIDATE DATE FORMAT
@@ -413,6 +402,19 @@ function StatementsPage() {
     isValidDate(endDate) &&
     startDate <= endDate &&
     endDate <= today;
+
+  // Load the current month's statement immediately on entry.
+  // An explicitly selected range in the URL takes precedence.
+  const [statement, setStatement] = useState(() => {
+    if (!account || !isValidDateRange) return null;
+
+    try {
+      const result = generateStatement(account, startDate, endDate);
+      return result.success ? result.statement : null;
+    } catch {
+      return null;
+    }
+  });
 
   const hasDateChanges =
     statement &&
@@ -581,44 +583,16 @@ function StatementsPage() {
           onSubmit={handleGenerateStatement}
           aria-busy={isGenerating}
         >
-          <div className="form-group statement-date-group">
-            <label
-              className="form-label statement-date-label"
-              htmlFor="statement-start-date"
-            >
-              Start date
-            </label>
-
-            <DatePicker
-              id="statement-start-date"
-              className="statement-date-picker"
-              ariaLabel="Start date"
-              value={startDate}
-              max={endDate || today}
-              disabled={isGenerating || isDownloading}
-              onChange={setStartDate}
-            />
-          </div>
-
-          <div className="form-group statement-date-group">
-            <label
-              className="form-label statement-date-label"
-              htmlFor="statement-end-date"
-            >
-              End date
-            </label>
-
-            <DatePicker
-              id="statement-end-date"
-              className="statement-date-picker"
-              ariaLabel="End date"
-              value={endDate}
-              min={startDate}
-              max={today}
-              disabled={isGenerating || isDownloading}
-              onChange={setEndDate}
-            />
-          </div>
+          <DateRangePicker
+            className="statement-range-picker"
+            ariaLabel="Statement period"
+            startDate={startDate}
+            endDate={endDate}
+            max={today}
+            allowClear={false}
+            disabled={isGenerating || isDownloading}
+            onChange={setStatementRange}
+          />
 
           <button
             className="btn statement-generate-button"

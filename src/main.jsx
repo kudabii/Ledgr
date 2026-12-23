@@ -7,6 +7,7 @@ import "./components.css";
 import "./theme.css";
 import "./components/AccountRestriction.css";
 import "./components/AdminCustomerDetails.css";
+import "./components/FilterControls.css";
 import App from "./App.jsx";
 
 import { AuthProvider } from "./context/AuthContext.jsx";

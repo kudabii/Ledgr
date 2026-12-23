@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useAccounts } from "../context/AccountsContext";
 import { useApprovals } from "../context/ApprovalsContext";
@@ -16,9 +11,7 @@ import CustomerTable from "./CustomerTable";
 import AdminBalanceModal from "./AdminBalanceModal";
 import Toast from "./Toast";
 import Dropdown from "./Dropdown";
-import Loader from "./Loader";
-
-import "./AdminCustomers.css";
+import CustomerSearch from "./CustomerSearch";
 
 const CUSTOMERS_PER_PAGE = 10;
 
@@ -35,6 +28,13 @@ const ACCOUNT_STATUS_OPTIONS = [
   { value: "suspended", label: "Suspended" },
 ];
 
+function matchesCustomerSearch(account, term) {
+  return (
+    account.name.toLowerCase().includes(term) ||
+    String(account.accountNumber).includes(term)
+  );
+}
+
 function AdminCustomers() {
   const { accounts } = useAccounts();
   const { submitStatusRequest } = useApprovals();
@@ -44,6 +44,11 @@ function AdminCustomers() {
   // URL FILTERS
 
   const search = searchParams.get("search") || "";
+  const customerNumber = searchParams.get("customer") || "";
+
+  const searchCustomer = accounts.find(
+    (account) => account.accountNumber === customerNumber,
+  );
 
   const typeParam = searchParams.get("type");
   const statusParam = searchParams.get("status");
@@ -109,26 +114,28 @@ function AdminCustomers() {
 
   const debouncedSearch = useDebounce(search, 300);
 
-  const isSearching = search !== debouncedSearch;
+  const isSearching =
+    !customerNumber && Boolean(search) && search !== debouncedSearch;
 
-  const searchTerm = debouncedSearch.trim().toLowerCase();
+  const searchTerm = search ? debouncedSearch.trim().toLowerCase() : "";
 
-  // FILTER CUSTOMERS
+  // ACCOUNT TYPE AND STATUS APPLY TO THE TABLE AND SUGGESTIONS.
 
-  const filteredCustomers = accounts.filter((account) => {
-    const matchesSearch =
-      account.name.toLowerCase().includes(searchTerm) ||
-      account.accountNumber.includes(searchTerm);
-
+  const eligibleCustomers = accounts.filter((account) => {
     const matchesType =
       accountType === "all" || account.type === accountType;
 
     const matchesStatus =
-      accountStatus === "all" ||
-      account.status === accountStatus;
+      accountStatus === "all" || account.status === accountStatus;
 
-    return matchesSearch && matchesType && matchesStatus;
+    return matchesType && matchesStatus;
   });
+
+  const filteredCustomers = eligibleCustomers.filter((account) =>
+    customerNumber
+      ? account.accountNumber === customerNumber
+      : matchesCustomerSearch(account, searchTerm),
+  );
 
   // PAGINATION
 
@@ -152,6 +159,7 @@ function AdminCustomers() {
 
   const hasFilters =
     search !== "" ||
+    customerNumber !== "" ||
     accountType !== "all" ||
     accountStatus !== "all";
 
@@ -160,6 +168,7 @@ function AdminCustomers() {
   function resetFilters() {
     updateFilters({
       search: "",
+      customer: "",
       type: "all",
       status: "all",
       page: 1,
@@ -224,102 +233,72 @@ function AdminCustomers() {
               Manage balances and account restrictions.
             </p>
           </div>
+
+          <span className="customer-count">
+            {accounts.length} customers
+          </span>
         </div>
 
-        {/* CUSTOMER FILTER CONTROLS */}
+        {/* CUSTOMER FILTERS */}
 
-        <div className="customer-filter-controls">
-          <div className="customer-filters">
-            <div className="customer-search-wrapper">
-              {isSearching ? (
-                <Loader
-                  size={18}
-                  className="customer-search-icon search-loader"
-                />
-              ) : (
-                <Search
-                  size={18}
-                  className="customer-search-icon"
-                  aria-hidden="true"
-                />
-              )}
+        <div className="customer-filters">
+          <CustomerSearch
+            accounts={eligibleCustomers}
+            search={search}
+            selectedNumber={customerNumber}
+            selectedName={searchCustomer?.name || customerNumber}
+            onSearch={(value) => {
+              updateFilters(
+                { search: value, customer: "", page: 1 },
+                true,
+              );
+            }}
+            onSelect={(accountNumber) => {
+              updateFilters({
+                search: "",
+                customer: accountNumber,
+                page: 1,
+              });
+            }}
+            onClear={() => {
+              updateFilters({ search: "", customer: "", page: 1 });
+            }}
+          />
 
-              <input
-                type="search"
-                className="form-input customer-search-input"
-                placeholder="Search name or account number"
-                aria-label="Search customers"
-                value={search}
-                onChange={(event) => {
-                  updateFilters(
-                    {
-                      search: event.target.value,
-                      page: 1,
-                    },
-                    true,
-                  );
-                }}
-              />
-            </div>
+          <Dropdown
+            options={ACCOUNT_TYPE_OPTIONS}
+            value={accountType}
+            className="customer-type-filter"
+            ariaLabel="Filter by account type"
+            onChange={(value) => {
+              updateFilters({
+                type: value,
+                page: 1,
+              });
+            }}
+          />
 
-            {/* ACCOUNT TYPE AND STATUS FILTERS */}
+          <Dropdown
+            options={ACCOUNT_STATUS_OPTIONS}
+            value={accountStatus}
+            className="customer-status-filter"
+            ariaLabel="Filter by account status"
+            onChange={(value) => {
+              updateFilters({
+                status: value,
+                page: 1,
+              });
+            }}
+          />
 
-            <div className="customer-filter-options">
-              <Dropdown
-                options={ACCOUNT_TYPE_OPTIONS}
-                value={accountType}
-                className="customer-type-filter"
-                ariaLabel="Filter by account type"
-                onChange={(value) => {
-                  updateFilters({
-                    type: value,
-                    page: 1,
-                  });
-                }}
-              />
-
-              <Dropdown
-                options={ACCOUNT_STATUS_OPTIONS}
-                value={accountStatus}
-                className="customer-status-filter"
-                ariaLabel="Filter by account status"
-                onChange={(value) => {
-                  updateFilters({
-                    status: value,
-                    page: 1,
-                  });
-                }}
-              />
-            </div>
-          </div>
-
-          {/* FILTER RESULTS SUMMARY */}
-
-          <div className="customer-filter-summary">
-            <span
-              className="customer-count"
-              aria-live="polite"
-            >
-              {isSearching
-                ? "Searching..."
-                : `${filteredCustomers.length} of ${accounts.length} customers`}
-            </span>
-
-            {hasFilters && (
-              <button
-                type="button"
-                className="customer-reset-filters"
-                onClick={resetFilters}
-              >
-                <RotateCcw
-                  size={14}
-                  aria-hidden="true"
-                />
-
-                <span>Reset filters</span>
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            className="btn customer-reset-filters"
+            onClick={resetFilters}
+            disabled={!hasFilters}
+          >
+            Reset
+          </button>
         </div>
 
         {/* CUSTOMER TABLE */}

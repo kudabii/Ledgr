@@ -1,5 +1,7 @@
 import Skeleton from "./Skeleton";
 
+import "./AdminDashboard.css";
+
 function AdminDashboardSkeleton() {
   return (
     <main
@@ -8,28 +10,84 @@ function AdminDashboardSkeleton() {
       aria-label="Loading admin dashboard"
       aria-busy="true"
     >
-      {/* DASHBOARD HEADER */}
+      {/* DASHBOARD HEADING AND DATE FILTER */}
 
-      <div className="dashboard-header skeleton-dashboard-header">
-        <div className="skeleton-header-content">
-          <Skeleton width="280px" height="28px" />
-          <Skeleton width="320px" height="14px" />
-        </div>
-
-        <div className="skeleton-header-actions">
-          <Skeleton width="122px" height="48px" radius="12px" />
-        </div>
-      </div>
-
-      {/* DATE RANGE FILTER */}
-
-      <div className="admin-dashboard-filters">
-        <div className="admin-overview-heading">
-          <Skeleton width="170px" height="20px" />
-          <Skeleton width="330px" height="14px" />
+      <div className="admin-dashboard-toolbar">
+        <div className="dashboard-header">
+          <div className="skeleton-header-content">
+            <Skeleton width="250px" height="28px" />
+            <Skeleton width="300px" height="14px" />
+          </div>
         </div>
 
         <Skeleton width="180px" height="44px" radius="12px" />
+      </div>
+
+      {/* FINANCIAL ANALYTICS */}
+
+      <section className="admin-overview-charts" aria-hidden="true">
+        <div className="analytics-chart-card transaction-volume-chart">
+          <div className="analytics-chart-header transaction-activity-header">
+            <div className="transaction-activity-heading">
+              <Skeleton width="155px" height="19px" />
+              <Skeleton width="210px" height="13px" />
+            </div>
+            <Skeleton width="108px" height="40px" radius="9px" />
+          </div>
+
+          <div className="admin-overview-skeleton-plot">
+            <div className="admin-overview-skeleton-axis">
+              {Array.from({ length: 5 }, (_, index) => (
+                <Skeleton key={index} width="32px" height="11px" />
+              ))}
+            </div>
+
+            <div className="admin-overview-skeleton-bars">
+              {[46, 68, 55, 80, 62, 92, 74].map((height, index) => (
+                <div className="admin-overview-skeleton-group" key={index}>
+                  <Skeleton width="29%" height={`${height}%`} radius="4px" />
+                  <Skeleton width="29%" height={`${height * 0.65}%`} radius="4px" />
+                  <Skeleton width="29%" height={`${height * 0.45}%`} radius="4px" />
+                </div>
+              ))}
+            </div>
+
+            <div className="admin-overview-skeleton-days">
+              {Array.from({ length: 7 }, (_, index) => (
+                <Skeleton key={index} width="24px" height="10px" />
+              ))}
+            </div>
+          </div>
+
+          <div className="admin-overview-skeleton-legend">
+            <Skeleton width="70px" height="12px" />
+            <Skeleton width="82px" height="12px" />
+            <Skeleton width="67px" height="12px" />
+          </div>
+        </div>
+
+        <div className="analytics-chart-card revenue-trend-chart">
+          <div className="analytics-chart-header">
+            <Skeleton width="140px" height="19px" />
+            <Skeleton width="205px" height="13px" />
+          </div>
+
+          <div className="revenue-trend-summary">
+            <Skeleton width="100px" height="12px" />
+            <Skeleton width="155px" height="28px" />
+          </div>
+
+          <Skeleton
+            className="admin-overview-skeleton-revenue"
+            height="150px"
+            radius="8px"
+          />
+        </div>
+      </section>
+
+      <div className="admin-overview-summary-heading">
+        <Skeleton width="220px" height="19px" />
+        <Skeleton width="125px" height="14px" />
       </div>
 
       {/* SUMMARY CARDS */}

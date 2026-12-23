@@ -643,26 +643,7 @@ export default function AdminAuditLogs() {
 
       {/* AUDIT ACCESS INFORMATION */}
 
-      <div className="audit-access-notice">
-        <ShieldCheck
-          size={19}
-          className="audit-access-icon"
-        />
-
-        <div className="audit-access-content">
-          <strong className="audit-access-title">
-            {isChecker
-              ? "Full audit activity"
-              : "Customer and your administrative activity"}
-          </strong>
-
-          <p className="audit-access-description">
-            {isChecker
-              ? "You can view all administrator and customer records, including unverified attempts."
-              : "You can view and export customer records and your own administrative records."}
-          </p>
-        </div>
-      </div>
+  
 
       {/* SUMMARY CARDS */}
 
@@ -727,7 +708,7 @@ export default function AdminAuditLogs() {
               type="search"
               className="form-input audit-search-input"
               aria-label="Search audit records"
-              placeholder="Search activities..."
+              placeholder="Search name, action or reference"              
               value={search}
               onChange={(event) =>
                 updateFilters(

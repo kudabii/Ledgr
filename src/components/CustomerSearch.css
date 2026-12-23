@@ -1,0 +1,204 @@
+/* CUSTOMER SEARCH — shared by both admin search toolbars. */
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete {
+  position: relative;
+  overflow: visible;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-open {
+  z-index: 30;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete .customer-autocomplete-input {
+  padding-right: 36px;
+}
+
+/* Reserve space for the clear button only when it is visible. */
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-has-value .customer-autocomplete-input {
+  padding-right: 62px;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-controls {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transform: translateY(-50%);
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 25px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-button:hover {
+  background: var(--color-control-hover, #dcebd5);
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-button:active {
+  background: var(--glass-pressed, #dcebd5);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-chevron {
+  transition: transform 180ms ease;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-open .customer-autocomplete-chevron {
+  transform: rotate(180deg);
+}
+
+/* SUGGESTIONS — float below the search without moving the table. */
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 31;
+  box-sizing: border-box;
+  width: max(100%, 260px);
+  max-width: calc(100vw - 56px);
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--glass-floating-shadow, 0 12px 32px rgba(0, 0, 0, 0.08));
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-list::-webkit-scrollbar {
+  display: none;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-option:hover,
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-option[aria-selected="true"],
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-option:focus-visible {
+  background: var(--glass-control, #e5efdf);
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-option:active {
+  background: var(--glass-pressed, #dcebd5);
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--glass-control, #e5efdf);
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-name {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-number {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-empty {
+  margin: 0;
+  padding: 14px 10px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* Keep the existing single-row toolbar, including on mobile. */
+
+@media (max-width: 480px) {
+  .dashboard-layout.dashboard-layout-rebrand
+    :is(
+      .admin-customers-page .customer-filters,
+      .admin-transactions-page .admin-transaction-filters
+    ) > .customer-autocomplete {
+    min-width: min(112px, 40%);
+  }
+
+  :is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete .customer-autocomplete-search-icon {
+    left: 8px;
+    width: 14px;
+    height: 14px;
+  }
+
+  :is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete .customer-autocomplete-input {
+    padding-left: 25px;
+    padding-right: 27px;
+  }
+
+  :is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-has-value .customer-autocomplete-input {
+    padding-right: 47px;
+  }
+
+  :is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-controls {
+    right: 3px;
+    gap: 0;
+  }
+
+  :is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-button {
+    width: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.admin-customers-page, .admin-transactions-page) .customer-autocomplete-chevron {
+    transition: none;
+  }
+}

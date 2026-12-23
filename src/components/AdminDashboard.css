@@ -1,0 +1,350 @@
+/* ADMIN OVERVIEW — GRAPH-FIRST LAYOUT */
+
+.dashboard-layout .admin-dashboard .admin-dashboard-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-width: 0;
+}
+
+.dashboard-layout
+  .admin-dashboard
+  .admin-dashboard-toolbar
+  .dashboard-header {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.admin-dashboard-toolbar .date-range-filter {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.admin-dashboard .admin-overview-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* CHART CARDS */
+
+.admin-dashboard
+  .admin-overview-charts
+  > .analytics-chart-card {
+  grid-column: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 320px;
+  padding: 18px;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: none;
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .analytics-chart-header {
+  gap: 6px;
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .transaction-activity-header {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .transaction-activity-heading {
+  min-width: 0;
+  flex: 1 1 150px;
+  gap: 5px;
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .section-description {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 12px;
+}
+
+/* TRANSACTION ACTIVITY DROPDOWN */
+
+.admin-dashboard
+  .admin-overview-charts
+  .transaction-activity-dropdown {
+  flex: 0 0 132px;
+  width: 132px;
+  max-width: 100%;
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .transaction-activity-dropdown
+  .dropdown-trigger {
+  width: 100%;
+}
+
+/* CHART CONTAINER */
+
+.admin-dashboard
+  .admin-overview-charts
+  .analytics-chart-container {
+  margin-top: auto;
+  width: 100%;
+  min-width: 0;
+}
+
+/* REVENUE TRENDS */
+
+.admin-dashboard
+  .admin-overview-charts
+  .revenue-trend-summary {
+  gap: 4px;
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .revenue-trend-label {
+  font-size: 12px;
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .revenue-trend-value {
+  font-size: clamp(20px, 2.4cqi, 27px);
+  font-weight: 650;
+  color: var(--color-primary);
+}
+
+.admin-dashboard
+  .admin-overview-charts
+  .analytics-chart-empty {
+  min-height: 180px;
+  padding: 16px 8px;
+}
+
+/* INCOMPLETE CUSTOM DATE RANGE */
+
+.admin-dashboard .admin-overview-charts-incomplete {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-dashboard
+  .admin-overview-charts-incomplete
+  > .analytics-chart-card {
+  min-height: 180px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* SUMMARY SECTION */
+
+.admin-dashboard .admin-overview-summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-width: 0;
+}
+
+.admin-dashboard
+  .admin-overview-summary-heading
+  .section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* VIEW FULL ANALYTICS */
+
+.admin-dashboard .admin-overview-analytics-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-dashboard .admin-overview-analytics-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-dashboard .admin-overview-analytics-link:active {
+  opacity: 0.65;
+}
+
+.admin-dashboard
+  .admin-overview-analytics-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* CHART SKELETON */
+
+.admin-dashboard-skeleton
+  .transaction-activity-header
+  > .skeleton {
+  flex: 0 0 132px;
+  max-width: 100%;
+}
+
+.admin-dashboard-skeleton .admin-overview-skeleton-plot {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-rows: 166px auto;
+  gap: 8px;
+  margin-top: auto;
+  min-width: 0;
+}
+
+.admin-dashboard-skeleton .admin-overview-skeleton-axis {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.admin-dashboard-skeleton .admin-overview-skeleton-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
+}
+
+.admin-dashboard-skeleton .admin-overview-skeleton-group {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-dashboard-skeleton .admin-overview-skeleton-days {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-dashboard-skeleton .admin-overview-skeleton-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-dashboard-skeleton .admin-overview-skeleton-revenue {
+  margin-top: auto;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@container (max-width: 900px) {
+  .admin-dashboard .admin-overview-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-layout
+    .admin-dashboard
+    .admin-dashboard-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* COMPACT DATE FILTER */
+
+  .admin-dashboard-toolbar .date-range-filter {
+    align-self: flex-end;
+    align-items: flex-end;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .admin-dashboard-toolbar .date-range-dropdown {
+    width: 160px;
+    max-width: 100%;
+  }
+
+  /* CUSTOM DATE RANGE */
+
+  .admin-dashboard-toolbar
+    .date-range-filter:has(.custom-date-range) {
+    width: 100%;
+  }
+
+  .admin-dashboard-toolbar .custom-date-range {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* CHARTS */
+
+  .admin-dashboard .admin-overview-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-dashboard
+    .admin-overview-charts
+    > .analytics-chart-card {
+    min-height: 0;
+    padding: 14px 12px;
+    border-radius: 16px;
+  }
+
+  .admin-dashboard
+    .admin-overview-charts
+    .transaction-activity-header {
+    align-items: flex-start;
+  }
+
+  .admin-dashboard
+    .admin-overview-summary-heading
+    .section-title {
+    font-size: 15px;
+  }
+
+  /* DATE FILTER SKELETON */
+
+  .admin-dashboard-skeleton
+    .admin-dashboard-toolbar
+    > .skeleton {
+    align-self: flex-end;
+    max-width: 160px;
+  }
+}

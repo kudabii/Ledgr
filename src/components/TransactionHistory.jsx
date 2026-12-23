@@ -5,13 +5,13 @@ import {
   ChevronLeft,
   ChevronRight,
   SearchX,
-  RotateCcw,
 } from "lucide-react";
 
 import useDebounce from "../hooks/useDebounce";
 import Loader from "./Loader";
 import Dropdown from "./Dropdown";
-import DatePicker from "./DatePicker";
+import DateRangeFilter from "./DateRangeFilter";
+import { getDateRange } from "../utils/adminUtils";
 import TransactionReceiptModal from "./TransactionReceiptModal";
 
 import {
@@ -20,8 +20,6 @@ import {
   formatDate,
   sortTransactions,
 } from "../utils/transactionUtils";
-
-import "./TransactionHistory.css";
 
 const TRANSACTIONS_PER_PAGE = 10;
 
@@ -53,8 +51,14 @@ function TransactionHistory({ transactions = [] }) {
     ? requestedType
     : "all";
 
-  const startDate = searchParams.get("from") || "";
-  const endDate = searchParams.get("to") || "";
+  const customStart = searchParams.get("from") || "";
+  const customEnd = searchParams.get("to") || "";
+  const requestedPeriod = searchParams.get("period");
+  const validPresets = ["today", "yesterday", "7", "30", "this-month", "last-month", "all"];
+  const period = validPresets.includes(requestedPeriod)
+    ? requestedPeriod
+    : customStart || customEnd ? "custom" : "all";
+  const { startDate, endDate } = getDateRange(period, customStart, customEnd);
 
   const requestedPage = Number(searchParams.get("page"));
 
@@ -73,8 +77,6 @@ function TransactionHistory({ transactions = [] }) {
   const isSearching = searchQuery !== debouncedSearch;
 
   const normalizedQuery = debouncedSearch.trim().toLowerCase();
-
-  const today = getLocalDate(new Date());
 
   const isInvalidDateRange =
     startDate && endDate && startDate > endDate;
@@ -191,12 +193,39 @@ function TransactionHistory({ transactions = [] }) {
 
   // UPDATE DATE FILTERS
 
-  function handleStartDateChange(value) {
-    updateFilter("from", value);
+  function handleDateRangeChange(from, to) {
+    setSearchParams(
+      (previousParams) => {
+        const params = new URLSearchParams(previousParams);
+
+        params.delete("period");
+
+        if (from) params.set("from", from);
+        else params.delete("from");
+
+        if (to) params.set("to", to);
+        else params.delete("to");
+
+        params.delete("page");
+        return params;
+      },
+      { preventScrollReset: true },
+    );
   }
 
-  function handleEndDateChange(value) {
-    updateFilter("to", value);
+  function handlePeriodChange(value) {
+    setSearchParams(
+      (previousParams) => {
+        const params = new URLSearchParams(previousParams);
+        if (value === "all") params.delete("period");
+        else params.set("period", value);
+        params.delete("from");
+        params.delete("to");
+        params.delete("page");
+        return params;
+      },
+      { preventScrollReset: true },
+    );
   }
 
   // RESET FILTERS
@@ -208,6 +237,7 @@ function TransactionHistory({ transactions = [] }) {
 
         params.delete("search");
         params.delete("type");
+        params.delete("period");
         params.delete("from");
         params.delete("to");
         params.delete("page");
@@ -288,15 +318,13 @@ function TransactionHistory({ transactions = [] }) {
                 <input
                   className="form-input transaction-search-input"
                   type="search"
-                  placeholder="Search transactions..."
+                  placeholder="Search name, amount or reference"
                   aria-label="Search transactions"
                   value={searchQuery}
                   onChange={handleSearchChange}
                 />
               </div>
             </div>
-
-            {/* TRANSACTION TYPE FILTER */}
 
             <div className="transaction-type-filter">
               <Dropdown
@@ -308,49 +336,18 @@ function TransactionHistory({ transactions = [] }) {
               />
             </div>
 
-            {/* DATE FILTERS */}
+            {/* DATE RANGE FILTER */}
 
-            <div className="transaction-date-filters">
-              <div className="transaction-date-filter-group">
-                <label
-                  className="form-label transaction-date-filter-label"
-                  htmlFor="history-start-date"
-                >
-                  From
-                </label>
-
-                <DatePicker
-                  id="history-start-date"
-                  className="transaction-date-picker"
-                  value={startDate}
-                  max={endDate || today}
-                  onChange={handleStartDateChange}
-                  ariaLabel="Filter transactions from date"
-                />
-              </div>
-
-              <div className="transaction-date-filter-group">
-                <label
-                  className="form-label transaction-date-filter-label"
-                  htmlFor="history-end-date"
-                >
-                  To
-                </label>
-
-                <DatePicker
-                  id="history-end-date"
-                  className="transaction-date-picker"
-                  value={endDate}
-                  min={startDate || undefined}
-                  max={today}
-                  onChange={handleEndDateChange}
-                  ariaLabel="Filter transactions to date"
-                />
-              </div>
-            </div>
+            <DateRangeFilter
+              className="transaction-range-filter"
+              period={period}
+              startDate={startDate}
+              endDate={endDate}
+              onPeriodChange={handlePeriodChange}
+              onRangeChange={handleDateRangeChange}
+              ariaLabel="Filter transactions by date range"
+            />
           </div>
-
-          {/* FILTER RESULTS SUMMARY */}
 
           <div className="transaction-filter-summary">
             <p
@@ -364,21 +361,14 @@ function TransactionHistory({ transactions = [] }) {
 
             {hasActiveFilters && (
               <button
-                className="transaction-reset-filters"
+                className="btn btn-secondary transaction-reset-filters"
                 type="button"
                 onClick={handleResetFilters}
               >
-                <RotateCcw
-                  size={14}
-                  aria-hidden="true"
-                />
-
-                <span>Reset filters</span>
+                Reset filters
               </button>
             )}
           </div>
-
-          {/* DATE RANGE VALIDATION */}
 
           {isInvalidDateRange && (
             <p
@@ -425,6 +415,14 @@ function TransactionHistory({ transactions = [] }) {
             <p className="empty-state-description">
               Try adjusting your search or filters.
             </p>
+
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={handleResetFilters}
+            >
+              Reset filters
+            </button>
           </div>
         ) : (
           <>

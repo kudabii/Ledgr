@@ -18,10 +18,21 @@ const METRIC_OPTIONS = [
   { label: "Transaction Count", value: "count" },
 ];
 
+const OVERVIEW_METRIC_OPTIONS = [
+  { label: "Amount", value: "amount" },
+  { label: "Count", value: "count" },
+];
+
 const COLORS = {
   deposits: "#2563eb",
   withdrawals: "#94a3b8",
   transfers: "#14b8a6",
+};
+
+const OVERVIEW_COLORS = {
+  deposits: "#246138",
+  withdrawals: "#b4dc92",
+  transfers: "#4b9680",
 };
 
 function formatChartDate(value) {
@@ -34,7 +45,16 @@ function formatChartDate(value) {
   );
 }
 
-export default function TransactionVolumeChart({ data = [] }) {
+export default function TransactionVolumeChart({
+  data = [],
+  variant = "analytics",
+}) {
+  const isOverview = variant === "overview";
+  const colors = isOverview ? OVERVIEW_COLORS : COLORS;
+  const metricOptions = isOverview
+    ? OVERVIEW_METRIC_OPTIONS
+    : METRIC_OPTIONS;
+
   // URL METRIC FILTER
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -98,12 +118,14 @@ export default function TransactionVolumeChart({ data = [] }) {
           <h2 className="section-title">Transaction Activity</h2>
 
           <p className="section-description">
-            Compare deposits, withdrawals and transfers over time.
+            {isOverview
+              ? "Deposits, withdrawals and transfers."
+              : "Compare deposits, withdrawals and transfers over time."}
           </p>
         </div>
 
         <Dropdown
-          options={METRIC_OPTIONS}
+          options={metricOptions}
           value={metric}
           onChange={setMetric}
           className="transaction-activity-dropdown"
@@ -119,7 +141,7 @@ export default function TransactionVolumeChart({ data = [] }) {
         </div>
       ) : (
         <div className="analytics-chart-container transaction-activity-container">
-          <ResponsiveContainer width="100%" height={320}>
+          <ResponsiveContainer width="100%" height={isOverview ? 240 : 320}>
             <BarChart
               data={data}
               barGap={4}
@@ -127,7 +149,7 @@ export default function TransactionVolumeChart({ data = [] }) {
               margin={{
                 top: 16,
                 right: 12,
-                left: 8,
+                left: isOverview ? 0 : 8,
                 bottom: 10,
               }}
             >
@@ -142,7 +164,7 @@ export default function TransactionVolumeChart({ data = [] }) {
                 tickFormatter={formatChartDate}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: isOverview ? 11 : 12 }}
                 tickMargin={12}
                 minTickGap={20}
               />
@@ -151,9 +173,9 @@ export default function TransactionVolumeChart({ data = [] }) {
                 tickFormatter={formatAxisValue}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: isOverview ? 11 : 12 }}
                 allowDecimals={isAmount}
-                width={75}
+                width={isOverview ? 58 : 75}
               />
 
               <Tooltip
@@ -172,35 +194,35 @@ export default function TransactionVolumeChart({ data = [] }) {
                 iconType="circle"
                 iconSize={9}
                 wrapperStyle={{
-                  fontSize: "13px",
-                  paddingTop: "20px",
+                  fontSize: isOverview ? "11px" : "13px",
+                  paddingTop: isOverview ? "8px" : "20px",
                 }}
               />
 
               <Bar
                 dataKey={depositKey}
                 name="Deposits"
-                fill={COLORS.deposits}
+                fill={colors.deposits}
                 radius={[4, 4, 0, 0]}
-                maxBarSize={28}
+                maxBarSize={isOverview ? 20 : 28}
                 animationDuration={500}
               />
 
               <Bar
                 dataKey={withdrawalKey}
                 name="Withdrawals"
-                fill={COLORS.withdrawals}
+                fill={colors.withdrawals}
                 radius={[4, 4, 0, 0]}
-                maxBarSize={28}
+                maxBarSize={isOverview ? 20 : 28}
                 animationDuration={500}
               />
 
               <Bar
                 dataKey={transferKey}
                 name="Transfers"
-                fill={COLORS.transfers}
+                fill={colors.transfers}
                 radius={[4, 4, 0, 0]}
-                maxBarSize={28}
+                maxBarSize={isOverview ? 20 : 28}
                 animationDuration={500}
               />
             </BarChart>

@@ -1,0 +1,423 @@
+/* SHARED DATE RANGE PICKER */
+
+.range-picker {
+  position: relative;
+  min-width: 0;
+  width: 220px;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+/* Above page headings (100), below the fixed global header (110). */
+.range-picker-open {
+  z-index: 105;
+}
+
+.range-picker .range-picker-trigger {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 12px);
+  background: var(--color-control, var(--glass-field));
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.range-picker .range-picker-trigger:hover:not(:disabled),
+.range-picker-open .range-picker-trigger {
+  background: var(--color-control-hover, var(--glass-field-hover));
+}
+
+.range-picker .range-picker-has-clear {
+  padding-right: 28px;
+}
+
+.range-picker-icon,
+.range-picker-chevron {
+  flex-shrink: 0;
+}
+
+.range-picker-value {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.range-picker .range-picker-clear {
+  position: absolute;
+  right: 2px;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.range-picker .range-picker-clear:hover:not(:disabled) {
+  background: var(--glass-pressed);
+}
+
+.range-picker .range-picker-calendar {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: auto;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  min-height: 0;
+  padding: 12px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 14px);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+/* Only the calendar body scrolls on very short screens.
+   Keep Cancel and Apply outside that scrollable area. */
+.range-picker-calendar-body,
+.range-picker-presets {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.range-picker-calendar-body::-webkit-scrollbar,
+.range-picker-presets::-webkit-scrollbar {
+  display: none;
+}
+
+.range-picker-calendar-header,
+.range-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.range-picker-calendar-header strong {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.range-picker .range-picker-navigation {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--glass-field);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.range-picker .range-picker-navigation:hover:not(:disabled) {
+  background: var(--glass-pressed);
+}
+
+.range-picker-instruction {
+  margin: 8px 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.range-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.range-picker-weekdays {
+  margin-bottom: 4px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.range-picker .range-picker-day {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.range-picker .range-picker-day-outside {
+  color: var(--color-muted);
+  opacity: 0.65;
+}
+
+.range-picker .range-picker-day-today {
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.range-picker .range-picker-day:hover:not(:disabled),
+.range-picker .range-picker-day-within {
+  background: var(--glass-control);
+  color: var(--color-primary);
+}
+
+.range-picker .range-picker-day-selected,
+.range-picker .range-picker-day-selected:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: #fff;
+  opacity: 1;
+}
+
+.range-picker-footer {
+  flex-shrink: 0;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.range-picker .range-picker-cancel,
+.range-picker .range-picker-apply {
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.range-picker .range-picker-cancel {
+  color: var(--color-primary);
+  background: var(--glass-field);
+}
+
+.range-picker .range-picker-cancel:hover {
+  background: var(--glass-pressed);
+}
+
+.range-picker .range-picker-apply {
+  color: #fff;
+  background: var(--color-primary);
+}
+
+.range-picker .range-picker-apply:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.range-picker button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.range-picker button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* CUSTOMER TRANSACTION HISTORY — THREE COMPACT CONTROLS */
+
+.transaction-history .transaction-history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.transaction-history .transaction-history-filters .transaction-search {
+  flex: 0 1 245px;
+  width: 245px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.transaction-history .transaction-history-filters .transaction-search-input {
+  height: 44px;
+  padding-left: 34px;
+  padding-right: 8px;
+  font-size: 12px;
+}
+
+.transaction-history .transaction-history-filters .transaction-search-icon {
+  left: 10px;
+}
+
+.transaction-history .transaction-history-filters .transaction-type-filter {
+  flex: 0 1 145px;
+  width: 145px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.transaction-history .transaction-history-filters .transaction-range-filter {
+  flex: 0 1 160px;
+  width: 160px;
+  max-width: 100%;
+}
+
+.transaction-history .transaction-history-filters .transaction-type-dropdown .dropdown-trigger {
+  padding-inline: 12px;
+  gap: 6px;
+}
+
+/* STATEMENT PERIOD — REQUIRED RANGE PLUS GENERATE BUTTON */
+
+.statements-page .statement-filter-card:has(.range-picker-open) {
+  position: relative;
+  z-index: 105;
+}
+
+.statements-page .statement-filter-card .statement-filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.statements-page .statement-filter-form .statement-range-picker {
+  width: 250px;
+  flex: 0 1 250px;
+}
+
+.statements-page .statement-filter-form .statement-generate-button {
+  width: auto;
+  max-width: 100%;
+}
+
+/* ADMIN PRESETS — KEEP THE EXISTING PERIOD OPTIONS COMPACT */
+
+.date-range-filter.ledgr-period-filter {
+  width: fit-content;
+  max-width: 100%;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.date-range-filter.ledgr-period-filter > .dropdown.date-range-dropdown {
+  width: 160px;
+  max-width: 100%;
+}
+
+.date-range-filter.ledgr-period-filter > .range-picker {
+  width: 205px;
+  max-width: 100%;
+}
+
+.admin-dashboard .admin-dashboard-toolbar .date-range-filter.ledgr-period-filter {
+  align-self: flex-end;
+}
+
+.admin-transactions-page .transaction-date-filter .date-range-filter.ledgr-period-filter,
+.customer-details-date-filter .date-range-filter.ledgr-period-filter {
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+.admin-transaction-filters:has(.ledgr-period-filter-custom) .transaction-date-filter,
+.customer-details-filters:has(.ledgr-period-filter-custom) .customer-details-date-filter {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .transaction-history .transaction-history-filters .transaction-search {
+    flex-basis: 100%;
+    width: 100%;
+    max-width: 295px;
+  }
+
+  .transaction-history .transaction-history-filters .transaction-type-filter {
+    flex: 0 1 145px;
+  }
+
+  .transaction-history .transaction-history-filters .transaction-range-filter {
+    flex: 0 1 160px;
+  }
+}
+
+/* DATE PRESETS — the same popover also contains the custom calendar. */
+.range-picker .range-picker-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.range-picker .range-picker-preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.range-picker .range-picker-preset:hover,
+.range-picker .range-picker-preset-selected {
+  background: var(--glass-control);
+  color: var(--color-primary);
+}
+
+.range-picker .range-picker-preset:last-child {
+  margin-top: 4px;
+  border-top: 1px solid var(--color-border);
+}
+
+.range-picker .range-picker-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 0;
+  margin-bottom: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.range-picker .range-picker-back:hover {
+  text-decoration: underline;
+}

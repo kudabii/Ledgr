@@ -1,0 +1,321 @@
+/* LEDGR — CONSISTENT SINGLE-ROW FILTER TOOLBARS
+   The search field shrinks first. No global button or dropdown changes. */
+
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .transaction-history .transaction-history-filters,
+  .admin-customers-page .customer-filters,
+  .admin-transactions-page .admin-transaction-filters,
+  .admin-customer-details-page .customer-details-filters,
+  .admin-audit-page .audit-toolbar,
+  .admin-approvals-page .approval-filters,
+  .invoices-page .invoice-toolbar
+) {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* SEARCH — 400px maximum, then shrink before the other controls. */
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .transaction-history-filters > .transaction-search,
+  .customer-filters > .customer-search-wrapper,
+  .admin-transaction-filters > .admin-transaction-search-wrapper,
+  .customer-details-filters > .customer-details-search-wrapper,
+  .audit-toolbar > .audit-search-wrapper,
+  .approval-filters > .approval-search-wrapper,
+  .invoice-toolbar > .invoice-search
+) {
+  flex: 0 999 400px;
+  width: 400px;
+  max-width: 100%;
+  min-width: min(74px, 20%);
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+  margin-block: 0;
+  box-sizing: border-box;
+}
+
+/* Allow inputs to shrink without changing the existing placeholder text.
+   The full value remains available while typing. */
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .transaction-search-wrapper > .transaction-search-input,
+  .customer-search-wrapper > .customer-search-input,
+  .admin-transaction-search-wrapper > .admin-transaction-search,
+  .customer-details-search-wrapper > .customer-details-search-input,
+  .audit-search-wrapper > .audit-search-input,
+  .approval-search-wrapper > .approval-search-input,
+  .invoice-search > .invoice-search-input,
+  .notifications-search-wrapper > .notifications-search-input
+) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .transaction-search-input,
+  .customer-search-input,
+  .admin-transaction-search,
+  .customer-details-search-input,
+  .audit-search-input,
+  .approval-search-input,
+  .invoice-search-input,
+  .notifications-search-input
+):focus {
+  text-overflow: clip;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .transaction-history .transaction-history-filters .transaction-search-wrapper {
+  min-width: 0;
+  width: 100%;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .transaction-history .transaction-history-filters .transaction-search-input {
+  height: 44px;
+  min-height: 44px;
+  padding-left: 38px;
+  padding-right: 9px;
+  font-size: 13px;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .transaction-history .transaction-history-filters .transaction-search-icon {
+  left: 12px;
+}
+
+/* STANDARD FILTERS — the preferred widths shrink with the toolbar. */
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .transaction-history-filters > .transaction-type-filter,
+  .admin-transaction-filters > .transaction-type-filter,
+  .customer-details-filters > .customer-details-type-filter,
+  .customer-filters > .customer-type-filter
+) {
+  flex: 0 1 clamp(150px, 18%, 180px);
+  width: clamp(150px, 18%, 180px);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .customer-filters > .customer-status-filter,
+  .approval-filters > .approval-status-filter,
+  .invoice-toolbar > .invoice-status-dropdown
+) {
+  flex: 0 1 clamp(132px, 17%, 165px);
+  width: clamp(132px, 17%, 165px);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .transaction-history-filters,
+  .admin-transaction-filters,
+  .customer-details-filters,
+  .customer-filters,
+  .audit-toolbar-filters,
+  .approval-filters,
+  .invoice-toolbar
+) .dropdown-trigger {
+  min-width: 0;
+  gap: 6px;
+  padding-inline: 10px;
+  box-sizing: border-box;
+}
+
+/* Reset stays at the end of the same line. */
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .customer-filters > .customer-reset-filters,
+  .admin-transaction-filters > .transaction-reset-filters,
+  .customer-details-filters > .customer-details-reset-filters
+) {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 11px;
+  box-sizing: border-box;
+}
+
+/* AUDIT LOGS — keep both filters together and on the right. */
+.dashboard-layout.dashboard-layout-rebrand
+  .admin-audit-page .audit-toolbar-filters {
+  display: flex;
+  flex: 0 1 auto;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .admin-audit-page .audit-toolbar-filters > .audit-activity-select {
+  flex: 0 1 185px;
+  width: 185px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .admin-audit-page .audit-toolbar-filters > .audit-sort-select {
+  flex: 0 1 140px;
+  width: 140px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* SINGLE DATE FILTER — one control for presets and the calendar. */
+.dashboard-layout.dashboard-layout-rebrand
+  .date-range-filter.ledgr-period-filter {
+  display: block;
+  width: 190px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .date-range-filter.ledgr-period-filter > .range-picker {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .admin-transaction-filters > .transaction-date-filter,
+  .customer-details-filters > .customer-details-date-filter
+) {
+  flex: 0 1 clamp(155px, 18%, 190px);
+  width: clamp(155px, 18%, 190px);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-layout.dashboard-layout-rebrand :is(
+  .admin-transaction-filters > .transaction-date-filter,
+  .customer-details-filters > .customer-details-date-filter
+) > .ledgr-period-filter {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .transaction-history .transaction-history-filters > .transaction-range-filter {
+  flex: 0 1 clamp(168px, 21%, 210px);
+  width: clamp(168px, 21%, 210px);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .analytics-filters > .ledgr-period-filter {
+  align-self: flex-end;
+}
+
+/* Notifications keep their existing tab arrangement. */
+.dashboard-layout.dashboard-layout-rebrand
+  .notifications-page .notifications-toolbar > .notifications-search-wrapper {
+  flex: 0 1 clamp(240px, 40%, 400px);
+  width: clamp(240px, 40%, 400px);
+  max-width: 100%;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+/* Date-range chevron only. */
+.dashboard-layout.dashboard-layout-rebrand .range-picker .range-picker-trigger {
+  gap: 6px;
+  padding-inline: 10px;
+}
+
+.dashboard-layout.dashboard-layout-rebrand .range-picker .range-picker-has-clear {
+  padding-right: 32px;
+}
+
+.dashboard-layout.dashboard-layout-rebrand .range-picker .range-picker-chevron {
+  flex-shrink: 0;
+  transform: rotate(0deg);
+  transform-origin: center;
+  transition: transform 180ms ease;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .range-picker .range-picker-trigger[aria-expanded="true"] .range-picker-chevron {
+  transform: rotate(180deg);
+}
+
+/* Match existing loading placeholders to the new single date filter. */
+.dashboard-layout.dashboard-layout-rebrand
+  .route-skeleton .transaction-history-filters > .transaction-date-filters {
+  display: block;
+  flex: 0 1 clamp(168px, 21%, 210px);
+  width: clamp(168px, 21%, 210px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dashboard-layout.dashboard-layout-rebrand
+  .route-skeleton .transaction-date-filters > .transaction-date-filter-group:not(:first-child),
+.dashboard-layout.dashboard-layout-rebrand
+  .route-skeleton .transaction-date-filters > .transaction-date-filter-group > .skeleton:first-child {
+  display: none;
+}
+
+/* At very narrow widths reduce only the horizontal spacing.
+   Keep one line; labels may ellipsize on the smallest phones. */
+@media (max-width: 480px) {
+  .dashboard-layout.dashboard-layout-rebrand :is(
+    .transaction-history .transaction-history-filters,
+    .admin-customers-page .customer-filters,
+    .admin-transactions-page .admin-transaction-filters,
+    .admin-customer-details-page .customer-details-filters,
+    .admin-audit-page .audit-toolbar,
+    .admin-approvals-page .approval-filters,
+    .invoices-page .invoice-toolbar
+  ) {
+    gap: 6px;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand :is(
+    .transaction-history-filters,
+    .admin-transaction-filters,
+    .customer-details-filters,
+    .customer-filters,
+    .audit-toolbar-filters,
+    .approval-filters,
+    .invoice-toolbar
+  ) .dropdown-trigger,
+  .dashboard-layout.dashboard-layout-rebrand
+    .ledgr-period-filter .range-picker-trigger {
+    gap: 4px;
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+
+  .dashboard-layout.dashboard-layout-rebrand :is(
+    .customer-filters > .customer-reset-filters,
+    .admin-transaction-filters > .transaction-reset-filters,
+    .customer-details-filters > .customer-details-reset-filters
+  ) {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-layout.dashboard-layout-rebrand .range-picker .range-picker-chevron {
+    transition: none;
+  }
+}

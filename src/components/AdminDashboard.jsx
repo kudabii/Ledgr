@@ -5,13 +5,23 @@ import { Users, Wallet, ShieldCheck, ArrowLeftRight } from "lucide-react";
 import { useAccounts } from "../context/AccountsContext";
 import { useApprovals } from "../context/ApprovalsContext";
 import { formatCurrency } from "../utils/transactionUtils";
-import { getTransactionMetrics } from "../utils/adminUtils";
+import {
+  getAnalyticsTransactions,
+  getAnalyticsSummary,
+  getDailyTransactionActivity,
+} from "../utils/analyticsUtils";
 
 import DashboardHeader from "./DashboardHeader";
 import CustomerTable from "./CustomerTable";
 import AdminBalanceModal from "./AdminBalanceModal";
 import DateRangeFilter from "./DateRangeFilter";
 import Toast from "./Toast";
+import TransactionVolumeChart from "./TransactionVolumeChart";
+import RevenueTrendChart from "./RevenueTrendChart";
+
+import "./AdminDashboard.css";
+
+const DEFAULT_PERIOD = "7";
 
 const VALID_PERIODS = [
   "today",
@@ -53,7 +63,7 @@ function AdminDashboard() {
 
   const period = VALID_PERIODS.includes(periodParam)
     ? periodParam
-    : "today";
+    : DEFAULT_PERIOD;
 
   const startDate = searchParams.get("startDate") || "";
   const endDate = searchParams.get("endDate") || "";
@@ -68,7 +78,7 @@ function AdminDashboard() {
         if (
           value === "" ||
           value == null ||
-          (key === "period" && value === "today")
+          (key === "period" && value === DEFAULT_PERIOD)
         ) {
           params.delete(key);
         } else {
@@ -81,15 +91,11 @@ function AdminDashboard() {
   }
 
   function setPeriod(value) {
-    updateFilters({ period: value });
+    updateFilters({ period: value, startDate: "", endDate: "" });
   }
 
-  function setStartDate(value) {
-    updateFilters({ startDate: value });
-  }
-
-  function setEndDate(value) {
-    updateFilters({ endDate: value });
+  function setDateRange(startDate, endDate) {
+    updateFilters({ period: "custom", startDate, endDate });
   }
 
   // ACCOUNT STATISTICS
@@ -118,15 +124,48 @@ function AdminDashboard() {
 
   // TRANSACTION STATISTICS
 
-  const { transactionCount, transactionVolume } = getTransactionMetrics(
+  const isIncompleteRange =
+    period === "custom" && (!startDate || !endDate || startDate > endDate);
+
+  const transactions = getAnalyticsTransactions(
     accounts,
     period,
     startDate,
     endDate,
   );
 
-  const isIncompleteRange =
-    period === "custom" && (!startDate || !endDate || startDate > endDate);
+  const {
+    totalTransactions: transactionCount,
+    totalVolume: transactionVolume,
+  } = getAnalyticsSummary(transactions);
+
+  const dailyActivity = isIncompleteRange
+    ? []
+    : getDailyTransactionActivity(
+        transactions,
+        period,
+        startDate,
+        endDate,
+      );
+
+  // PRESERVE THE DATE AND METRIC FILTERS WHEN OPENING ANALYTICS
+
+  const analyticsParams = new URLSearchParams();
+
+  if (period !== DEFAULT_PERIOD) {
+    analyticsParams.set("period", period);
+  }
+
+  if (period === "custom") {
+    if (startDate) analyticsParams.set("startDate", startDate);
+    if (endDate) analyticsParams.set("endDate", endDate);
+  }
+
+  if (searchParams.get("volumeMetric") === "count") {
+    analyticsParams.set("volumeMetric", "count");
+  }
+
+  const analyticsQuery = analyticsParams.toString();
 
   // SUMMARY CARDS
 
@@ -239,26 +278,68 @@ function AdminDashboard() {
 
   return (
     <main className="admin-dashboard">
-      <DashboardHeader
-        title={`${getGreeting()}, Admin.`}
-        description="Here's what's happening across Ledgr today."
-      />
+      {/* DASHBOARD HEADING AND DATE FILTER */}
 
-      {/* DATE RANGE FILTER */}
-
-      <div className="admin-dashboard-filters">
-        <div className="admin-overview-heading">
-          <h2 className="section-title">Account Overview</h2>
-        </div>
+      <div className="admin-dashboard-toolbar">
+        <DashboardHeader
+          title={`${getGreeting()}, Admin.`}
+          description="Monitor banking activity and financial performance."
+        />
 
         <DateRangeFilter
           period={period}
           onPeriodChange={setPeriod}
           startDate={startDate}
           endDate={endDate}
-          onStartDateChange={setStartDate}
-          onEndDateChange={setEndDate}
+          onRangeChange={setDateRange}
         />
+      </div>
+
+      {/* FINANCIAL ANALYTICS — FIRST ON THE OVERVIEW */}
+
+      {isIncompleteRange ? (
+        <section
+          className="admin-overview-charts admin-overview-charts-incomplete"
+          aria-label="Financial activity"
+        >
+          <div className="analytics-chart-card analytics-incomplete-range" role="status">
+            <p className="analytics-empty-message">
+              Select a valid start and end date to view analytics.
+            </p>
+          </div>
+        </section>
+      ) : (
+        <section
+          className="admin-overview-charts"
+          aria-label="Financial activity"
+        >
+          <TransactionVolumeChart
+            data={dailyActivity}
+            variant="overview"
+          />
+
+          <RevenueTrendChart
+            data={dailyActivity}
+            variant="overview"
+          />
+        </section>
+      )}
+
+      <div className="admin-overview-summary-heading">
+        <h2 className="section-title">
+          Account &amp; transaction overview
+        </h2>
+
+        <Link
+          className="admin-overview-analytics-link"
+          to={{
+            pathname: "/admin/dashboard/analytics",
+            search: analyticsQuery ? `?${analyticsQuery}` : "",
+          }}
+        >
+          View full analytics
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
 
       {/* SUMMARY CARDS */}

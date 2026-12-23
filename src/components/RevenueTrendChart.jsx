@@ -1,6 +1,8 @@
 import {
   LineChart,
   Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -27,7 +29,14 @@ function formatAxisValue(value) {
   }).format(value)}`;
 }
 
-export default function RevenueTrendChart({ data = [] }) {
+export default function RevenueTrendChart({
+  data = [],
+  variant = "analytics",
+}) {
+  const isOverview = variant === "overview";
+  const Chart = isOverview ? AreaChart : LineChart;
+  const color = isOverview ? "#246138" : "#2563eb";
+
   const totalRevenue = data.reduce(
     (total, day) => total + day.revenue,
     0,
@@ -63,8 +72,8 @@ export default function RevenueTrendChart({ data = [] }) {
         </div>
       ) : (
         <div className="analytics-chart-container revenue-chart-container">
-          <ResponsiveContainer width="100%" height={240}>
-            <LineChart
+          <ResponsiveContainer width="100%" height={isOverview ? 190 : 240}>
+            <Chart
               data={data}
               margin={{
                 top: 12,
@@ -84,7 +93,7 @@ export default function RevenueTrendChart({ data = [] }) {
                 tickFormatter={formatChartDate}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: isOverview ? 11 : 12 }}
                 tickMargin={12}
                 minTickGap={20}
               />
@@ -93,8 +102,8 @@ export default function RevenueTrendChart({ data = [] }) {
                 tickFormatter={formatAxisValue}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12 }}
-                width={65}
+                tick={{ fontSize: isOverview ? 11 : 12 }}
+                width={isOverview ? 55 : 65}
               />
 
               <Tooltip
@@ -115,24 +124,38 @@ export default function RevenueTrendChart({ data = [] }) {
                 }}
               />
 
-              <Line
-                type="linear"
-                dataKey="revenue"
-                stroke="#2563eb"
-                strokeWidth={2}
-                dot={{
-                  r: 3,
-                  fill: "#2563eb",
-                  strokeWidth: 0,
-                }}
-                activeDot={{
-                  r: 5,
-                  stroke: "#ffffff",
-                  strokeWidth: 2,
-                }}
-                animationDuration={500}
-              />
-            </LineChart>
+              {isOverview ? (
+                <Area
+                  type="linear"
+                  dataKey="revenue"
+                  stroke={color}
+                  strokeWidth={2}
+                  fill={color}
+                  fillOpacity={0.16}
+                  dot={{ r: 3, fill: color, strokeWidth: 0 }}
+                  activeDot={{ r: 5, stroke: "#ffffff", strokeWidth: 2 }}
+                  animationDuration={500}
+                />
+              ) : (
+                <Line
+                  type="linear"
+                  dataKey="revenue"
+                  stroke={color}
+                  strokeWidth={2}
+                  dot={{
+                    r: 3,
+                    fill: color,
+                    strokeWidth: 0,
+                  }}
+                  activeDot={{
+                    r: 5,
+                    stroke: "#ffffff",
+                    strokeWidth: 2,
+                  }}
+                  animationDuration={500}
+                />
+              )}
+            </Chart>
           </ResponsiveContainer>
         </div>
       )}

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  Search,
   ChevronLeft,
   ChevronRight,
   ReceiptText,
@@ -27,7 +26,7 @@ import {
 import DashboardHeader from "./DashboardHeader";
 import Dropdown from "./Dropdown";
 import DateRangeFilter from "./DateRangeFilter";
-import Loader from "./Loader";
+import CustomerSearch from "./CustomerSearch";
 
 import "./AdminTransactions.css";
 
@@ -349,6 +348,11 @@ function AdminTransactions() {
   // URL FILTERS
 
   const search = searchParams.get("search") || "";
+  const customerNumber = searchParams.get("customer") || "";
+
+  const searchCustomer = accounts.find(
+    (account) => account.accountNumber === customerNumber,
+  );
 
   const typeParam = searchParams.get("type");
 
@@ -411,9 +415,10 @@ function AdminTransactions() {
 
   const debouncedSearch = useDebounce(search, 300);
 
-  const isSearching = search !== debouncedSearch;
+  const isSearching =
+    !customerNumber && Boolean(search) && search !== debouncedSearch;
 
-  const searchTerm = debouncedSearch.trim().toLowerCase();
+  const searchTerm = search ? debouncedSearch.trim().toLowerCase() : "";
 
   // GET TRANSACTIONS
 
@@ -445,8 +450,10 @@ function AdminTransactions() {
         transaction.customerName,
         transaction.customerAccountNumber,
         transaction.recipientName,
+        transaction.recipient,
         transaction.recipientNumber,
         transaction.senderName,
+        transaction.sender,
         transaction.senderNumber,
         transactionLabels[transaction.transactionType],
         transaction.type,
@@ -456,9 +463,15 @@ function AdminTransactions() {
         transaction.performedBy?.name,
       ];
 
-      const matchesSearch = searchableFields.some((field) =>
-        String(field ?? "").toLowerCase().includes(searchTerm),
-      );
+      const matchesSearch = customerNumber
+        ? [
+            transaction.customerAccountNumber,
+            transaction.senderNumber,
+            transaction.recipientNumber,
+          ].some((number) => String(number ?? "") === customerNumber)
+        : searchableFields.some((field) =>
+            String(field ?? "").toLowerCase().includes(searchTerm),
+          );
 
       const matchesType =
         transactionType === "all" ||
@@ -503,6 +516,7 @@ function AdminTransactions() {
 
   const hasFilters =
     search !== "" ||
+    customerNumber !== "" ||
     transactionType !== "all" ||
     dateFilter !== "all";
 
@@ -511,6 +525,7 @@ function AdminTransactions() {
   function resetFilters() {
     updateFilters({
       search: "",
+      customer: "",
       type: "all",
       period: "all",
       startDate: "",
@@ -530,18 +545,8 @@ function AdminTransactions() {
     });
   }
 
-  function handleStartDateChange(value) {
-    updateFilters({
-      startDate: value,
-      page: 1,
-    });
-  }
-
-  function handleEndDateChange(value) {
-    updateFilters({
-      endDate: value,
-      page: 1,
-    });
+  function handleDateRangeChange(startDate, endDate) {
+    updateFilters({ period: "custom", startDate, endDate, page: 1 });
   }
 
   return (
@@ -574,37 +579,34 @@ function AdminTransactions() {
         {/* TRANSACTION FILTERS */}
 
         <div className="admin-transaction-filters">
-          <div className="admin-transaction-search-wrapper">
-            {isSearching ? (
-              <Loader
-                size={18}
-                className="admin-transaction-search-icon search-loader"
-              />
-            ) : (
-              <Search
-                size={18}
-                className="admin-transaction-search-icon"
-                aria-hidden="true"
-              />
-            )}
-
-            <input
-              type="search"
-              className="form-input admin-transaction-search"
-              placeholder="Search customer, reference or reason"
-              aria-label="Search transactions"
-              value={search}
-              onChange={(event) => {
-                updateFilters(
-                  {
-                    search: event.target.value,
-                    page: 1,
-                  },
-                  true,
-                );
-              }}
-            />
-          </div>
+          <CustomerSearch
+            accounts={accounts}
+            search={search}
+            selectedNumber={customerNumber}
+            selectedName={searchCustomer?.name || customerNumber}
+            wrapperClass="admin-transaction-search-wrapper"
+            inputClass="admin-transaction-search"
+            iconClass="admin-transaction-search-icon"
+            placeholder="Search customer, reference or reason"
+            ariaLabel="Search transactions"
+            allowFreeText
+            onSearch={(value) => {
+              updateFilters(
+                { search: value, customer: "", page: 1 },
+                true,
+              );
+            }}
+            onSelect={(accountNumber) => {
+              updateFilters({
+                search: "",
+                customer: accountNumber,
+                page: 1,
+              });
+            }}
+            onClear={() => {
+              updateFilters({ search: "", customer: "", page: 1 });
+            }}
+          />
 
           <Dropdown
             options={TRANSACTION_TYPE_OPTIONS}
@@ -625,8 +627,7 @@ function AdminTransactions() {
               onPeriodChange={handlePeriodChange}
               startDate={startDate}
               endDate={endDate}
-              onStartDateChange={handleStartDateChange}
-              onEndDateChange={handleEndDateChange}
+              onRangeChange={handleDateRangeChange}
             />
           </div>
 

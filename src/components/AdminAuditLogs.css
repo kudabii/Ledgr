@@ -900,95 +900,29 @@
 }
 
 /* MOBILE AND SMALL TABLETS */
+.admin-audit-page .audit-toolbar-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 10px;
+}
 
-@media (max-width: 768px) {
-  .admin-audit-page {
-    padding: 18px 16px;
-    gap: 14px;
-  }
+.dashboard-layout
+  .admin-audit-page
+  .audit-activity-select {
+  width: 180px;
+  flex-shrink: 0;
+  max-width: 100%;
+}
 
-  .audit-page-header {
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .audit-page-title {
-    font-size: 22px;
-  }
-
-  .audit-page-description {
-    font-size: 12px;
-  }
-
-  .audit-export-button {
-    min-height: 44px;
-    padding: 10px 14px;
-    font-size: 12px;
-  }
-
-  .audit-summary-card {
-    padding: 14px;
-    gap: 10px;
-  }
-
-  .audit-summary-value {
-    font-size: 26px;
-  }
-
-  .audit-records-section {
-    padding: 16px;
-    gap: 14px;
-  }
-
-  .admin-audit-page .audit-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .admin-audit-page .audit-search-wrapper {
-    width: 100%;
-    max-width: none;
-    flex: none;
-  }
-
-  .admin-audit-page .audit-toolbar-filters {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 10px;
-  }
-
-  .dashboard-layout .admin-audit-page .audit-search-input {
-    min-height: 44px;
-    height: 44px;
-    font-size: 16px;
-  }
-
-  .dashboard-layout .admin-audit-page .audit-activity-select,
-  .dashboard-layout .admin-audit-page .audit-sort-select {
-    width: 100%;
-  }
-
-  .dashboard-layout
-    .admin-audit-page
-    .audit-toolbar-filters
-    .dropdown-trigger {
-    height: 44px;
-    min-height: 44px;
-    padding-inline: 14px;
-  }
-
-  .dashboard-layout
-    .admin-audit-page
-    .audit-toolbar-filters
-    .dropdown-option {
-    min-height: 44px;
-  }
-
-  .audit-view-button {
-    min-height: 44px;
-  }
+.dashboard-layout
+  .admin-audit-page
+  .audit-sort-select {
+  width: 145px;
+  flex-shrink: 0;
+  max-width: 100%;
 }
 
 /* MOBILE PHONES */
@@ -1181,4 +1115,89 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* COMPACT AUDIT TOOLBAR */
+
+.dashboard-layout .admin-audit-page .audit-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+/* SEARCH FIELD */
+
+.dashboard-layout .admin-audit-page .audit-search-wrapper {
+  position: relative;
+  flex: 0 1 220px;
+  width: 220px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-layout .admin-audit-page .audit-search-input {
+  width: 100%;
+}
+
+/* FILTER CONTAINER */
+
+.dashboard-layout .admin-audit-page .audit-toolbar-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ACTIVITY FILTER */
+
+.dashboard-layout .admin-audit-page .audit-activity-select {
+  width: 180px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+/* SORT FILTER */
+
+.dashboard-layout .admin-audit-page .audit-sort-select {
+  width: 145px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+/* PREVENT AWKWARD TABLE TEXT WRAPPING */
+
+.admin-audit-page .audit-table {
+  table-layout: auto;
+}
+
+.admin-audit-page .audit-admin-name,
+.admin-audit-page .audit-action-name,
+.admin-audit-page .audit-target-name,
+.admin-audit-page .audit-admin-role,
+.admin-audit-page .audit-action-category,
+.admin-audit-page .audit-target-reference {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* REMOVE OUTCOME STATUS DOTS */
+
+.admin-audit-page .audit-outcome::before {
+  content: none;
+}
+
+.admin-audit-page .audit-outcome {
+  gap: 0;
+  padding: 5px 12px;
+  justify-content: center;
 }
